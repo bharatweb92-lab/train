@@ -1,0 +1,133 @@
+name: Test and build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'assets/**'
+      - 'core/**'
+      - 'css/**'
+      - 'data/**'
+      - 'icons/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'workers/**'
+      - 'world/**'
+      - 'capacitor.config.json'
+      - 'index.html'
+      - 'manifest.json'
+      - 'service-worker.js'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Game and packaging tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run static Android package checks
+        run: npm run test:android
+
+      - name: Run browser regression suite
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/br3d-site
+          ln -s "$GITHUB_WORKSPACE" /tmp/br3d-site/bharat-rail-3d
+          python3 -m http.server 8000 --bind 0.0.0.0 --directory /tmp/br3d-site >/tmp/br3d-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:8000/bharat-rail-3d/index.html; then
+              break
+            fi
+            sleep 1
+          done
+          npm test
+
+  apk:
+    name: Build installable debug APK
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK 36 packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Sync web game into Android project
+        run: npm run android:sync
+
+      - name: Compile APK and run Android lint
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace assembleDebug lintDebug
+
+      - name: Stage APK and checksum
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/Bharat-Rail-3D-1.0.0-debug.apk
+          cd artifacts
+          sha256sum Bharat-Rail-3D-1.0.0-debug.apk > Bharat-Rail-3D-1.0.0-debug.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Bharat-Rail-3D-APK
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Android lint report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Android-lint-report
+          path: android/app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7

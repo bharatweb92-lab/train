@@ -1,0 +1,267 @@
+{
+ "version": 1,
+ "note": "Values are hand-authored from the broad facts in `sources`; no geodata was downloaded or shipped. Tracks, stations, bridges and crossing points are fictional.",
+ "sources": {
+  "naturalEarth": {
+   "name": "Natural Earth (rivers/lakes, admin boundaries)",
+   "licence": "Public domain",
+   "credit": "Made with Natural Earth",
+   "use": "which named rivers cross which part of the fictional network (broad character only)"
+  },
+  "copernicusDem": {
+   "name": "Copernicus DEM GLO-30/90",
+   "licence": "Copernicus DEM licence (free, attribution required)",
+   "credit": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA",
+   "use": "broad elevation bands per region (plateau ~300-700 m, plains <100 m); no DEM tiles are shipped or downloaded"
+  },
+  "esaWorldCover": {
+   "name": "ESA WorldCover 10 m (2020/2021)",
+   "licence": "CC-BY-4.0",
+   "credit": "© ESA WorldCover project / Contains modified Copernicus Sentinel data (2020/2021) processed by ESA WorldCover consortium",
+   "use": "broad land-cover mix per region (tree / crop / built / water / bare classes); no rasters shipped"
+  },
+  "britannica": {
+   "name": "Encyclopaedia Britannica — Chota Nagpur plateau",
+   "licence": "reference reading only (no content copied)",
+   "use": "plateau steps (~300 / ~610 / ~700 m), isolated hills, Damodar coal valley"
+  }
+ },
+ "elevationBands": [
+  {
+   "id": "band.plateau_high",
+   "name": "Ranchi plateau surface",
+   "m": [
+    600,
+    750
+   ],
+   "src": "britannica"
+  },
+  {
+   "id": "band.plateau_mid",
+   "name": "general plateau / Hazaribagh",
+   "m": [
+    300,
+    610
+   ],
+   "src": "britannica"
+  },
+  {
+   "id": "band.jamshedpur_basin",
+   "name": "Jamshedpur open basin",
+   "m": [
+    120,
+    240
+   ],
+   "src": "britannica"
+  },
+  {
+   "id": "band.gangetic",
+   "name": "Gangetic alluvial plain",
+   "m": [
+    30,
+    80
+   ],
+   "src": "copernicusDem"
+  }
+ ],
+ "landCoverClasses": {
+  "10": "tree",
+  "20": "shrub",
+  "30": "grass",
+  "40": "crop",
+  "50": "built",
+  "60": "bare",
+  "80": "water",
+  "90": "wetland"
+ },
+ "riverClasses": {
+  "major": {
+   "waterW": 360,
+   "bedW": 900,
+   "waterY": -4.2,
+   "depth": 3.0,
+   "sandbars": 0.55,
+   "halfLen": 2600
+  },
+  "medium": {
+   "waterW": 90,
+   "bedW": 220,
+   "waterY": -3.4,
+   "depth": 2.2,
+   "sandbars": 0.35,
+   "halfLen": 1900
+  },
+  "minor": {
+   "waterW": 34,
+   "bedW": 70,
+   "waterY": -2.4,
+   "depth": 1.4,
+   "sandbars": 0.1,
+   "halfLen": 1300
+  },
+  "stream": {
+   "waterW": 22,
+   "bedW": 58,
+   "waterY": -0.42,
+   "depth": 0.9,
+   "sandbars": 0.0,
+   "halfLen": 390
+  }
+ },
+ "rivers": [
+  {
+   "id": "riv.kharkai",
+   "name": "Kharkai",
+   "edge": [
+    "tatanagar",
+    "adityapur"
+   ],
+   "class": "medium",
+   "at": 0.55,
+   "note": "Adityapur lies across the Kharkai from Jamshedpur (broad character)"
+  },
+  {
+   "id": "riv.subarnarekha",
+   "name": "Subarnarekha",
+   "edge": [
+    "chandil",
+    "salgajhari"
+   ],
+   "class": "medium",
+   "at": 0.6,
+   "note": "Subarnarekha flows past Chandil (approximate)"
+  },
+  {
+   "id": "riv.damodar",
+   "name": "Damodar",
+   "edge": [
+    "patratu",
+    "ramgarh"
+   ],
+   "class": "medium",
+   "at": 0.5,
+   "note": "Ramgarh lies on the Damodar (approximate)"
+  },
+  {
+   "id": "riv.falgu",
+   "name": "Falgu",
+   "edge": [
+    "paharpur",
+    "gaya"
+   ],
+   "class": "minor",
+   "at": 0.7,
+   "note": "sandy seasonal river at Gaya (approximate)"
+  },
+  {
+   "id": "riv.punpun",
+   "name": "Punpun",
+   "edge": [
+    "jehanabad",
+    "punpun"
+   ],
+   "class": "minor",
+   "at": 0.75,
+   "note": "named after the river (approximate)"
+  },
+  {
+   "id": "riv.ganga_patna",
+   "name": "Ganga",
+   "edge": [
+    "patliputra",
+    "sonpur"
+   ],
+   "class": "major",
+   "at": 0.5,
+   "note": "Ganga between Patna and Sonpur (broad character; fictional crossing)"
+  },
+  {
+   "id": "riv.gandak",
+   "name": "Gandak",
+   "edge": [
+    "sonpur",
+    "hajipur"
+   ],
+   "class": "medium",
+   "at": 0.45,
+   "note": "Gandak meets the Ganga at Sonpur/Hajipur (approximate)"
+  },
+  {
+   "id": "riv.burhi_gandak",
+   "name": "Burhi Gandak",
+   "edge": [
+    "muzaffarpur",
+    "dholi"
+   ],
+   "class": "medium",
+   "at": 0.4,
+   "note": "flows past Muzaffarpur (approximate)"
+  },
+  {
+   "id": "riv.bagmati",
+   "name": "Bagmati",
+   "edge": [
+    "dalsinghsarai",
+    "barauni"
+   ],
+   "class": "minor",
+   "at": 0.5,
+   "note": "approximate"
+  },
+  {
+   "id": "riv.kosi",
+   "name": "Kosi",
+   "edge": [
+    "khagaria",
+    "naugachia"
+   ],
+   "class": "major",
+   "at": 0.5,
+   "note": "braided Kosi with wide sandbanks (approximate)"
+  },
+  {
+   "id": "riv.sone",
+   "name": "Sone",
+   "edge": [
+    "rafiganj",
+    "dehri"
+   ],
+   "class": "major",
+   "at": 0.65,
+   "note": "Sone at Dehri (approximate)"
+  },
+  {
+   "id": "riv.north_koel",
+   "name": "North Koel",
+   "edge": [
+    "barwadih",
+    "daltonganj"
+   ],
+   "class": "medium",
+   "at": 0.6,
+   "note": "approximate"
+  },
+  {
+   "id": "riv.kiul",
+   "name": "Kiul",
+   "edge": [
+    "lakhisarai",
+    "kiul"
+   ],
+   "class": "minor",
+   "at": 0.6,
+   "note": "approximate"
+  },
+  {
+   "id": "riv.ganga_bhagalpur",
+   "name": "Ganga backwater",
+   "edge": [
+    "bhagalpur",
+    "kahalgaon"
+   ],
+   "class": "minor",
+   "at": 0.4,
+   "note": "approximate"
+  }
+ ]
+}

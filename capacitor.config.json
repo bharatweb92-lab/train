@@ -1,0 +1,27 @@
+{
+  "appId": "com.bharatweb92.bharatrail3d",
+  "appName": "Bharat Rail 3D",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "disable",
+    "backgroundColor": "#0a1020"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 0,
+      "backgroundColor": "#0a1020",
+      "showSpinner": false
+    },
+    "SafeArea": {
+      "statusBarStyle": "DARK",
+      "navigationBarStyle": "DARK",
+      "initialViewportFitCover": true,
+      "detectViewportFitCoverChanges": true
+    },
+    "SystemBars": {
+      "insetsHandling": "disable"
+    }
+  }
+}

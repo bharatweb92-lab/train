@@ -1,0 +1,48 @@
+{
+  "name": "bharat-rail-3d",
+  "version": "4.5.0",
+  "description": "Modular browser-based Indian train simulation on a fictional 139-station Jharkhand & Bihar network. Static site — no build step required.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "serve": "python3 -m http.server 8090 --bind 0.0.0.0 || npx serve .",
+    "build:web": "node scripts/prepare-web.mjs",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:open": "npm run android:sync && cap open android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "test:android": "node tests/android-package.test.js",
+    "test:bridge": "node tests/android-bridge.test.js",
+    "test:data": "node tests/data-validate.js",
+    "test:boot": "node tests/boot.test.js",
+    "test:save": "node tests/save-compat.test.js",
+    "test:offline": "node tests/offline.test.js",
+    "test:streaming": "node tests/world-streaming.test.js",
+    "test": "node tests/data-validate.js && node tests/boot.test.js && node tests/android-bridge.test.js && node tests/save-compat.test.js && node tests/offline.test.js && node tests/world-streaming.test.js",
+    "test:u1:drive": "node tests/u1/drive.js http://localhost:8000/bharat-rail-3d thr,vcd",
+    "test:u1:time": "node tests/u1/timetable.js http://localhost:8000/bharat-rail-3d",
+    "test:u1:camera": "node tests/u1/camera.js http://localhost:8000/bharat-rail-3d",
+    "test:u1:journey": "node tests/u1/journey.js http://localhost:8000/bharat-rail-3d /tmp/u1/journey",
+    "test:u1": "npm run test:u1:drive && npm run test:u1:time && npm run test:u1:camera && npm run test:u1:journey && npm run test:u1:settings",
+    "test:u1:settings": "node tests/u1/settings.js http://localhost:8000/bharat-rail-3d",
+    "test:u2:traffic": "node tests/u2/traffic.js http://localhost:8000/bharat-rail-3d 480",
+    "test:u2:timetable": "node tests/u2/timetable.js http://localhost:8000/bharat-rail-3d 360",
+    "test:u2:freecam": "node tests/u2/freecam.js http://localhost:8000/bharat-rail-3d"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1",
+    "playwright": "^1.47.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor-community/safe-area": "8.0.1",
+    "@capacitor/android": "8.7.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/splash-screen": "8.0.2"
+  }
+}

@@ -1,0 +1,880 @@
+{
+ "version": 1,
+ "note": "Values are hand-authored from the broad facts in `sources`; no geodata was downloaded or shipped. Tracks, stations, bridges and crossing points are fictional.",
+ "sources": [
+  "naturalEarth",
+  "copernicusDem",
+  "esaWorldCover",
+  "britannica"
+ ],
+ "profiles": [
+  {
+   "id": "env.jh.jamshedpur",
+   "bio": "steel",
+   "name": "Jamshedpur Steel City",
+   "state": "JH",
+   "elevation": {
+    "bandM": [
+     120,
+     240
+    ],
+    "relief": "open plateau, green hills beyond",
+    "backdropHills": 0.45
+   },
+   "palette": {
+    "soil": "#8a5a3c",
+    "veg": "#4d6b3a",
+    "dry": "#a68e62",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "lateritic red-brown",
+    "redness": 0.55
+   },
+   "vegetation": {
+    "trees": 0.35,
+    "species": {
+     "sal": 0.25,
+     "neem": 0.3,
+     "mango": 0.15,
+     "palm": 0.1,
+     "eucalyptus": 0.2
+    },
+    "groves": 0.1
+   },
+   "agriculture": {
+    "fields": 0.1,
+    "crops": {
+     "paddy": 0.6,
+     "vegetable": 0.4
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.15,
+    "streamsPerKm": 0.06,
+    "floodplain": 0.1
+   },
+   "settlement": {
+    "village": 0.1,
+    "town": 0.9,
+    "colonies": 1.0,
+    "apartments": 0.8,
+    "markets": 0.8
+   },
+   "industry": {
+    "steelPlant": 1.0,
+    "factories": 0.9,
+    "chimneys": 1.0,
+    "smoke": 1.0
+   },
+   "roads": {
+    "density": 0.9,
+    "grid": true
+   },
+   "climate": {
+    "koppen": "Cwa (humid subtropical, dry winter)",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "dry green, haze",
+    "summer": "dusty",
+    "monsoon": "lush"
+   },
+   "landmarks": [
+    "lm.jamshedpur.steelworks",
+    "lm.jamshedpur.colony",
+    "lm.jamshedpur.apartments",
+    "lm.jamshedpur.market",
+    "lm.jh.green_hills"
+   ],
+   "rocks": 0.15
+  },
+  {
+   "id": "env.jh.saranda",
+   "bio": "forest",
+   "name": "Saranda / Kolhan Forest",
+   "state": "JH",
+   "elevation": {
+    "bandM": [
+     250,
+     700
+    ],
+    "relief": "forested ridges, ravines",
+    "backdropHills": 1.0
+   },
+   "palette": {
+    "soil": "#6e4a32",
+    "veg": "#264d22",
+    "dry": "#7a6a45",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "red lateritic, rocky",
+    "redness": 0.6
+   },
+   "vegetation": {
+    "trees": 1.0,
+    "species": {
+     "sal": 0.7,
+     "mahua": 0.1,
+     "bamboo": 0.15,
+     "palm": 0.05
+    },
+    "groves": 0.0
+   },
+   "agriculture": {
+    "fields": 0.08,
+    "crops": {
+     "paddy": 0.8,
+     "millet": 0.2
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.05,
+    "streamsPerKm": 0.22,
+    "floodplain": 0.0
+   },
+   "settlement": {
+    "village": 0.25,
+    "town": 0.05,
+    "colonies": 0,
+    "apartments": 0,
+    "markets": 0
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.02,
+    "chimneys": 0,
+    "smoke": 0
+   },
+   "roads": {
+    "density": 0.25,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "deep green",
+    "summer": "sal leaf-fall, dry floor",
+    "monsoon": "lush"
+   },
+   "landmarks": [
+    "lm.jh.sal_forest",
+    "lm.jh.rock_outcrop",
+    "lm.jh.tribal_village"
+   ],
+   "rocks": 0.6
+  },
+  {
+   "id": "env.jh.ranchi_plateau",
+   "bio": "plateau",
+   "name": "Ranchi Plateau",
+   "state": "JH",
+   "elevation": {
+    "bandM": [
+     600,
+     750
+    ],
+    "relief": "rolling plateau, isolated hills, cuttings and tunnels",
+    "backdropHills": 0.7
+   },
+   "palette": {
+    "soil": "#9a5636",
+    "veg": "#5a7438",
+    "dry": "#a8845a",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "red laterite",
+    "redness": 0.85
+   },
+   "vegetation": {
+    "trees": 0.55,
+    "species": {
+     "sal": 0.4,
+     "mango": 0.2,
+     "eucalyptus": 0.25,
+     "palm": 0.15
+    },
+    "groves": 0.15
+   },
+   "agriculture": {
+    "fields": 0.35,
+    "crops": {
+     "paddy": 0.6,
+     "vegetable": 0.2,
+     "fallow": 0.2
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.18,
+    "streamsPerKm": 0.14,
+    "floodplain": 0.0
+   },
+   "settlement": {
+    "village": 0.45,
+    "town": 0.25,
+    "colonies": 0,
+    "apartments": 0.1,
+    "markets": 0.2
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.1,
+    "chimneys": 0.05,
+    "smoke": 0.05
+   },
+   "roads": {
+    "density": 0.4,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa (cooler plateau)",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "harvested paddy, red fallow",
+    "summer": "red dust",
+    "monsoon": "green paddy"
+   },
+   "landmarks": [
+    "lm.jh.rock_outcrop",
+    "lm.jh.tribal_village",
+    "lm.jh.red_fields"
+   ],
+   "rocks": 0.55
+  },
+  {
+   "id": "env.jh.damodar_coal",
+   "bio": "coal",
+   "name": "Damodar Coal Belt",
+   "state": "JH",
+   "elevation": {
+    "bandM": [
+     150,
+     300
+    ],
+    "relief": "dissected peneplain, spoil heaps",
+    "backdropHills": 0.55
+   },
+   "palette": {
+    "soil": "#5a4636",
+    "veg": "#4f6438",
+    "dry": "#7d6a52",
+    "urban": "#7b7974"
+   },
+   "soil": {
+    "type": "grey-brown, coal dust",
+    "redness": 0.3
+   },
+   "vegetation": {
+    "trees": 0.3,
+    "species": {
+     "eucalyptus": 0.4,
+     "sal": 0.3,
+     "palm": 0.3
+    },
+    "groves": 0.0
+   },
+   "agriculture": {
+    "fields": 0.15,
+    "crops": {
+     "paddy": 0.7,
+     "fallow": 0.3
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.12,
+    "streamsPerKm": 0.1,
+    "floodplain": 0.0
+   },
+   "settlement": {
+    "village": 0.3,
+    "town": 0.5,
+    "colonies": 0.6,
+    "apartments": 0.2,
+    "markets": 0.4
+   },
+   "industry": {
+    "steelPlant": 0.2,
+    "factories": 0.7,
+    "chimneys": 0.7,
+    "smoke": 0.7,
+    "coalHeaps": 1.0
+   },
+   "roads": {
+    "density": 0.6,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "dusty",
+    "summer": "hot, dusty",
+    "monsoon": "green verges"
+   },
+   "landmarks": [
+    "lm.jh.coal_washery",
+    "lm.jamshedpur.colony",
+    "lm.jh.rock_outcrop"
+   ],
+   "rocks": 0.3
+  },
+  {
+   "id": "env.jh.palamu_dry",
+   "bio": "dry",
+   "name": "Palamu Dry Belt",
+   "state": "JH",
+   "elevation": {
+    "bandM": [
+     200,
+     450
+    ],
+    "relief": "dry undulating, scrub hills",
+    "backdropHills": 0.5
+   },
+   "palette": {
+    "soil": "#9e8456",
+    "veg": "#7a7442",
+    "dry": "#b29c6a",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "sandy tan, gravelly",
+    "redness": 0.35
+   },
+   "vegetation": {
+    "trees": 0.2,
+    "species": {
+     "palash": 0.3,
+     "mahua": 0.3,
+     "palm": 0.2,
+     "neem": 0.2
+    },
+    "groves": 0.0
+   },
+   "agriculture": {
+    "fields": 0.25,
+    "crops": {
+     "millet": 0.4,
+     "pulses": 0.3,
+     "fallow": 0.3
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.08,
+    "streamsPerKm": 0.08,
+    "floodplain": 0.0
+   },
+   "settlement": {
+    "village": 0.3,
+    "town": 0.1,
+    "colonies": 0,
+    "apartments": 0,
+    "markets": 0.1
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.03,
+    "chimneys": 0,
+    "smoke": 0
+   },
+   "roads": {
+    "density": 0.3,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa/BSh margin (dry)",
+    "monsoon": "Jul-Sep"
+   },
+   "seasons": {
+    "winter": "tan stubble",
+    "summer": "bare",
+    "monsoon": "brief green"
+   },
+   "landmarks": [
+    "lm.jh.rock_outcrop",
+    "lm.jh.tribal_village"
+   ],
+   "rocks": 0.5
+  },
+  {
+   "id": "env.jh.santhal",
+   "bio": "santhal",
+   "name": "Santhal Pargana",
+   "state": "JH",
+   "elevation": {
+    "bandM": [
+     150,
+     400
+    ],
+    "relief": "low hills, terraced paddy",
+    "backdropHills": 0.5
+   },
+   "palette": {
+    "soil": "#86583c",
+    "veg": "#46703a",
+    "dry": "#9c8058",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "red-brown",
+    "redness": 0.6
+   },
+   "vegetation": {
+    "trees": 0.55,
+    "species": {
+     "sal": 0.35,
+     "palm": 0.25,
+     "mango": 0.25,
+     "bamboo": 0.15
+    },
+    "groves": 0.2
+   },
+   "agriculture": {
+    "fields": 0.4,
+    "crops": {
+     "paddy": 0.8,
+     "fallow": 0.2
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.25,
+    "streamsPerKm": 0.12,
+    "floodplain": 0.0
+   },
+   "settlement": {
+    "village": 0.55,
+    "town": 0.1,
+    "colonies": 0,
+    "apartments": 0,
+    "markets": 0.1
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.03,
+    "chimneys": 0.02,
+    "smoke": 0
+   },
+   "roads": {
+    "density": 0.3,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "golden paddy stubble",
+    "summer": "dry",
+    "monsoon": "terraced green"
+   },
+   "landmarks": [
+    "lm.jh.tribal_village",
+    "lm.jh.rock_outcrop"
+   ],
+   "rocks": 0.35
+  },
+  {
+   "id": "env.jh.chotanagpur_south",
+   "bio": "south",
+   "name": "Chota Nagpur fringe / South Bihar",
+   "state": "BR",
+   "elevation": {
+    "bandM": [
+     80,
+     250
+    ],
+    "relief": "plain with isolated rocky hills (Gaya hills)",
+    "backdropHills": 0.45
+   },
+   "palette": {
+    "soil": "#7a5a3e",
+    "veg": "#3f6630",
+    "dry": "#a38a60",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "brown, gravelly near hills",
+    "redness": 0.4
+   },
+   "vegetation": {
+    "trees": 0.6,
+    "species": {
+     "mango": 0.3,
+     "palm": 0.3,
+     "neem": 0.2,
+     "sal": 0.2
+    },
+    "groves": 0.25
+   },
+   "agriculture": {
+    "fields": 0.5,
+    "crops": {
+     "paddy": 0.5,
+     "wheat": 0.3,
+     "mustard": 0.2
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.3,
+    "streamsPerKm": 0.1,
+    "floodplain": 0.1
+   },
+   "settlement": {
+    "village": 0.5,
+    "town": 0.3,
+    "colonies": 0,
+    "apartments": 0.1,
+    "markets": 0.3
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.05,
+    "chimneys": 0.15,
+    "smoke": 0.05,
+    "brickKilns": 0.6
+   },
+   "roads": {
+    "density": 0.5,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "wheat & mustard",
+    "summer": "dusty, hot",
+    "monsoon": "paddy"
+   },
+   "landmarks": [
+    "lm.br.village_pond",
+    "lm.br.mango_grove",
+    "lm.jh.rock_outcrop"
+   ],
+   "rocks": 0.25
+  },
+  {
+   "id": "env.br.patna_metro",
+   "bio": "city",
+   "name": "Patna Metro",
+   "state": "BR",
+   "elevation": {
+    "bandM": [
+     45,
+     60
+    ],
+    "relief": "flat alluvium on the Ganga",
+    "backdropHills": 0.0
+   },
+   "palette": {
+    "soil": "#7d705a",
+    "veg": "#55703f",
+    "dry": "#a59a78",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "grey-brown alluvium",
+    "redness": 0.1
+   },
+   "vegetation": {
+    "trees": 0.15,
+    "species": {
+     "neem": 0.3,
+     "mango": 0.3,
+     "palm": 0.2,
+     "ashoka": 0.2
+    },
+    "groves": 0.05
+   },
+   "agriculture": {
+    "fields": 0.1,
+    "crops": {
+     "vegetable": 0.6,
+     "wheat": 0.4
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.12,
+    "streamsPerKm": 0.02,
+    "floodplain": 0.2
+   },
+   "settlement": {
+    "village": 0.1,
+    "town": 1.0,
+    "colonies": 0.4,
+    "apartments": 1.0,
+    "markets": 1.0
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.2,
+    "chimneys": 0.1,
+    "smoke": 0.1
+   },
+   "roads": {
+    "density": 1.0,
+    "grid": true
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "fog-prone mornings",
+    "summer": "hot, loo wind",
+    "monsoon": "waterlogging"
+   },
+   "landmarks": [
+    "lm.br.town_market",
+    "lm.jamshedpur.apartments"
+   ],
+   "rocks": 0.0
+  },
+  {
+   "id": "env.br.gangetic_farm",
+   "bio": "farm",
+   "name": "Gangetic Plains",
+   "state": "BR",
+   "elevation": {
+    "bandM": [
+     45,
+     75
+    ],
+    "relief": "dead-flat alluvial plain",
+    "backdropHills": 0.0
+   },
+   "palette": {
+    "soil": "#7a6a48",
+    "veg": "#4a7a34",
+    "dry": "#a8986a",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "alluvial silt-loam",
+    "redness": 0.05
+   },
+   "vegetation": {
+    "trees": 0.3,
+    "species": {
+     "mango": 0.45,
+     "palm": 0.25,
+     "bamboo": 0.15,
+     "neem": 0.15
+    },
+    "groves": 0.6
+   },
+   "agriculture": {
+    "fields": 0.85,
+    "crops": {
+     "paddy": 0.35,
+     "wheat": 0.25,
+     "mustard": 0.25,
+     "maize": 0.15
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.5,
+    "streamsPerKm": 0.08,
+    "floodplain": 0.5
+   },
+   "settlement": {
+    "village": 0.75,
+    "town": 0.25,
+    "colonies": 0,
+    "apartments": 0.05,
+    "markets": 0.25
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.03,
+    "chimneys": 0.2,
+    "smoke": 0.05,
+    "brickKilns": 0.8
+   },
+   "roads": {
+    "density": 0.45,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep"
+   },
+   "seasons": {
+    "winter": "mustard yellow + young wheat",
+    "summer": "harvested, dusty",
+    "monsoon": "flooded paddy"
+   },
+   "landmarks": [
+    "lm.br.mango_grove",
+    "lm.br.village_pond",
+    "lm.br.mustard_paddy",
+    "lm.br.town_market"
+   ],
+   "rocks": 0.0
+  },
+  {
+   "id": "env.br.mithila",
+   "bio": "mithila",
+   "name": "Mithila Wetlands",
+   "state": "BR",
+   "elevation": {
+    "bandM": [
+     45,
+     70
+    ],
+    "relief": "flat, many ponds (pokhar) and chaurs",
+    "backdropHills": 0.0
+   },
+   "palette": {
+    "soil": "#6e6a48",
+    "veg": "#3e7436",
+    "dry": "#a0966a",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "wet alluvium",
+    "redness": 0.0
+   },
+   "vegetation": {
+    "trees": 0.35,
+    "species": {
+     "mango": 0.4,
+     "bamboo": 0.25,
+     "palm": 0.2,
+     "makhana-banks": 0.15
+    },
+    "groves": 0.5
+   },
+   "agriculture": {
+    "fields": 0.7,
+    "crops": {
+     "paddy": 0.6,
+     "wheat": 0.2,
+     "mustard": 0.2
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.9,
+    "streamsPerKm": 0.12,
+    "floodplain": 0.7
+   },
+   "settlement": {
+    "village": 0.75,
+    "town": 0.15,
+    "colonies": 0,
+    "apartments": 0,
+    "markets": 0.2
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.02,
+    "chimneys": 0.1,
+    "smoke": 0
+   },
+   "roads": {
+    "density": 0.4,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep (flood-prone)"
+   },
+   "seasons": {
+    "winter": "wet green",
+    "summer": "drying chaurs",
+    "monsoon": "flooded"
+   },
+   "landmarks": [
+    "lm.br.village_pond",
+    "lm.br.mango_grove"
+   ],
+   "rocks": 0.0
+  },
+  {
+   "id": "env.br.kosi_seemanchal",
+   "bio": "east",
+   "name": "Kosi & Seemanchal",
+   "state": "BR",
+   "elevation": {
+    "bandM": [
+     30,
+     60
+    ],
+    "relief": "flat floodplain, sandbanks",
+    "backdropHills": 0.0
+   },
+   "palette": {
+    "soil": "#86785a",
+    "veg": "#4a7838",
+    "dry": "#b0a27a",
+    "urban": "#8f8d88"
+   },
+   "soil": {
+    "type": "sandy silt",
+    "redness": 0.0
+   },
+   "vegetation": {
+    "trees": 0.3,
+    "species": {
+     "mango": 0.3,
+     "bamboo": 0.3,
+     "palm": 0.25,
+     "banana": 0.15
+    },
+    "groves": 0.45
+   },
+   "agriculture": {
+    "fields": 0.75,
+    "crops": {
+     "paddy": 0.4,
+     "maize": 0.25,
+     "jute": 0.15,
+     "mustard": 0.2
+    }
+   },
+   "water": {
+    "pondsPerKm": 0.6,
+    "streamsPerKm": 0.14,
+    "floodplain": 0.8
+   },
+   "settlement": {
+    "village": 0.65,
+    "town": 0.15,
+    "colonies": 0,
+    "apartments": 0,
+    "markets": 0.2
+   },
+   "industry": {
+    "steelPlant": 0,
+    "factories": 0.02,
+    "chimneys": 0.15,
+    "smoke": 0
+   },
+   "roads": {
+    "density": 0.35,
+    "grid": false
+   },
+   "climate": {
+    "koppen": "Cwa",
+    "monsoon": "Jun-Sep (Kosi floods)"
+   },
+   "seasons": {
+    "winter": "maize & mustard",
+    "summer": "sand drift",
+    "monsoon": "inundated"
+   },
+   "landmarks": [
+    "lm.br.village_pond",
+    "lm.br.mango_grove",
+    "lm.br.mustard_paddy"
+   ],
+   "rocks": 0.0
+  }
+ ]
+}

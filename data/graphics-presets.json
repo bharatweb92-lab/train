@@ -1,0 +1,63 @@
+[
+ {
+  "name": "Ultra Low",
+  "ico": "🪫",
+  "pr": 0.55,
+  "shadows": false,
+  "smap": 512,
+  "shadowBox": 55,
+  "trees": 0.25,
+  "treeShadows": false,
+  "aa": false,
+  "cullMul": 0.55,
+  "glow": false
+ },
+ {
+  "name": "Low",
+  "ico": "🔋",
+  "pr": 1,
+  "shadows": false,
+  "smap": 1024,
+  "shadowBox": 70,
+  "trees": 0.45,
+  "treeShadows": false,
+  "aa": true,
+  "cullMul": 0.8
+ },
+ {
+  "name": "Medium",
+  "ico": "⚖️",
+  "pr": 1.5,
+  "shadows": true,
+  "smap": 1024,
+  "shadowBox": 75,
+  "trees": 0.75,
+  "treeShadows": false,
+  "aa": true,
+  "cullMul": 1
+ },
+ {
+  "name": "High",
+  "ico": "💎",
+  "pr": 2,
+  "shadows": true,
+  "smap": 2048,
+  "shadowBox": 95,
+  "trees": 1,
+  "treeShadows": true,
+  "aa": true,
+  "cullMul": 1
+ },
+ {
+  "name": "Ultra",
+  "ico": "🌟",
+  "pr": 2.5,
+  "shadows": true,
+  "smap": 4096,
+  "shadowBox": 120,
+  "trees": 1.3,
+  "treeShadows": true,
+  "aa": true,
+  "cullMul": 1.35
+ }
+]

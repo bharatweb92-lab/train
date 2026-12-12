@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Generated Capacitor web bundle (built by scripts/prepare-web.mjs)
+www/
+
+# Android build outputs and local signing/configuration
+android/.gradle/
+android/.idea/
+android/local.properties
+android/app/build/
+android/build/
+android/app/release/
+*.jks
+*.keystore
+keystore.properties
+
+# Downloaded/installable artifacts (not committed to Git)
+artifacts/
+
+# Test and tool output
+playwright-report/
+test-results/
+*.log
+.DS_Store
+__pycache__/

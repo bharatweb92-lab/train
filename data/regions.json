@@ -1,0 +1,97 @@
+{
+ "version": 1,
+ "note": "Values are hand-authored from the broad facts in `sources`; no geodata was downloaded or shipped. Tracks, stations, bridges and crossing points are fictional.",
+ "regions": [
+  {
+   "id": "reg.jh.kolhan",
+   "name": "Kolhan (Jamshedpur & Saranda)",
+   "state": "JH",
+   "profiles": [
+    "env.jh.jamshedpur",
+    "env.jh.saranda"
+   ],
+   "character": "industrial city in an open basin ringed by forested hills; Saranda sal forest to the south-west"
+  },
+  {
+   "id": "reg.jh.ranchi",
+   "name": "Ranchi Plateau",
+   "state": "JH",
+   "profiles": [
+    "env.jh.ranchi_plateau"
+   ],
+   "character": "red-soil plateau, rocky knolls, paddy terraces, line in cuttings and short tunnels"
+  },
+  {
+   "id": "reg.jh.damodar",
+   "name": "Damodar Valley",
+   "state": "JH",
+   "profiles": [
+    "env.jh.damodar_coal"
+   ],
+   "character": "coal belt: spoil heaps, washeries, colonies"
+  },
+  {
+   "id": "reg.jh.palamu",
+   "name": "Palamu",
+   "state": "JH",
+   "profiles": [
+    "env.jh.palamu_dry"
+   ],
+   "character": "drier scrub country"
+  },
+  {
+   "id": "reg.jh.santhal",
+   "name": "Santhal Pargana",
+   "state": "JH",
+   "profiles": [
+    "env.jh.santhal"
+   ],
+   "character": "low hills, terraced paddy, palm-lined villages"
+  },
+  {
+   "id": "reg.br.magadh",
+   "name": "Magadh (South Bihar)",
+   "state": "BR",
+   "profiles": [
+    "env.jh.chotanagpur_south"
+   ],
+   "character": "plain with isolated rocky hills, brick kilns"
+  },
+  {
+   "id": "reg.br.patna",
+   "name": "Patna",
+   "state": "BR",
+   "profiles": [
+    "env.br.patna_metro"
+   ],
+   "character": "dense city on the Ganga"
+  },
+  {
+   "id": "reg.br.gangetic",
+   "name": "Gangetic Plains",
+   "state": "BR",
+   "profiles": [
+    "env.br.gangetic_farm"
+   ],
+   "character": "paddy/wheat/mustard patchwork, mango groves, villages with ponds, big rivers with sandbanks"
+  },
+  {
+   "id": "reg.br.mithila",
+   "name": "Mithila",
+   "state": "BR",
+   "profiles": [
+    "env.br.mithila"
+   ],
+   "character": "wetlands and ponds"
+  },
+  {
+   "id": "reg.br.kosi",
+   "name": "Kosi-Seemanchal",
+   "state": "BR",
+   "profiles": [
+    "env.br.kosi_seemanchal"
+   ],
+   "character": "floodplain, sandbanks, braided rivers"
+  }
+ ]
+}

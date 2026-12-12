@@ -1,0 +1,67 @@
+{
+ "horn": {
+  "file": "horn_wap7.mp3",
+  "bytes": 28569,
+  "dur": 1.96
+ },
+ "hornLoop": {
+  "file": "horn_wap7_loop.mp3",
+  "bytes": 16500,
+  "loopStart": 0.12,
+  "loopLen": 0.88
+ },
+ "roll": {
+  "file": "roll_onboard.mp3",
+  "bytes": 65089,
+  "loopStart": 0.12,
+  "loopLen": 6.2
+ },
+ "loco": {
+  "file": "loco_wap4_run.mp3",
+  "bytes": 117073,
+  "loopStart": 0.12,
+  "loopLen": 11.4
+ },
+ "station": {
+  "file": "station_platform.mp3",
+  "bytes": 82380,
+  "loopStart": 0.12,
+  "loopLen": 10.0
+ },
+ "pass": {
+  "file": "train_pass.mp3",
+  "bytes": 51660,
+  "loopStart": 0.12,
+  "loopLen": 6.150022675736961
+ },
+ "joints": {
+  "file": "rail_joints.mp3",
+  "bytes": 27315,
+  "hits": [
+   [
+    0.12,
+    0.23
+   ],
+   [
+    0.47,
+    0.23
+   ],
+   [
+    0.82,
+    0.23
+   ],
+   [
+    1.17,
+    0.23
+   ],
+   [
+    1.52,
+    0.23
+   ],
+   [
+    1.87,
+    0.23
+   ]
+  ]
+ }
+}

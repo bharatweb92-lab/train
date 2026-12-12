@@ -1,0 +1,152 @@
+[
+ {
+  "id": "first",
+  "name": "First Successful Journey",
+  "desc": "Complete any journey"
+ },
+ {
+  "id": "morning",
+  "name": "Morning Express",
+  "desc": "Drive a Golden Sunrise service"
+ },
+ {
+  "id": "night",
+  "name": "Night Traveller",
+  "desc": "Complete a run under the moon"
+ },
+ {
+  "id": "monsoon",
+  "name": "Monsoon Explorer",
+  "desc": "Drive in Extreme Monsoon"
+ },
+ {
+  "id": "storm",
+  "name": "Storm Chaser",
+  "desc": "Drive through a Thunderstorm"
+ },
+ {
+  "id": "forest",
+  "name": "Forest Explorer",
+  "desc": "Pass through Saranda Forest"
+ },
+ {
+  "id": "bihar",
+  "name": "Bihar Railway Explorer",
+  "desc": "Stop at 10 Bihar stations"
+ },
+ {
+  "id": "jharkhand",
+  "name": "Jharkhand Railway Explorer",
+  "desc": "Stop at 8 Jharkhand stations"
+ },
+ {
+  "id": "paexpert",
+  "name": "Passenger Service Expert",
+  "desc": "Board 500 passengers total"
+ },
+ {
+  "id": "freight",
+  "name": "Freight Specialist",
+  "desc": "Haul 2000 tonnes total"
+ },
+ {
+  "id": "perfect",
+  "name": "Perfect Station Stop",
+  "desc": "Stop within 5 m of a board"
+ },
+ {
+  "id": "golden",
+  "name": "Golden Timetable",
+  "desc": "Arrive on time 5 times"
+ },
+ {
+  "id": "ten",
+  "name": "Ten Journeys Completed",
+  "desc": "Finish 10 journeys"
+ },
+ {
+  "id": "fifty",
+  "name": "Fifty Journeys Completed",
+  "desc": "Finish 50 journeys"
+ },
+ {
+  "id": "collector",
+  "name": "Heritage Train Collector",
+  "desc": "Drive 5 different locomotives"
+ },
+ {
+  "id": "festival",
+  "name": "Festival Special",
+  "desc": "Run the Diwali Special theme"
+ },
+ {
+  "id": "explorer",
+  "name": "Regional Explorer",
+  "desc": "Complete 5 different regional journeys"
+ },
+ {
+  "id": "legend",
+  "name": "Railway Legend",
+  "desc": "Reach the top driver rank"
+ },
+ {
+  "id": "plat1",
+  "name": "Platform Veteran",
+  "desc": "Make 25 station stops"
+ },
+ {
+  "id": "km100",
+  "name": "Centurion",
+  "desc": "Drive 100 km total"
+ },
+ {
+  "id": "km500",
+  "name": "Road Gods",
+  "desc": "Drive 500 km total"
+ },
+ {
+  "id": "coin1k",
+  "name": "First Thousand",
+  "desc": "Earn 1000 coins"
+ },
+ {
+  "id": "mode5",
+  "name": "Mode Hopper",
+  "desc": "Try 5 different game modes"
+ },
+ {
+  "id": "challenge",
+  "name": "Challenge Accepted",
+  "desc": "Complete a Perfect Stops challenge"
+ },
+ {
+  "id": "cine",
+  "name": "Film Director",
+  "desc": "Record a Cinematic Tour"
+ },
+ {
+  "id": "passenger",
+  "name": "Seat by the Window",
+  "desc": "Ride the Passenger Tour"
+ },
+ {
+  "id": "endless",
+  "name": "Endless Spirit",
+  "desc": "Complete 3 endless journey legs"
+ },
+ {
+  "id": "timetable",
+  "name": "Right on Time",
+  "desc": "Complete a Timetable Run"
+ },
+ {
+  "id": "custom",
+  "name": "Scenario Builder",
+  "desc": "Launch a Custom Scenario"
+ },
+ {
+  "id": "photo",
+  "name": "Railfan Photographer",
+  "desc": "Capture a photo-mode screenshot"
+ }
+]

@@ -1,0 +1,1429 @@
+{
+ "chapters": [
+  {
+   "name": "Steel City Apprentice",
+   "ico": "🌅",
+   "desc": "Learn the cab on the Tatanagar–Muri section"
+  },
+  {
+   "name": "Ranchi Mainline",
+   "ico": "🌇",
+   "desc": "Vande Bharat speed work: sprints, traps & night runs"
+  },
+  {
+   "name": "Grand Chord Freight",
+   "ico": "🚋",
+   "desc": "WAG-9 heavy haul: gradients, descents & yard precision"
+  },
+  {
+   "name": "Bihar Suburban",
+   "ico": "🌉",
+   "desc": "EMU locals: fog, river crossings & rush hour"
+  },
+  {
+   "name": "Rajdhani Grand Tour",
+   "ico": "🏆",
+   "desc": "Flagship finale: 160 km/h, night mail & the full corridor"
+  },
+  {
+   "name": "Palamu Frontier",
+   "ico": "🌾",
+   "desc": "Dry-belt single lines: Daltonganj, Barwadih & the Koel"
+  },
+  {
+   "name": "Sone Valley",
+   "ico": "⛰️",
+   "desc": "Stone country: Sasaram, Dehri & the heavy Ara metals"
+  },
+  {
+   "name": "Mithila Express",
+   "ico": "🪷",
+   "desc": "Darbhanga, Jaynagar & the pond-lined fields of Madhubani"
+  },
+  {
+   "name": "Kosi Circle",
+   "ico": "🌊",
+   "desc": "Flood-country running: Khagaria, Saharsa & Madhepura"
+  },
+  {
+   "name": "Seemanchal Grand Tour",
+   "ico": "🦚",
+   "desc": "The far east: Katihar, Kishanganj, Jogbani & the long way home"
+  }
+ ],
+ "missions": [
+  {
+   "t": "Dawn Patrol",
+   "ch": 1,
+   "tr": "wap4",
+   "theme": 0,
+   "from": 0,
+   "st": 1,
+   "type": "precise",
+   "tgt": 15,
+   "tl": 0,
+   "rw": 100,
+   "desc": "First light at Tatanagar Jn. Ease the WAP-4 out of the yard and halt with the driver cab exactly at the Adityapur platform board (±15 m).",
+   "tags": [
+    "🌅 Morning",
+    "🎯 Stop ±15 m"
+   ]
+  },
+  {
+   "t": "Whistle Run",
+   "ch": 1,
+   "tr": "wap4",
+   "theme": 0,
+   "from": 0,
+   "type": "boards",
+   "rw": 150,
+   "boards": [
+    {
+     "at": [
+      1,
+      350
+     ]
+    },
+    {
+     "at": [
+      1,
+      900
+     ]
+    },
+    {
+     "at": [
+      2,
+      420
+     ]
+    },
+    {
+     "at": [
+      2,
+      980
+     ]
+    }
+   ],
+   "desc": "Four W/L whistle boards guard the Chandil curve. Sound the horn (H key / HORN button) while passing each one — a missed board goes on your report.",
+   "tags": [
+    "📢 4 whistle boards",
+    "☄️ WAP-4"
+   ]
+  },
+  {
+   "t": "Monsoon Local",
+   "ch": 1,
+   "tr": "wap4",
+   "theme": 2,
+   "from": 0,
+   "type": "pass",
+   "tgt": 60,
+   "tl": 300,
+   "rw": 200,
+   "rules": [
+    "noEbrake"
+   ],
+   "desc": "Monsoon rain, greasy rails. Board 60 commuters before the timer runs out — and remember: an emergency stop spits luggage down the aisle. Forbidden.",
+   "tags": [
+    "🌧️ Monsoon",
+    "⛔ No emergency brake",
+    "🧍 60 pax"
+   ]
+  },
+  {
+   "t": "Sunset Sprint",
+   "ch": 2,
+   "tr": "vande",
+   "theme": 1,
+   "from": 4,
+   "st": 5,
+   "type": "precise",
+   "tgt": 25,
+   "tl": 75,
+   "rw": 300,
+   "desc": "Ranchi Jn → Hatia in 75 seconds, then a controlled 25 m halt as the sun burns out over the plateau. Speed is nothing without finesse.",
+   "tags": [
+    "🌇 Sunset",
+    "⏱ 75 s",
+    "🎯 Stop ±25 m"
+   ]
+  },
+  {
+   "t": "Signal Sniper",
+   "ch": 2,
+   "tr": "vande",
+   "theme": 0,
+   "from": 5,
+   "st": 6,
+   "type": "station",
+   "tl": 0,
+   "rw": 300,
+   "zones": [
+    {
+     "a": [
+      5,
+      250
+     ],
+     "b": [
+      5,
+      800
+     ],
+     "lim": 70,
+     "tag": "Signal trap A"
+    },
+    {
+     "a": [
+      5,
+      950
+     ],
+     "b": [
+      6,
+      -1100
+     ],
+     "lim": 60,
+     "tag": "Curve trap B"
+    },
+    {
+     "a": [
+      6,
+      -950
+     ],
+     "b": [
+      6,
+      -450
+     ],
+     "lim": 80,
+     "tag": "Signal trap C"
+    }
+   ],
+   "desc": "Bokaro section is live with automatic speed traps. Respect every posted limit (±5 km/h grace) or the logger writes it on your card. Terminate at Bokaro Steel City.",
+   "tags": [
+    "📸 3 speed traps",
+    "🚄 Vande"
+   ]
+  },
+  {
+   "t": "Midnight Vande",
+   "ch": 2,
+   "tr": "vande",
+   "theme": 3,
+   "from": 6,
+   "st": 7,
+   "type": "time",
+   "tl": 110,
+   "rw": 300,
+   "zones": [
+    {
+     "a": [
+      7,
+      -950
+     ],
+     "b": [
+      7,
+      -350
+     ],
+     "lim": 40,
+     "tag": "Track works"
+    }
+   ],
+   "desc": "11:58 PM Up special. Blister down to Chandrapura in 110 s — but a night maintenance gang is working the last kilometre. 40 through the works, headlights up.",
+   "tags": [
+    "🌙 Night",
+    "⏱ 110 s",
+    "🚧 Works zone 40"
+   ]
+  },
+  {
+   "t": "Coal Rush",
+   "ch": 3,
+   "tr": "wag9",
+   "theme": 0,
+   "from": 6,
+   "type": "cargo",
+   "tgt": 700,
+   "tl": 0,
+   "rw": 350,
+   "rules": [
+    "noStall"
+   ],
+   "desc": "700 tonnes of Bokaro coal over the Grand Chord. Load at three yards and keep 50+ tonnes of WAG-9 alive on the gradients — stall on the bank and the dispatcher cancels the path.",
+   "tags": [
+    "📦 700 t",
+    "🚫 Don't stall",
+    "🚋 WAG-9"
+   ]
+  },
+  {
+   "t": "The Long Descent",
+   "ch": 3,
+   "tr": "wag9",
+   "theme": 1,
+   "from": 8,
+   "st": 9,
+   "type": "station",
+   "tl": 0,
+   "rw": 350,
+   "zones": [
+    {
+     "a": [
+      8,
+      120
+     ],
+     "b": [
+      9,
+      -60
+     ],
+     "lim": 65,
+     "tag": "Steep grade"
+    }
+   ],
+   "rules": [
+    "noEbrake"
+   ],
+   "desc": "Barkakana → Hazaribagh down a falling grade. Hold her under 65 km/h the whole way using graduated braking only — one emergency dump and the traincrew report you.",
+   "tags": [
+    "🌇 Dusk",
+    "📸 65 km/h zone",
+    "⛔ No emergency brake"
+   ]
+  },
+  {
+   "t": "Gaya Yard Master",
+   "ch": 3,
+   "tr": "wag9",
+   "theme": 0,
+   "from": 10,
+   "type": "chain",
+   "rw": 400,
+   "stops": [
+    {
+     "st": 11,
+     "tol": 12
+    },
+    {
+     "st": 12,
+     "tol": 12
+    }
+   ],
+   "desc": "Two yard halts, both judged: Gaya Jn then Jehanabad, each within 12 m of the platform board. Freight brakes lag — start stopping early.",
+   "tags": [
+    "🎯 Two stops ±12 m",
+    "🚋 WAG-9"
+   ]
+  },
+  {
+   "t": "Fog Runner",
+   "ch": 4,
+   "tr": "emu",
+   "theme": 2,
+   "from": 13,
+   "type": "chain",
+   "rw": 400,
+   "boards": [
+    {
+     "at": [
+      13,
+      500
+     ]
+    },
+    {
+     "at": [
+      13,
+      1100
+     ]
+    }
+   ],
+   "zones": [
+    {
+     "a": [
+      13,
+      60
+     ],
+     "b": [
+      14,
+      -40
+     ],
+     "lim": 60,
+     "tag": "Dense fog"
+    }
+   ],
+   "stops": [
+    {
+     "st": 14,
+     "tol": 20
+    }
+   ],
+   "desc": "Dense Bihar fog, visibility gone. Max 60 km/h the whole block, whistle at both fog boards, and a judged halt at Danapur within 20 m.",
+   "tags": [
+    "🌫️ Fog",
+    "📸 60 km/h zone",
+    "📢 2 fog boards",
+    "🎯 Stop ±20 m"
+   ]
+  },
+  {
+   "t": "Ganga Crossing",
+   "ch": 4,
+   "tr": "emu",
+   "theme": 0,
+   "from": 16,
+   "type": "coast",
+   "tgt": 45,
+   "rw": 400,
+   "desc": "Take your hands off the controls on the great bridge: coast 45 seconds above 18 km/h on the way to Hajipur. Momentum is free mileage.",
+   "tags": [
+    "🌉 Bridge run",
+    "🪶 Coast 45 s"
+   ]
+  },
+  {
+   "t": "Rush Hour Hero",
+   "ch": 4,
+   "tr": "emu",
+   "theme": 0,
+   "from": 13,
+   "type": "pass",
+   "tgt": 250,
+   "tl": 300,
+   "rw": 450,
+   "desc": "Evening peak out of Patna Jn. Move 250 suburbanites in 5 minutes across Danapur, Ara and Buxar. Every late second the platform gets angrier.",
+   "tags": [
+    "🧍 250 pax",
+    "⏱ 300 s",
+    "👥 EMU"
+   ]
+  },
+  {
+   "t": "Mission Raftaar",
+   "ch": 5,
+   "tr": "vande",
+   "theme": 0,
+   "from": 18,
+   "type": "speed",
+   "tgt": 160,
+   "rw": 450,
+   "zones": [
+    {
+     "a": [
+      18,
+      150
+     ],
+     "b": [
+      18,
+      850
+     ],
+     "lim": 110,
+     "tag": "Muzaffarpur curves"
+    },
+    {
+     "a": [
+      19,
+      -900
+     ],
+     "b": [
+      19,
+      -250
+     ],
+     "lim": 100,
+     "tag": "Samastipur bypass"
+    }
+   ],
+   "desc": "You have the flagship and a clear road: touch 160 km/h. Two restricted zones keep you honest — blows through them and the Commissioner demands answers.",
+   "tags": [
+    "⚡ 160 km/h",
+    "📸 2 restricted zones"
+   ]
+  },
+  {
+   "t": "The Night Mail",
+   "ch": 5,
+   "tr": "rajdhani",
+   "theme": 3,
+   "from": 19,
+   "type": "chain",
+   "rw": 500,
+   "stops": [
+    {
+     "st": 20,
+     "tol": 25
+    },
+    {
+     "st": 21,
+     "tol": 25
+    }
+   ],
+   "rules": [
+    "onTime"
+   ],
+   "desc": "The legendary overnight mail. Samastipur → Barauni → Kiul, both halts within 25 m, and the arrival register must show under 2 minutes of delay.",
+   "tags": [
+    "🌙 Night",
+    "🎯 Two stops ±25 m",
+    "⏱ Punctuality"
+   ]
+  },
+  {
+   "t": "Monsoon Marathon",
+   "ch": 5,
+   "tr": "vande",
+   "theme": 2,
+   "from": 21,
+   "type": "chain",
+   "tl": 260,
+   "rw": 500,
+   "stops": [
+    {
+     "st": 22,
+     "tol": 25
+    },
+    {
+     "st": 23,
+     "tol": 30
+    }
+   ],
+   "rules": [
+    "noEbrake",
+    "comfort85"
+   ],
+   "desc": "Kiul → Bhagalpur → Katihar in a full storm. Keep the ride comfort above 85 — your passengers are writing reviews — and reach the terminus inside 4:20.",
+   "tags": [
+    "🌧️ Storm",
+    "🪑 Comfort ≥ 85",
+    "⏱ 260 s"
+   ]
+  },
+  {
+   "t": "RAIL EMPEROR FINALE",
+   "ch": 5,
+   "tr": "rajdhani",
+   "theme": 1,
+   "from": 23,
+   "st": 0,
+   "type": "chain",
+   "rw": 2000,
+   "stops": [
+    {
+     "st": 22,
+     "tol": 30
+    },
+    {
+     "st": 21,
+     "tol": 30
+    },
+    {
+     "st": 19,
+     "tol": 35
+    },
+    {
+     "st": 13,
+     "tol": 35
+    },
+    {
+     "st": 0,
+     "tol": 40
+    }
+   ],
+   "rules": [
+    "onTime"
+   ],
+   "desc": "THE grand run: Katihar → Tatanagar, the full corridor in reverse. Five judged halts down the Bihar mainline and a punctual arrival at the Steel City. Legends only.",
+   "tags": [
+    "🏆 Full corridor",
+    "🎯 Five halts",
+    "⏱ Punctuality"
+   ]
+  },
+  {
+   "t": "Koel Morning",
+   "ch": 6,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "daltonganj",
+   "st": "barwadih",
+   "type": "time",
+   "tl": 150,
+   "rw": 100,
+   "_world": [
+    "daltonganj",
+    "barwadih"
+   ],
+   "desc": "Daltonganj → Barwadih along the Koel river in 2.5 minutes. Gentle on the crossings — the cattle own the right of way here.",
+   "tags": [
+    "🌾 Morning",
+    "⏱ 150 s"
+   ]
+  },
+  {
+   "t": "Barwadih Board",
+   "ch": 6,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "daltonganj",
+   "st": "barwadih",
+   "type": "precise",
+   "tgt": 15,
+   "tl": 0,
+   "rw": 100,
+   "_world": [
+    "daltonganj",
+    "barwadih"
+   ],
+   "desc": "Halt the WAP-4 with the cab exactly at the Barwadih platform board (±15 m). Single line, no second chances.",
+   "tags": [
+    "🎯 Stop ±15 m"
+   ]
+  },
+  {
+   "t": "Sal Wood Whistles",
+   "ch": 6,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "daltonganj",
+   "type": "boards",
+   "rw": 150,
+   "_world": [
+    "latehar",
+    "garhwa_town"
+   ],
+   "boards": [
+    {
+     "at": [
+      "daltonganj",
+      400
+     ]
+    },
+    {
+     "at": [
+      "daltonganj",
+      1100
+     ]
+    },
+    {
+     "at": [
+      "latehar",
+      300
+     ]
+    }
+   ],
+   "desc": "Three W/L boards guard the dry-belt section. Sound the horn at each — the section controller is listening.",
+   "tags": [
+    "📢 3 whistle boards"
+   ]
+  },
+  {
+   "t": "Coal & Bamboo",
+   "ch": 6,
+   "tr": "wag9",
+   "theme": 0,
+   "from": "tori",
+   "type": "cargo",
+   "tgt": 500,
+   "tl": 0,
+   "rw": 350,
+   "_world": [
+    "tori",
+    "daltonganj"
+   ],
+   "rules": [
+    "noStall"
+   ],
+   "desc": "Load 500 tonnes at the Tori yard and haul it to Daltonganj without stalling on the dry-country grades.",
+   "tags": [
+    "📦 500 t",
+    "🚫 Don't stall"
+   ]
+  },
+  {
+   "t": "Two Stop Judgement",
+   "ch": 6,
+   "tr": "wag9",
+   "theme": 0,
+   "from": "latehar",
+   "type": "chain",
+   "rw": 400,
+   "_world": [
+    "latehar",
+    "daltonganj"
+   ],
+   "stops": [
+    {
+     "st": "barwadih",
+     "tol": 20
+    },
+    {
+     "st": "daltonganj",
+     "tol": 20
+    }
+   ],
+   "desc": "Freight judgement at two halts: Barwadih then Daltonganj, each within 20 m. Air brakes lag — plan early.",
+   "tags": [
+    "🎯 Two stops ±20 m"
+   ]
+  },
+  {
+   "t": "Dusk at Garhwa",
+   "ch": 6,
+   "tr": "vande",
+   "theme": 1,
+   "from": "daltonganj",
+   "st": "garhwa_road",
+   "type": "precise",
+   "tgt": 18,
+   "tl": 320,
+   "rw": 400,
+   "_world": [
+    "daltonganj",
+    "garhwa_road"
+   ],
+   "desc": "Sunset precision into Garhwa Road: cab at the board within 18 m before the light goes.",
+   "tags": [
+    "🌇 Dusk",
+    "🎯 Stop ±18 m",
+    "⏱ 320 s"
+   ]
+  },
+  {
+   "t": "Sasaram Stretch",
+   "ch": 7,
+   "tr": "vande",
+   "theme": 0,
+   "from": "dehri",
+   "st": "sasaram",
+   "type": "time",
+   "tl": 120,
+   "rw": 100,
+   "_world": [
+    "dehri",
+    "sasaram"
+   ],
+   "desc": "Dehri-on-Sone → Sasaram in 2 minutes flat. The valley locals set the benchmark — beat it.",
+   "tags": [
+    "⏱ 120 s"
+   ]
+  },
+  {
+   "t": "Stone Train",
+   "ch": 7,
+   "tr": "wag9",
+   "theme": 0,
+   "from": "sasaram",
+   "type": "cargo",
+   "tgt": 650,
+   "tl": 0,
+   "rw": 350,
+   "_world": [
+    "sasaram",
+    "ara"
+   ],
+   "rules": [
+    "noStall"
+   ],
+   "desc": "650 tonnes of Sone valley ballast from Sasaram to the Ara yard. Aggressive notch work, careful release.",
+   "tags": [
+    "📦 650 t",
+    "🚫 Don't stall"
+   ]
+  },
+  {
+   "t": "Bairul Karbala Call",
+   "ch": 7,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "dehri",
+   "st": "sasaram",
+   "type": "horn",
+   "tgt": 5,
+   "tl": 200,
+   "rw": 300,
+   "_world": [
+    "dehri",
+    "sasaram"
+   ],
+   "desc": "Five horn calls through the Sasaram outskirts. The section is lined with schools — full sound.",
+   "tags": [
+    "📣 5 horns",
+    "⏱ 200 s"
+   ]
+  },
+  {
+   "t": "Dehri Precision",
+   "ch": 7,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "sasaram",
+   "st": "dehri",
+   "type": "precise",
+   "tgt": 12,
+   "tl": 0,
+   "rw": 350,
+   "_world": [
+    "dehri",
+    "sasaram"
+   ],
+   "desc": "The Sone bridge brings you in fast — stop the cab at the Dehri board within 12 m.",
+   "tags": [
+    "🎯 Stop ±12 m"
+   ]
+  },
+  {
+   "t": "Ara Metals",
+   "ch": 7,
+   "tr": "wag9",
+   "theme": 1,
+   "from": "ara",
+   "type": "chain",
+   "rw": 400,
+   "_world": [
+    "ara",
+    "buxar"
+   ],
+   "stops": [
+    {
+     "st": "bihiya",
+     "tol": 18
+    },
+    {
+     "st": "dumraon",
+     "tol": 18
+    }
+   ],
+   "desc": "Dusk freight to the Buxar side: two judged halts at Bihiya and Dumraon within 18 m each.",
+   "tags": [
+    "🌇 Dusk",
+    "🎯 Two stops ±18 m"
+   ]
+  },
+  {
+   "t": "Valley Speed Trap",
+   "ch": 7,
+   "tr": "vande",
+   "theme": 0,
+   "from": "sasaram",
+   "type": "speed",
+   "tgt": 130,
+   "rw": 450,
+   "_world": [
+    "dehri",
+    "bikramganj"
+   ],
+   "zones": [
+    {
+     "a": [
+      "dehri",
+      150
+     ],
+     "b": [
+      "dehri",
+      800
+     ],
+     "lim": 80,
+     "tag": "Sone bridge approach"
+    },
+    {
+     "a": [
+      "bikramganj",
+      -650
+     ],
+     "b": [
+      "bikramganj",
+      -100
+     ],
+     "lim": 65,
+     "tag": "Bikramganj curve"
+    }
+   ],
+   "desc": "Touch 130 km/h but both traps are live: the Sone bridge approach and the Bikramganj curve.",
+   "tags": [
+    "⚡ 130 km/h",
+    "📸 2 restricted zones"
+   ]
+  },
+  {
+   "t": "Ghat Night Run",
+   "ch": 7,
+   "tr": "wag9",
+   "theme": 3,
+   "from": "sasaram",
+   "st": "dehri",
+   "type": "time",
+   "tl": 130,
+   "rw": 400,
+   "_world": [
+    "dehri",
+    "sasaram"
+   ],
+   "rules": [
+    "noEbrake"
+   ],
+   "desc": "Midnight coal empties down to the Sone bridge: 130 s, graduated braking only. One dump and the crew reports you.",
+   "tags": [
+    "🌙 Night",
+    "⏱ 130 s",
+    "⛔ No emergency brake"
+   ]
+  },
+  {
+   "t": "Darbhanga Dawn",
+   "ch": 8,
+   "tr": "rajdhani",
+   "theme": 0,
+   "from": "samastipur",
+   "st": "darbhanga",
+   "type": "time",
+   "tl": 140,
+   "rw": 100,
+   "_world": [
+    "samastipur",
+    "darbhanga"
+   ],
+   "desc": "The flagship slips out of Samastipur at first light — Darbhanga in 140 seconds. Madhubani art lines the walls.",
+   "tags": [
+    "🌅 Morning",
+    "⏱ 140 s"
+   ]
+  },
+  {
+   "t": "Jaynagar Halt",
+   "ch": 8,
+   "tr": "emu",
+   "theme": 0,
+   "from": "darbhanga",
+   "st": "jaynagar",
+   "type": "precise",
+   "tgt": 15,
+   "tl": 0,
+   "rw": 350,
+   "_world": [
+    "darbhanga",
+    "jaynagar"
+   ],
+   "desc": "Terminus precision: stop the EMU at the Jaynagar board within 15 m — the Nepal-bound crowd is watching.",
+   "tags": [
+    "🎯 Stop ±15 m"
+   ]
+  },
+  {
+   "t": "Madhubani Panels",
+   "ch": 8,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "darbhanga",
+   "type": "boards",
+   "rw": 300,
+   "_world": [
+    "darbhanga",
+    "jaynagar"
+   ],
+   "boards": [
+    {
+     "at": [
+      "sakri",
+      250
+     ]
+    },
+    {
+     "at": [
+      "sakri",
+      700
+     ]
+    },
+    {
+     "at": [
+      "jaynagar",
+      150
+     ]
+    }
+   ],
+   "desc": "Whistle at all three board pairs on the Jaynagar branch. Every wall here is a painted panel — drive like you mean it.",
+   "tags": [
+    "📢 3 whistle boards"
+   ]
+  },
+  {
+   "t": "Wetland Speed",
+   "ch": 8,
+   "tr": "vande",
+   "theme": 0,
+   "from": "sitamarhi",
+   "type": "speed",
+   "tgt": 110,
+   "rw": 400,
+   "_world": [
+    "sitamarhi",
+    "janakpur_road"
+   ],
+   "zones": [
+    {
+     "a": [
+      "janakpur_road",
+      -520
+     ],
+     "b": [
+      "janakpur_road",
+      -80
+     ],
+     "lim": 60,
+     "tag": "Janakpur Road ponds"
+    }
+   ],
+   "desc": "110 km/h across the wetlands, 60 through the Janakpur Road pond band. Water birds have right of way.",
+   "tags": [
+    "⚡ 110 km/h",
+    "📸 Restricted zone"
+   ]
+  },
+  {
+   "t": "Sitamarhi Storm",
+   "ch": 8,
+   "tr": "vande",
+   "theme": 2,
+   "from": "muzaffarpur",
+   "st": "sitamarhi",
+   "type": "chain",
+   "tl": 240,
+   "rw": 500,
+   "_world": [
+    "muzaffarpur",
+    "sitamarhi"
+   ],
+   "stops": [
+    {
+     "st": "sitamarhi",
+     "tol": 25
+    }
+   ],
+   "rules": [
+    "noEbrake",
+    "comfort85"
+   ],
+   "desc": "A full storm on the Sitamarhi branch: judged halt within 25 m, ride comfort above 85, and no emergency braking.",
+   "tags": [
+    "🌧️ Storm",
+    "🎯 Stop ±25 m",
+    "🪑 Comfort ≥ 85"
+   ]
+  },
+  {
+   "t": "Night Mail to Jaynagar",
+   "ch": 8,
+   "tr": "rajdhani",
+   "theme": 3,
+   "from": "darbhanga",
+   "st": "jaynagar",
+   "type": "time",
+   "tl": 170,
+   "rw": 450,
+   "_world": [
+    "darbhanga",
+    "jaynagar"
+   ],
+   "rules": [
+    "onTime"
+   ],
+   "desc": "The night mail takes the branch: Jaynagar on time inside 170 s. The register is signed in triplicate.",
+   "tags": [
+    "🌙 Night",
+    "⏱ Punctuality"
+   ]
+  },
+  {
+   "t": "Darbhanga Grand Halt",
+   "ch": 8,
+   "tr": "rajdhani",
+   "theme": 0,
+   "from": "sakri",
+   "st": "darbhanga",
+   "type": "precise",
+   "tgt": 18,
+   "tl": 160,
+   "rw": 400,
+   "_world": [
+    "sakri",
+    "darbhanga"
+   ],
+   "desc": "Arrive the flagship at Darbhanga platform 1 within 18 m, punctual to the minute.",
+   "tags": [
+    "🎯 Stop ±18 m",
+    "⏱ 160 s"
+   ]
+  },
+  {
+   "t": "Kosi Crossing",
+   "ch": 9,
+   "tr": "emu",
+   "theme": 2,
+   "from": "khagaria",
+   "type": "coast",
+   "tgt": 42,
+   "rw": 400,
+   "_world": [
+    "khagaria",
+    "saharsha"
+   ],
+   "desc": "Monsoon water high under the girders: coast 42 seconds toward Mansi above 18 km/h.",
+   "tags": [
+    "🌧️ Monsoon",
+    "🪶 Coast 42 s"
+   ]
+  },
+  {
+   "t": "Saharsa Sprint",
+   "ch": 9,
+   "tr": "vande",
+   "theme": 0,
+   "from": "mansi",
+   "st": "saharsha",
+   "type": "time",
+   "tl": 160,
+   "rw": 100,
+   "_world": [
+    "mansi",
+    "saharsha"
+   ],
+   "desc": "Mansi → Saharsa in 160 seconds. The Kosi circle runs on tight timings.",
+   "tags": [
+    "⏱ 160 s"
+   ]
+  },
+  {
+   "t": "Madhepura Board",
+   "ch": 9,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "saharsha",
+   "st": "madhepura",
+   "type": "precise",
+   "tgt": 15,
+   "tl": 0,
+   "rw": 350,
+   "_world": [
+    "saharsha",
+    "madhepura"
+   ],
+   "desc": "Stop the cab at the Dauram Madhepura board within 15 m. Flood-country platform, no buffer room.",
+   "tags": [
+    "🎯 Stop ±15 m"
+   ]
+  },
+  {
+   "t": "Fog on the Kosi",
+   "ch": 9,
+   "tr": "emu",
+   "theme": 2,
+   "from": "khagaria",
+   "type": "pass",
+   "tgt": 160,
+   "tl": 300,
+   "rw": 450,
+   "_world": [
+    "khagaria",
+    "saharsha"
+   ],
+   "boards": [
+    {
+     "at": [
+      "khagaria",
+      350
+     ]
+    },
+    {
+     "at": [
+      "mansi",
+      250
+     ]
+    }
+   ],
+   "desc": "Dense river fog: 160 passengers up the circle, both fog boards mandatory.",
+   "tags": [
+    "🌫️ Fog",
+    "🧍 160 pax",
+    "📢 2 fog boards"
+   ]
+  },
+  {
+   "t": "Circle Chain",
+   "ch": 9,
+   "tr": "vande",
+   "theme": 0,
+   "from": "khagaria",
+   "type": "chain",
+   "rw": 500,
+   "_world": [
+    "khagaria",
+    "madhepura"
+   ],
+   "stops": [
+    {
+     "st": "mansi",
+     "tol": 18
+    },
+    {
+     "st": "saharsha",
+     "tol": 18
+    },
+    {
+     "st": "madhepura",
+     "tol": 20
+    }
+   ],
+   "desc": "The full circle in one shift: Mansi, Saharsa, Madhepura — all judged, all on the register.",
+   "tags": [
+    "🎯 Three stops ±18 m"
+   ]
+  },
+  {
+   "t": "Purnea Precinct",
+   "ch": 9,
+   "tr": "rajdhani",
+   "theme": 0,
+   "from": "banmankhi",
+   "st": "purnea",
+   "type": "precise",
+   "tgt": 20,
+   "tl": 150,
+   "rw": 400,
+   "_world": [
+    "banmankhi",
+    "purnea"
+   ],
+   "desc": "Flagship arrival at Purnea within 20 m, dead on schedule. The divisional notice is pinned to the board.",
+   "tags": [
+    "🎯 Stop ±20 m",
+    "⏱ 150 s"
+   ]
+  },
+  {
+   "t": "Kosi Night Haul",
+   "ch": 9,
+   "tr": "wag9",
+   "theme": 3,
+   "from": "khagaria",
+   "st": "saharsha",
+   "type": "time",
+   "tl": 200,
+   "rw": 400,
+   "_world": [
+    "khagaria",
+    "saharsha"
+   ],
+   "rules": [
+    "noEbrake"
+   ],
+   "desc": "Midnight wagons up the circle to Saharsa: 200 s, no emergency dumps, headlights burning holes in the fog.",
+   "tags": [
+    "🌙 Night",
+    "⏱ 200 s",
+    "⛔ No emergency brake"
+   ]
+  },
+  {
+   "t": "Katihar Yard Master",
+   "ch": 10,
+   "tr": "wag9",
+   "theme": 0,
+   "from": "katihar",
+   "type": "chain",
+   "rw": 400,
+   "_world": [
+    "jogbani",
+    "naugachia"
+   ],
+   "stops": [
+    {
+     "st": "kursela",
+     "tol": 16
+    },
+    {
+     "st": "naugachia",
+     "tol": 16
+    }
+   ],
+   "desc": "Two yard judgements down the mainline: Kursela then Naugachia, each within 16 m.",
+   "tags": [
+    "🎯 Two stops ±16 m"
+   ]
+  },
+  {
+   "t": "Kishanganj Climb",
+   "ch": 10,
+   "tr": "wag9",
+   "theme": 1,
+   "from": "katihar",
+   "st": "kishanganj",
+   "type": "cargo",
+   "tgt": 600,
+   "tl": 0,
+   "rw": 450,
+   "_world": [
+    "katihar",
+    "kishanganj"
+   ],
+   "rules": [
+    "noStall"
+   ],
+   "desc": "600 tonnes up the Seemanchal gradient to Kishanganj. Sanders ready, keep the amps honest.",
+   "tags": [
+    "📦 600 t",
+    "🚫 Don't stall",
+    "🌇 Dusk"
+   ]
+  },
+  {
+   "t": "Araria Boards",
+   "ch": 10,
+   "tr": "wap4",
+   "theme": 0,
+   "from": "katihar",
+   "type": "boards",
+   "rw": 350,
+   "_world": [
+    "katihar",
+    "jogbani"
+   ],
+   "boards": [
+    {
+     "at": [
+      "kursela",
+      200
+     ]
+    },
+    {
+     "at": [
+      "araria",
+      250
+     ]
+    },
+    {
+     "at": [
+      "forbesganj",
+      180
+     ]
+    }
+   ],
+   "desc": "Three board pairs north: Kursela, Araria Court, Forbesganj. Sound at every one.",
+   "tags": [
+    "📢 3 whistle boards"
+   ]
+  },
+  {
+   "t": "Jogbani Border Dawn",
+   "ch": 10,
+   "tr": "vande",
+   "theme": 0,
+   "from": "araria",
+   "st": "jogbani",
+   "type": "time",
+   "tl": 170,
+   "rw": 450,
+   "_world": [
+    "araria",
+    "jogbani"
+   ],
+   "desc": "First train to the Nepal border gate: Jogbani inside 170 seconds. Customs waves you through.",
+   "tags": [
+    "🌅 Morning",
+    "⏱ 170 s"
+   ]
+  },
+  {
+   "t": "Night to the Border",
+   "ch": 10,
+   "tr": "rajdhani",
+   "theme": 3,
+   "from": "katihar",
+   "st": "jogbani",
+   "type": "time",
+   "tl": 260,
+   "rw": 500,
+   "_world": [
+    "katihar",
+    "jogbani"
+   ],
+   "rules": [
+    "onTime",
+    "noEbrake"
+   ],
+   "desc": "The night special: Katihar → Jogbani on time inside 260 s, no emergency dumps. Border dawn awaits.",
+   "tags": [
+    "🌙 Night",
+    "⏱ Punctuality",
+    "⛔ No emergency brake"
+   ]
+  },
+  {
+   "t": "Kosi to Kankal",
+   "ch": 10,
+   "tr": "vande",
+   "theme": 1,
+   "from": "banmankhi",
+   "type": "speed",
+   "tgt": 140,
+   "rw": 500,
+   "_world": [
+    "banmankhi",
+    "purnea"
+   ],
+   "zones": [
+    {
+     "a": [
+      "banmankhi",
+      90
+     ],
+     "b": [
+      "banmankhi",
+      560
+     ],
+     "lim": 70,
+     "tag": "Banmankhi town band"
+    }
+   ],
+   "desc": "140 km/h out of Banmankhi, 70 through the town band at sunset. The flagship rules this section.",
+   "tags": [
+    "⚡ 140 km/h",
+    "📸 Restricted zone",
+    "🌇 Dusk"
+   ]
+  },
+  {
+   "t": "SEEMANCHAL FINALE: Long Road Home",
+   "ch": 10,
+   "tr": "rajdhani",
+   "theme": 1,
+   "from": "jogbani",
+   "st": "tatanagar",
+   "type": "chain",
+   "tl": 0,
+   "rw": 2000,
+   "_world": [
+    "jogbani",
+    "tatanagar"
+   ],
+   "stops": [
+    {
+     "st": "saharsha",
+     "tol": 30
+    },
+    {
+     "st": "mansi",
+     "tol": 30
+    },
+    {
+     "st": "begusarai",
+     "tol": 30
+    },
+    {
+     "st": "patna",
+     "tol": 35
+    }
+   ],
+   "rules": [
+    "onTime"
+   ],
+   "desc": "THE grand Seemanchal run: Jogbani → the Kosi circle → the Bihar mainline → Patna → the Steel City. Four judged halts, punctuality enforced. Legends only.",
+   "tags": [
+    "🏆 Grand tour",
+    "🎯 Four halts",
+    "⏱ Punctuality"
+   ]
+  }
+ ]
+}

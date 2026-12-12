@@ -1,0 +1,682 @@
+[
+ [
+  "patna",
+  "Patna Jn",
+  "पटना जं.",
+  "BR",
+  "city",
+  "T"
+ ],
+ [
+  "phulwari",
+  "Phulwari Sharif",
+  "फुलवारी शरीफ",
+  "BR",
+  "city",
+  "S"
+ ],
+ [
+  "danapur",
+  "Danapur",
+  "दानापुर",
+  "BR",
+  "city",
+  "J"
+ ],
+ [
+  "bihta",
+  "Bihta",
+  "बिहटा",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "rajendra_nagar",
+  "Rajendra Nagar Tml",
+  "राजेंद्र नगर टर्मिनल",
+  "BR",
+  "city",
+  "T"
+ ],
+ [
+  "patna_saheb",
+  "Patna Saheb",
+  "पटना साहेब",
+  "BR",
+  "city",
+  "S"
+ ],
+ [
+  "fatuha",
+  "Fatuha Jn",
+  "फतुहा जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "bakhtiyarpur",
+  "Bakhtiyarpur Jn",
+  "बख्तियारपुर जं.",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "patliputra",
+  "Patliputra Tml",
+  "पाटलिपुत्र टर्मिनल",
+  "BR",
+  "city",
+  "T"
+ ],
+ [
+  "paharpur",
+  "Paharpur",
+  "पहाड़पुर",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "gaya",
+  "Gaya Jn",
+  "गया जं.",
+  "BR",
+  "south",
+  "T"
+ ],
+ [
+  "jehanabad",
+  "Jehanabad",
+  "जहानाबाद",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "punpun",
+  "Punpun",
+  "पुनपुन",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "guraru",
+  "Guraru",
+  "गुरुआ",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "rafiganj",
+  "Rafiganj",
+  "राफीगंज",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "dehri",
+  "Dehri-on-Sone",
+  "डेहरी ऑन सोन",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "sasaram",
+  "Sasaram",
+  "सासाराम",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "bikramganj",
+  "Bikramganj",
+  "बिक्रमगंज",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "ara",
+  "Ara Jn",
+  "आरा जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "bihiya",
+  "Bihiya",
+  "बिहिया",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "dumraon",
+  "Dumraon",
+  "डुमराँव",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "buxar",
+  "Buxar",
+  "बक्सर",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "harnaut",
+  "Harnaut",
+  "हरनौत",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "bihar_sharif",
+  "Bihar Sharif",
+  "बिहार शरीफ",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "rajgir",
+  "Rajgir",
+  "राजगीर",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "tilaiya",
+  "Tilaiya Jn",
+  "टिलैया जं.",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "nawada",
+  "Nawada",
+  "नवादा",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "warisaliganj",
+  "Warisaliganj",
+  "वरीसलीगंज",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "barh",
+  "Barh",
+  "बारह",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "mokama",
+  "Mokama",
+  "मोकामा",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "barhiya",
+  "Barhiya",
+  "बरहिया",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "lakhisarai",
+  "Lakhisarai",
+  "लखीसराय",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "kiul",
+  "Kiul Jn",
+  "किऊल जं.",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "jamui",
+  "Jamui",
+  "जमुई",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "gidhaur",
+  "Gidhaur",
+  "गिधौर",
+  "BR",
+  "south",
+  "S"
+ ],
+ [
+  "jhajha",
+  "Jhajha",
+  "झाझा",
+  "BR",
+  "south",
+  "J"
+ ],
+ [
+  "jamalpur",
+  "Jamalpur Jn",
+  "जमालपुर जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "munger",
+  "Munger",
+  "मुंगेर",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "sultanganj",
+  "Sultanganj",
+  "सुल्तानगंज",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "bhagalpur",
+  "Bhagalpur Jn",
+  "भागलपुर जं.",
+  "BR",
+  "east",
+  "T"
+ ],
+ [
+  "kahalgaon",
+  "Kahalgaon",
+  "कहलगाँव",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "barahat",
+  "Barahat Jn",
+  "बरहट जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "banka",
+  "Banka",
+  "बांका",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "mandar_hill",
+  "Mandar Hill",
+  "मंदार हिल",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "sonpur",
+  "Sonpur Jn",
+  "सोनपुर जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "hajipur",
+  "Hajipur Jn",
+  "हाजीपुर जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "dighwara",
+  "Dighwara",
+  "डीघवारा",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "chhapra",
+  "Chhapra Jn",
+  "छपरा जं.",
+  "BR",
+  "farm",
+  "T"
+ ],
+ [
+  "ekma",
+  "Ekma",
+  "एकमा",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "siwan",
+  "Siwan Jn",
+  "सीवान जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "shahpur",
+  "Shahpur Patoree",
+  "शाहपुर पटोरी",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "muzaffarpur",
+  "Muzaffarpur Jn",
+  "मुजफ्फरपुर जं.",
+  "BR",
+  "farm",
+  "T"
+ ],
+ [
+  "dholi",
+  "Dholi",
+  "ढोली",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "samastipur",
+  "Samastipur Jn",
+  "समस्तीपुर जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "dalsinghsarai",
+  "Dalsinghsarai",
+  "दलसिंहसराय",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "motipur",
+  "Motipur",
+  "मोतीपुर",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "barauni",
+  "Barauni Jn",
+  "बरौनी जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "begusarai",
+  "Begusarai",
+  "बेगूसराय",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "lakhminia",
+  "Lakhminia",
+  "लखमीनिया",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "khagaria",
+  "Khagaria Jn",
+  "खगड़िया जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "mansi",
+  "Mansi Jn",
+  "मनसी जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "bapudham_motihari",
+  "Bapudham Motihari",
+  "बापूधाम मोतिहारी",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "sagauli",
+  "Sagauli Jn",
+  "सगौली जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "bettiah",
+  "Bettiah",
+  "बेतिया",
+  "BR",
+  "farm",
+  "S"
+ ],
+ [
+  "narkatiaganj",
+  "Narkatiaganj Jn",
+  "नरकाटियागंज जं.",
+  "BR",
+  "farm",
+  "J"
+ ],
+ [
+  "raxaul",
+  "Raxaul Jn",
+  "रक्सौल जं.",
+  "BR",
+  "farm",
+  "T"
+ ],
+ [
+  "sitamarhi",
+  "Sitamarhi Jn",
+  "सीतामढ़ी जं.",
+  "BR",
+  "mithila",
+  "J"
+ ],
+ [
+  "janakpur_road",
+  "Janakpur Road",
+  "जनकपुर रोड",
+  "BR",
+  "mithila",
+  "S"
+ ],
+ [
+  "darbhanga",
+  "Darbhanga Jn",
+  "दरभंगा जं.",
+  "BR",
+  "mithila",
+  "T"
+ ],
+ [
+  "sakri",
+  "Sakri Jn",
+  "सकरी जं.",
+  "BR",
+  "mithila",
+  "J"
+ ],
+ [
+  "madhubani",
+  "Madhubani",
+  "मधुबनी",
+  "BR",
+  "mithila",
+  "S"
+ ],
+ [
+  "jaynagar",
+  "Jaynagar",
+  "जयनगर",
+  "BR",
+  "mithila",
+  "T"
+ ],
+ [
+  "jhanjharpur",
+  "Jhanjharpur Jn",
+  "झंझारपुर जं.",
+  "BR",
+  "mithila",
+  "J"
+ ],
+ [
+  "supaul",
+  "Supaul",
+  "सुपौल",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "saharsha",
+  "Saharsa Jn",
+  "सहरसा जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "madhepura",
+  "Dauram Madhepura",
+  "दौराम मधेपुरा",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "banmankhi",
+  "Banmankhi Jn",
+  "बनमनखी जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "purnea",
+  "Purnea Jn",
+  "पूर्णिया जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "katihar",
+  "Katihar Jn",
+  "कटिहार जं.",
+  "BR",
+  "east",
+  "T"
+ ],
+ [
+  "naugachia",
+  "Naugachia",
+  "नौगाछिया",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "kursela",
+  "Kursela",
+  "कुरसेला",
+  "BR",
+  "east",
+  "S"
+ ],
+ [
+  "araria",
+  "Araria Court",
+  "अररिया कोर्ट",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "forbesganj",
+  "Forbesganj Jn",
+  "फॉर्ब्सगंज जं.",
+  "BR",
+  "east",
+  "J"
+ ],
+ [
+  "jogbani",
+  "Jogbani",
+  "जोगबनी",
+  "BR",
+  "east",
+  "T"
+ ],
+ [
+  "kishanganj",
+  "Kishanganj",
+  "किशनगंज",
+  "BR",
+  "east",
+  "J"
+ ]
+]

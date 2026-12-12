@@ -1,0 +1,434 @@
+[
+ [
+  "tatanagar",
+  "Tatanagar Jn",
+  "टाटानगर जं.",
+  "JH",
+  "steel",
+  "T"
+ ],
+ [
+  "adityapur",
+  "Adityapur",
+  "आदित्यपुर",
+  "JH",
+  "steel",
+  "S"
+ ],
+ [
+  "gamharia",
+  "Gamharia",
+  "गम्हरिया",
+  "JH",
+  "steel",
+  "S"
+ ],
+ [
+  "chandil",
+  "Chandil Jn",
+  "चांडिल जं.",
+  "JH",
+  "plateau",
+  "J"
+ ],
+ [
+  "salgajhari",
+  "Salgajhari",
+  "सालगाझरी",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "govindpur",
+  "Govindpur PH",
+  "गोविंदपुर",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "asanboni",
+  "Asanboni",
+  "असनबोनी",
+  "JH",
+  "steel",
+  "S"
+ ],
+ [
+  "rakha_mines",
+  "Rakha Mines",
+  "राखा माइंस",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "ghatsila",
+  "Ghatsila",
+  "घाटशिला",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "sini",
+  "Sini Jn",
+  "सिनी जं.",
+  "JH",
+  "forest",
+  "J"
+ ],
+ [
+  "rajkharsawan",
+  "Rajkharsawan Jn",
+  "राजखरसावाँ जं.",
+  "JH",
+  "forest",
+  "J"
+ ],
+ [
+  "chakradharpur",
+  "Chakradharpur",
+  "चक्रधरपुर",
+  "JH",
+  "forest",
+  "J"
+ ],
+ [
+  "goilkera",
+  "Goilkera",
+  "गोइलकेरा",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "manoharpur",
+  "Manoharpur",
+  "मनोहरपुर",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "chaibasa",
+  "Chaibasa",
+  "चाईबासा",
+  "JH",
+  "forest",
+  "J"
+ ],
+ [
+  "dangoaposi",
+  "Dangoaposi",
+  "डंगोआपोसी",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "noamundi",
+  "Noamundi",
+  "नोआमुंडी",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "barajamda",
+  "Barajamda",
+  "बरजामडा",
+  "JH",
+  "forest",
+  "S"
+ ],
+ [
+  "muri",
+  "Muri Jn",
+  "मुरी जं.",
+  "JH",
+  "plateau",
+  "J"
+ ],
+ [
+  "tatisilwai",
+  "Tatisilwai",
+  "टाटीसिलवई",
+  "JH",
+  "plateau",
+  "S"
+ ],
+ [
+  "namkom",
+  "Namkom",
+  "नामकुम",
+  "JH",
+  "plateau",
+  "S"
+ ],
+ [
+  "ranchi",
+  "Ranchi Jn",
+  "रांची जं.",
+  "JH",
+  "plateau",
+  "T"
+ ],
+ [
+  "hatia",
+  "Hatia",
+  "हटिया",
+  "JH",
+  "plateau",
+  "J"
+ ],
+ [
+  "barkakana",
+  "Barkakana Jn",
+  "बरकाकाना जं.",
+  "JH",
+  "plateau",
+  "J"
+ ],
+ [
+  "ramgarh",
+  "Ramgarh Cantt",
+  "रामगढ़ छावनी",
+  "JH",
+  "plateau",
+  "J"
+ ],
+ [
+  "patratu",
+  "Patratu",
+  "पटरातू",
+  "JH",
+  "plateau",
+  "S"
+ ],
+ [
+  "hazaribagh_town",
+  "Hazaribagh Town",
+  "हजारीबाग टाउन",
+  "JH",
+  "plateau",
+  "J"
+ ],
+ [
+  "koderma",
+  "Koderma Jn",
+  "कोडरमा जं.",
+  "JH",
+  "south",
+  "J"
+ ],
+ [
+  "bokaro",
+  "Bokaro Steel City",
+  "बोकारो स्टील सिटी",
+  "JH",
+  "coal",
+  "J"
+ ],
+ [
+  "chandrapura",
+  "Chandrapura Jn",
+  "चंद्रपुरा जं.",
+  "JH",
+  "coal",
+  "J"
+ ],
+ [
+  "gomoh",
+  "Gomoh Jn",
+  "गोमोह जं.",
+  "JH",
+  "coal",
+  "J"
+ ],
+ [
+  "dhanbad",
+  "Dhanbad Jn",
+  "धनबाद जं.",
+  "JH",
+  "coal",
+  "T"
+ ],
+ [
+  "sindri",
+  "Sindri Town",
+  "सिंदरी टाउन",
+  "JH",
+  "coal",
+  "S"
+ ],
+ [
+  "bokaro_thermal",
+  "Bokaro Thermal",
+  "बोकारो थर्मल",
+  "JH",
+  "coal",
+  "S"
+ ],
+ [
+  "parasnath",
+  "Parasnath",
+  "पारसनाथ",
+  "JH",
+  "coal",
+  "S"
+ ],
+ [
+  "hazaribagh_road",
+  "Hazaribagh Road",
+  "हजारीबाग रोड",
+  "JH",
+  "south",
+  "S"
+ ],
+ [
+  "ray",
+  "Ray",
+  "राय",
+  "JH",
+  "dry",
+  "S"
+ ],
+ [
+  "khalari",
+  "Khalari",
+  "खलारी",
+  "JH",
+  "dry",
+  "S"
+ ],
+ [
+  "tori",
+  "Tori Jn",
+  "टोरी जं.",
+  "JH",
+  "dry",
+  "J"
+ ],
+ [
+  "latehar",
+  "Latehar",
+  "लतेहार",
+  "JH",
+  "dry",
+  "S"
+ ],
+ [
+  "barwadih",
+  "Barwadih Jn",
+  "बरवाडीह जं.",
+  "JH",
+  "dry",
+  "J"
+ ],
+ [
+  "daltonganj",
+  "Daltonganj",
+  "डालटनगंज",
+  "JH",
+  "dry",
+  "J"
+ ],
+ [
+  "garhwa_road",
+  "Garhwa Road Jn",
+  "गढ़वा रोड जं.",
+  "JH",
+  "dry",
+  "J"
+ ],
+ [
+  "garhwa_town",
+  "Garhwa Town",
+  "गढ़वा टाउन",
+  "JH",
+  "dry",
+  "S"
+ ],
+ [
+  "jamtara",
+  "Jamtara",
+  "जामताड़ा",
+  "JH",
+  "santhal",
+  "S"
+ ],
+ [
+  "madhupur",
+  "Madhupur Jn",
+  "मधुपुर जं.",
+  "JH",
+  "santhal",
+  "J"
+ ],
+ [
+  "jasidih",
+  "Jasidih Jn",
+  "जसिडीह जं.",
+  "JH",
+  "santhal",
+  "J"
+ ],
+ [
+  "deoghar",
+  "Deoghar",
+  "देवघर",
+  "JH",
+  "santhal",
+  "S"
+ ],
+ [
+  "dumka",
+  "Dumka",
+  "डुमका",
+  "JH",
+  "santhal",
+  "J"
+ ],
+ [
+  "hansdiha",
+  "Hansdiha",
+  "हांसडीहा",
+  "JH",
+  "santhal",
+  "S"
+ ],
+ [
+  "godda",
+  "Godda",
+  "गोड्डा",
+  "JH",
+  "santhal",
+  "S"
+ ],
+ [
+  "pakur",
+  "Pakur",
+  "पाकुड़",
+  "JH",
+  "santhal",
+  "S"
+ ],
+ [
+  "barharwa",
+  "Barharwa Jn",
+  "बरहरवा जं.",
+  "JH",
+  "santhal",
+  "J"
+ ],
+ [
+  "sahibganj",
+  "Sahibganj",
+  "साहिबगंज",
+  "JH",
+  "east",
+  "T"
+ ]
+]

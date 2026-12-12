@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bharat Rail 3D</string>
+    <string name="title_activity_main">Bharat Rail 3D</string>
+    <string name="package_name">com.bharatweb92.bharatrail3d</string>
+    <string name="custom_url_scheme">com.bharatweb92.bharatrail3d</string>
+</resources>

@@ -1,0 +1,221 @@
+{
+ "version": 1,
+ "note": "Values are hand-authored from the broad facts in `sources`; no geodata was downloaded or shipped. Tracks, stations, bridges and crossing points are fictional.",
+ "themes": [
+  {
+   "id": "lm.jamshedpur.steelworks",
+   "name": "Integrated steel works (generic, fictional)",
+   "modules": [
+    "sa.blast_furnace",
+    "sa.hot_stove",
+    "sa.chimney_tall",
+    "sa.factory_shed_sawtooth",
+    "sa.conveyor_gallery",
+    "sa.cooling_tower",
+    "sa.gas_holder"
+   ],
+   "spacingM": 2600,
+   "minOff": 170,
+   "maxOff": 420,
+   "lod": {
+    "near": 1600,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.jamshedpur.colony",
+   "name": "Company housing colony",
+   "modules": [
+    "sa.colony_quarter",
+    "sa.tree_neem",
+    "sa.local_road"
+   ],
+   "spacingM": 900,
+   "minOff": 70,
+   "maxOff": 260,
+   "lod": {
+    "near": 1200,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.jamshedpur.apartments",
+   "name": "Apartment blocks",
+   "modules": [
+    "sa.apartment_block",
+    "sa.water_tank_roof"
+   ],
+   "spacingM": 1100,
+   "minOff": 90,
+   "maxOff": 300,
+   "lod": {
+    "near": 1600,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.jamshedpur.market",
+   "name": "Market street",
+   "modules": [
+    "sa.shop_row",
+    "sa.awning",
+    "sa.local_road"
+   ],
+   "spacingM": 1300,
+   "minOff": 50,
+   "maxOff": 140,
+   "lod": {
+    "near": 900,
+    "far": 2400
+   }
+  },
+  {
+   "id": "lm.br.town_market",
+   "name": "Bihar town bazaar",
+   "modules": [
+    "sa.shop_row",
+    "sa.awning",
+    "sa.apartment_block"
+   ],
+   "spacingM": 1400,
+   "minOff": 50,
+   "maxOff": 160,
+   "lod": {
+    "near": 900,
+    "far": 2400
+   }
+  },
+  {
+   "id": "lm.jh.green_hills",
+   "name": "Forested backdrop hills (Dalma-like, generic)",
+   "modules": [
+    "sa.tree_sal"
+   ],
+   "spacingM": 0,
+   "minOff": 460,
+   "maxOff": 3000,
+   "lod": {
+    "near": 3600,
+    "far": 9000
+   }
+  },
+  {
+   "id": "lm.jh.sal_forest",
+   "name": "Sal forest stand",
+   "modules": [
+    "sa.tree_sal",
+    "sa.bamboo_clump"
+   ],
+   "spacingM": 500,
+   "minOff": 30,
+   "maxOff": 420,
+   "lod": {
+    "near": 1400,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.jh.rock_outcrop",
+   "name": "Laterite / granite boulders",
+   "modules": [
+    "sa.boulder"
+   ],
+   "spacingM": 450,
+   "minOff": 20,
+   "maxOff": 420,
+   "lod": {
+    "near": 1100,
+    "far": 1100
+   }
+  },
+  {
+   "id": "lm.jh.tribal_village",
+   "name": "Hamlet (mud houses, tiled roofs)",
+   "modules": [
+    "sa.hut_tiled",
+    "sa.haystack"
+   ],
+   "spacingM": 1600,
+   "minOff": 60,
+   "maxOff": 300,
+   "lod": {
+    "near": 1200,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.jh.red_fields",
+   "name": "Red-soil paddy terraces",
+   "modules": [
+    "sa.field_patch"
+   ],
+   "spacingM": 700,
+   "minOff": 30,
+   "maxOff": 400,
+   "lod": {
+    "near": 2400,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.jh.coal_washery",
+   "name": "Coal washery & spoil heaps (generic)",
+   "modules": [
+    "sa.coal_heap",
+    "sa.conveyor_gallery",
+    "sa.factory_shed_sawtooth"
+   ],
+   "spacingM": 2200,
+   "minOff": 120,
+   "maxOff": 380,
+   "lod": {
+    "near": 1600,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.br.mango_grove",
+   "name": "Mango grove (bagicha)",
+   "modules": [
+    "sa.tree_mango"
+   ],
+   "spacingM": 700,
+   "minOff": 40,
+   "maxOff": 420,
+   "lod": {
+    "near": 1600,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.br.village_pond",
+   "name": "Village with pond (pokhar)",
+   "modules": [
+    "sa.hut_tiled",
+    "sa.haystack",
+    "sa.pond"
+   ],
+   "spacingM": 1200,
+   "minOff": 60,
+   "maxOff": 380,
+   "lod": {
+    "near": 1200,
+    "far": 3600
+   }
+  },
+  {
+   "id": "lm.br.mustard_paddy",
+   "name": "Mustard / paddy / wheat patchwork",
+   "modules": [
+    "sa.field_patch"
+   ],
+   "spacingM": 500,
+   "minOff": 25,
+   "maxOff": 440,
+   "lod": {
+    "near": 2400,
+    "far": 3600
+   }
+  }
+ ]
+}

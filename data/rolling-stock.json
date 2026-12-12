@@ -1,0 +1,2353 @@
+{
+ "schema": 1,
+ "note": "Procedural original models; liveries simplified; numbers fictional. Lengths are game-compressed (v4.4).",
+ "limits": {
+  "maxPassengerCars": 24,
+  "maxWagons": 45,
+  "minCars": 1,
+  "maxTrainM": 760,
+  "warnRenderVehicles": 26
+ },
+ "liveries": {
+  "wap4_std": {
+   "name": "WAP-4 white / green",
+   "body": "#f1f3f5",
+   "band": "#15803d",
+   "band2": "#dc2626",
+   "roof": "#6b7280",
+   "text": "#dc2626"
+  },
+  "wap4_red": {
+   "name": "WAP-4 red / cream",
+   "body": "#b91c1c",
+   "band": "#fef3c7",
+   "band2": "#1e293b",
+   "roof": "#6b7280",
+   "text": "#fef3c7"
+  },
+  "wap7_std": {
+   "name": "WAP-7 white / red",
+   "body": "#f1f5f9",
+   "band": "#b91c1c",
+   "band2": "#1e293b",
+   "roof": "#6b7280",
+   "text": "#1e293b"
+  },
+  "wap7_blue": {
+   "name": "WAP-7 white / blue",
+   "body": "#f1f5f9",
+   "band": "#1d4ed8",
+   "band2": "#facc15",
+   "roof": "#6b7280",
+   "text": "#1e293b"
+  },
+  "wap5_std": {
+   "name": "WAP-5 white / sky blue",
+   "body": "#f8fafc",
+   "band": "#0284c7",
+   "band2": "#dc2626",
+   "roof": "#6b7280",
+   "text": "#0f172a"
+  },
+  "wag9_std": {
+   "name": "WAG-9 green / yellow",
+   "body": "#1b5e20",
+   "band": "#fdd835",
+   "band2": "#0f172a",
+   "roof": "#5b636b",
+   "text": "#ffffff"
+  },
+  "wag9_red": {
+   "name": "WAG-9 maroon / yellow",
+   "body": "#7f1d1d",
+   "band": "#fdd835",
+   "band2": "#0f172a",
+   "roof": "#5b636b",
+   "text": "#ffffff"
+  },
+  "wdp4_std": {
+   "name": "WDP-4 blue / cream",
+   "body": "#1e40af",
+   "band": "#fef3c7",
+   "band2": "#dc2626",
+   "roof": "#4b5563",
+   "text": "#fef3c7"
+  },
+  "wdm3a_std": {
+   "name": "WDM-3A orange / cream",
+   "body": "#ea580c",
+   "band": "#fef3c7",
+   "band2": "#1e293b",
+   "roof": "#4b5563",
+   "text": "#0f172a"
+  },
+  "steam_std": {
+   "name": "Heritage black / crimson",
+   "body": "#111827",
+   "band": "#dc2626",
+   "band2": "#facc15",
+   "roof": "#111827",
+   "text": "#ffd94d"
+  },
+  "icf_blue": {
+   "name": "ICF blue",
+   "body": "#1d4f9e",
+   "band": "#bae6fd",
+   "band2": "#facc15",
+   "roof": "#7a838d",
+   "text": "#ffffff"
+  },
+  "icf_maroon": {
+   "name": "ICF maroon (heritage)",
+   "body": "#6b1d1d",
+   "band": "#f5deb3",
+   "band2": "#d97706",
+   "roof": "#7a838d",
+   "text": "#f5deb3"
+  },
+  "lhb_red": {
+   "name": "LHB red / grey",
+   "body": "#dc2626",
+   "band": "#cbd5e1",
+   "band2": "#1e293b",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "rajdhani": {
+   "name": "Rajdhani red / cream",
+   "body": "#b91c1c",
+   "band": "#e2e8f0",
+   "band2": "#facc15",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "shatabdi": {
+   "name": "Shatabdi blue / silver",
+   "body": "#0284c7",
+   "band": "#e2e8f0",
+   "band2": "#facc15",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "duronto": {
+   "name": "Duronto green / yellow",
+   "body": "#15803d",
+   "band": "#fef08a",
+   "band2": "#0284c7",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "tejas": {
+   "name": "Tejas saffron / gold",
+   "body": "#ea580c",
+   "band": "#facc15",
+   "band2": "#7f1d1d",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "humsafar": {
+   "name": "Humsafar navy / gold",
+   "body": "#1e3a8a",
+   "band": "#38bdf8",
+   "band2": "#eab308",
+   "roof": "#8a929b",
+   "text": "#fde047"
+  },
+  "antyodaya": {
+   "name": "Antyodaya saffron / blue",
+   "body": "#f97316",
+   "band": "#ffedd5",
+   "band2": "#1d4ed8",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "garib": {
+   "name": "Garib Rath green / yellow",
+   "body": "#166534",
+   "band": "#bbf7d0",
+   "band2": "#facc15",
+   "roof": "#7a838d",
+   "text": "#ffffff"
+  },
+  "amrit": {
+   "name": "Amrit grey / saffron",
+   "body": "#475569",
+   "band": "#ffedd5",
+   "band2": "#f97316",
+   "roof": "#8a929b",
+   "text": "#ffedd5"
+  },
+  "uday": {
+   "name": "UDAY yellow / orange",
+   "body": "#facc15",
+   "band": "#fef9c3",
+   "band2": "#ea580c",
+   "roof": "#8a929b",
+   "text": "#0f172a"
+  },
+  "pantry": {
+   "name": "Pantry orange / cream",
+   "body": "#ea580c",
+   "band": "#fef3c7",
+   "band2": "#7c2d12",
+   "roof": "#8a929b",
+   "text": "#ffffff"
+  },
+  "maharaja": {
+   "name": "Heritage cream / maroon",
+   "body": "#fef3c7",
+   "band": "#fffbeb",
+   "band2": "#7f1d1d",
+   "roof": "#7a838d",
+   "text": "#7f1d1d"
+  },
+  "vande": {
+   "name": "Vande white / blue",
+   "body": "#f8fafc",
+   "band": "#1d4ed8",
+   "band2": "#ff9933",
+   "roof": "#cbd5e1",
+   "text": "#1d4ed8"
+  },
+  "memu": {
+   "name": "MEMU white / orange",
+   "body": "#eceff1",
+   "band": "#d84315",
+   "band2": "#f9a825",
+   "roof": "#9aa3ab",
+   "text": "#1e293b"
+  },
+  "boxn_brown": {
+   "name": "Wagon brown",
+   "body": "#7a4b3a",
+   "band": "#7a4b3a",
+   "band2": "#e5e7eb",
+   "roof": "#3f3f46",
+   "text": "#f8fafc"
+  },
+  "bcn_brown": {
+   "name": "Covered wagon brown",
+   "body": "#6d3b2c",
+   "band": "#6d3b2c",
+   "band2": "#e5e7eb",
+   "roof": "#52525b",
+   "text": "#f8fafc"
+  },
+  "tank_black": {
+   "name": "Tank black",
+   "body": "#1f2937",
+   "band": "#facc15",
+   "band2": "#dc2626",
+   "roof": "#1f2937",
+   "text": "#f8fafc"
+  },
+  "flat_grey": {
+   "name": "Flat wagon grey",
+   "body": "#4b5563",
+   "band": "#4b5563",
+   "band2": "#e5e7eb",
+   "roof": "#374151",
+   "text": "#f8fafc"
+  }
+ },
+ "locos": [
+  {
+   "kind": "loco",
+   "id": "wap4",
+   "name": "WAP-4",
+   "traction": "electric",
+   "body": "boxcab",
+   "axles": "CoCo",
+   "len": 18.0,
+   "livery": "wap4_std",
+   "liveries": [
+    "wap4_std",
+    "wap4_red"
+   ],
+   "maxKmh": 140,
+   "powerKw": 3800,
+   "use": [
+    "passenger"
+   ],
+   "cabLayout": "cab.classic"
+  },
+  {
+   "kind": "loco",
+   "id": "wap7",
+   "name": "WAP-7",
+   "traction": "electric",
+   "body": "modern",
+   "axles": "CoCo",
+   "len": 18.0,
+   "livery": "wap7_std",
+   "liveries": [
+    "wap7_std",
+    "wap7_blue"
+   ],
+   "maxKmh": 140,
+   "powerKw": 4500,
+   "use": [
+    "passenger"
+   ],
+   "cabLayout": "cab.modern"
+  },
+  {
+   "kind": "loco",
+   "id": "wap5",
+   "name": "WAP-5",
+   "traction": "electric",
+   "body": "aero",
+   "axles": "BoBo",
+   "len": 18.0,
+   "livery": "wap5_std",
+   "liveries": [
+    "wap5_std"
+   ],
+   "maxKmh": 160,
+   "powerKw": 4000,
+   "use": [
+    "passenger"
+   ],
+   "cabLayout": "cab.aero"
+  },
+  {
+   "kind": "loco",
+   "id": "wag9",
+   "name": "WAG-9",
+   "traction": "electric",
+   "body": "modern",
+   "axles": "CoCo",
+   "len": 18.0,
+   "livery": "wag9_std",
+   "liveries": [
+    "wag9_std",
+    "wag9_red"
+   ],
+   "maxKmh": 100,
+   "powerKw": 4500,
+   "use": [
+    "freight",
+    "passenger"
+   ],
+   "cabLayout": "cab.modern"
+  },
+  {
+   "kind": "loco",
+   "id": "wdp4",
+   "name": "WDP-4",
+   "traction": "diesel",
+   "body": "hoodwide",
+   "axles": "BoBo",
+   "len": 18.0,
+   "livery": "wdp4_std",
+   "liveries": [
+    "wdp4_std"
+   ],
+   "maxKmh": 130,
+   "powerKw": 2900,
+   "use": [
+    "passenger"
+   ],
+   "cabLayout": "cab.hood"
+  },
+  {
+   "kind": "loco",
+   "id": "wdm3a",
+   "name": "WDM-3A",
+   "traction": "diesel",
+   "body": "hood",
+   "axles": "CoCo",
+   "len": 18.0,
+   "livery": "wdm3a_std",
+   "liveries": [
+    "wdm3a_std"
+   ],
+   "maxKmh": 120,
+   "powerKw": 2300,
+   "use": [
+    "passenger",
+    "freight"
+   ],
+   "cabLayout": "cab.hood"
+  },
+  {
+   "kind": "loco",
+   "id": "steam",
+   "name": "WP heritage steam",
+   "traction": "steam",
+   "body": "steam",
+   "axles": "4-6-2",
+   "len": 17.5,
+   "livery": "steam_std",
+   "liveries": [
+    "steam_std"
+   ],
+   "maxKmh": 80,
+   "powerKw": 1200,
+   "use": [
+    "passenger"
+   ],
+   "cabLayout": "cab.steam",
+   "builder": false
+  }
+ ],
+ "units": [
+  {
+   "id": "vande",
+   "kind": "unit",
+   "name": "Vande Bharat car",
+   "body": "mu",
+   "nose": "aero",
+   "len": 16.5,
+   "livery": "vande",
+   "liveries": [
+    "vande"
+   ],
+   "role": "chair",
+   "family": "lhb",
+   "cabLayout": "cab.mu"
+  },
+  {
+   "id": "memu",
+   "kind": "unit",
+   "name": "MEMU car",
+   "body": "mu",
+   "nose": "flat",
+   "len": 16.5,
+   "livery": "memu",
+   "liveries": [
+    "memu"
+   ],
+   "role": "general",
+   "family": "lhb",
+   "cabLayout": "cab.mu"
+  }
+ ],
+ "coaches": [
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "icf_sl",
+   "name": "ICF Sleeper (SL)",
+   "family": "icf",
+   "role": "sleeper",
+   "code": "S",
+   "livery": "icf_blue",
+   "liveries": [
+    "icf_blue",
+    "icf_maroon",
+    "garib"
+   ],
+   "interior": "icf_sleeper",
+   "seats": 72,
+   "roof": "vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "icf_gs",
+   "name": "ICF General (GS)",
+   "family": "icf",
+   "role": "general",
+   "code": "GS",
+   "livery": "icf_blue",
+   "liveries": [
+    "icf_blue",
+    "icf_maroon"
+   ],
+   "interior": "icf_general",
+   "seats": 90,
+   "roof": "vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "icf_ac3",
+   "name": "ICF AC 3-tier (B)",
+   "family": "icf",
+   "role": "ac3",
+   "code": "B",
+   "livery": "icf_blue",
+   "liveries": [
+    "icf_blue",
+    "garib"
+   ],
+   "interior": "icf_ac3",
+   "seats": 64,
+   "roof": "ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "icf_ac2",
+   "name": "ICF AC 2-tier (A)",
+   "family": "icf",
+   "role": "ac2",
+   "code": "A",
+   "livery": "icf_blue",
+   "liveries": [
+    "icf_blue"
+   ],
+   "interior": "icf_ac2",
+   "seats": 46,
+   "roof": "ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "icf_cc",
+   "name": "ICF Chair car (D)",
+   "family": "icf",
+   "role": "chair",
+   "code": "D",
+   "livery": "icf_blue",
+   "liveries": [
+    "icf_blue"
+   ],
+   "interior": "chair",
+   "seats": 108,
+   "roof": "vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "icf_slr",
+   "name": "ICF Luggage-cum-guard (SLR)",
+   "family": "icf",
+   "role": "luggage",
+   "code": "SLR",
+   "livery": "icf_blue",
+   "liveries": [
+    "icf_blue",
+    "icf_maroon"
+   ],
+   "interior": null,
+   "seats": 0,
+   "roof": "vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_ac3",
+   "name": "LHB AC 3-tier (B)",
+   "family": "lhb",
+   "role": "ac3",
+   "code": "B",
+   "livery": "lhb_red",
+   "liveries": [
+    "lhb_red",
+    "rajdhani",
+    "humsafar",
+    "duronto",
+    "tejas"
+   ],
+   "interior": "lhb_ac3",
+   "seats": 72,
+   "roof": "lhb_ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_ac2",
+   "name": "LHB AC 2-tier (A)",
+   "family": "lhb",
+   "role": "ac2",
+   "code": "A",
+   "livery": "lhb_red",
+   "liveries": [
+    "lhb_red",
+    "rajdhani",
+    "duronto"
+   ],
+   "interior": "lhb_ac2",
+   "seats": 54,
+   "roof": "lhb_ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_ac1",
+   "name": "LHB AC First (H)",
+   "family": "lhb",
+   "role": "ac1",
+   "code": "H",
+   "livery": "lhb_red",
+   "liveries": [
+    "lhb_red",
+    "rajdhani"
+   ],
+   "interior": "lhb_ac1",
+   "seats": 24,
+   "roof": "lhb_ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_cc",
+   "name": "LHB AC Chair car (C)",
+   "family": "lhb",
+   "role": "chair",
+   "code": "C",
+   "livery": "shatabdi",
+   "liveries": [
+    "shatabdi",
+    "tejas",
+    "lhb_red",
+    "amrit"
+   ],
+   "interior": "chair",
+   "seats": 78,
+   "roof": "lhb_ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_gs",
+   "name": "LHB General (Antyodaya)",
+   "family": "lhb",
+   "role": "general",
+   "code": "GS",
+   "livery": "antyodaya",
+   "liveries": [
+    "antyodaya",
+    "amrit",
+    "lhb_red"
+   ],
+   "interior": "lhb_general",
+   "seats": 100,
+   "roof": "lhb_vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_sl",
+   "name": "LHB Sleeper (SL)",
+   "family": "lhb",
+   "role": "sleeper",
+   "code": "S",
+   "livery": "lhb_red",
+   "liveries": [
+    "lhb_red",
+    "amrit",
+    "humsafar"
+   ],
+   "interior": "icf_sleeper",
+   "seats": 80,
+   "roof": "lhb_vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_pantry",
+   "name": "LHB Pantry car",
+   "family": "lhb",
+   "role": "pantry",
+   "code": "PC",
+   "livery": "pantry",
+   "liveries": [
+    "pantry",
+    "rajdhani",
+    "duronto",
+    "humsafar"
+   ],
+   "interior": null,
+   "seats": 0,
+   "roof": "lhb_ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_eog",
+   "name": "LHB Power-cum-luggage (EOG)",
+   "family": "lhb",
+   "role": "luggage",
+   "code": "EOG",
+   "livery": "lhb_red",
+   "liveries": [
+    "lhb_red",
+    "rajdhani",
+    "shatabdi",
+    "humsafar",
+    "duronto",
+    "tejas",
+    "amrit"
+   ],
+   "interior": null,
+   "seats": 0,
+   "roof": "lhb_vent"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "lhb_dd",
+   "name": "LHB AC Double-decker chair car",
+   "family": "lhb",
+   "role": "dd",
+   "code": "DD",
+   "livery": "uday",
+   "liveries": [
+    "uday"
+   ],
+   "interior": "chair",
+   "seats": 120,
+   "roof": "lhb_ac"
+  },
+  {
+   "kind": "coach",
+   "len": 16.5,
+   "id": "heritage",
+   "name": "Heritage saloon",
+   "family": "icf",
+   "role": "ac1",
+   "code": "SAL",
+   "livery": "maharaja",
+   "liveries": [
+    "maharaja"
+   ],
+   "interior": "lhb_ac1",
+   "seats": 20,
+   "roof": "ac",
+   "builder": false
+  }
+ ],
+ "wagons": [
+  {
+   "kind": "wagon",
+   "len": 14.5,
+   "id": "boxn",
+   "name": "Open wagon (BOXN, coal)",
+   "body": "open",
+   "load": "coal",
+   "livery": "boxn_brown",
+   "liveries": [
+    "boxn_brown"
+   ],
+   "loadT": 58
+  },
+  {
+   "kind": "wagon",
+   "len": 14.5,
+   "id": "bcn",
+   "name": "Covered wagon (BCN)",
+   "body": "covered",
+   "load": null,
+   "livery": "bcn_brown",
+   "liveries": [
+    "bcn_brown"
+   ],
+   "loadT": 56
+  },
+  {
+   "kind": "wagon",
+   "len": 14.5,
+   "id": "blc",
+   "name": "Container flat (BLC)",
+   "body": "container",
+   "load": "container",
+   "livery": "flat_grey",
+   "liveries": [
+    "flat_grey"
+   ],
+   "loadT": 40
+  },
+  {
+   "kind": "wagon",
+   "len": 14.5,
+   "id": "btpn",
+   "name": "Tank wagon (BTPN)",
+   "body": "tank",
+   "load": "liquid",
+   "livery": "tank_black",
+   "liveries": [
+    "tank_black"
+   ],
+   "loadT": 54
+  },
+  {
+   "kind": "wagon",
+   "len": 14.5,
+   "id": "brn",
+   "name": "Flat wagon (BRN, steel coils)",
+   "body": "flat",
+   "load": "coils",
+   "livery": "flat_grey",
+   "liveries": [
+    "flat_grey"
+   ],
+   "loadT": 50
+  },
+  {
+   "kind": "wagon",
+   "len": 14.5,
+   "id": "boxn_empty",
+   "name": "Open wagon (BOXN, empty)",
+   "body": "open",
+   "load": null,
+   "livery": "boxn_brown",
+   "liveries": [
+    "boxn_brown"
+   ],
+   "loadT": 0
+  }
+ ],
+ "predefined": {
+  "wap4": {
+   "loco": [
+    "wap4",
+    "wap4_std"
+   ],
+   "cars": [
+    [
+     "icf_slr",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_ac3",
+     "icf_blue"
+    ],
+    [
+     "icf_ac3",
+     "icf_blue"
+    ],
+    [
+     "icf_ac2",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_slr",
+     "icf_blue"
+    ]
+   ]
+  },
+  "vande": {
+   "unit": [
+    "vande",
+    "vande"
+   ],
+   "cars": [
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ]
+   ]
+  },
+  "rajdhani": {
+   "loco": [
+    "wap7",
+    "wap7_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_pantry",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac2",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac2",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac2",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac1",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_eog",
+     "lhb_red"
+    ]
+   ]
+  },
+  "shatabdi": {
+   "loco": [
+    "wap5",
+    "wap5_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_cc",
+     "shatabdi"
+    ],
+    [
+     "lhb_eog",
+     "shatabdi"
+    ]
+   ]
+  },
+  "duronto": {
+   "loco": [
+    "wap7",
+    "wap7_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "duronto"
+    ],
+    [
+     "lhb_ac3",
+     "duronto"
+    ],
+    [
+     "lhb_ac3",
+     "duronto"
+    ],
+    [
+     "lhb_ac3",
+     "duronto"
+    ],
+    [
+     "lhb_ac3",
+     "duronto"
+    ],
+    [
+     "lhb_ac3",
+     "duronto"
+    ],
+    [
+     "lhb_pantry",
+     "duronto"
+    ],
+    [
+     "lhb_ac2",
+     "duronto"
+    ],
+    [
+     "lhb_ac2",
+     "duronto"
+    ],
+    [
+     "lhb_ac2",
+     "duronto"
+    ],
+    [
+     "lhb_ac2",
+     "duronto"
+    ],
+    [
+     "lhb_ac2",
+     "duronto"
+    ],
+    [
+     "lhb_eog",
+     "duronto"
+    ]
+   ]
+  },
+  "tejas": {
+   "loco": [
+    "wap5",
+    "wap5_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_cc",
+     "tejas"
+    ],
+    [
+     "lhb_eog",
+     "tejas"
+    ]
+   ]
+  },
+  "garibrath": {
+   "loco": [
+    "wap4",
+    "wap4_red"
+   ],
+   "cars": [
+    [
+     "icf_slr",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_ac3",
+     "garib"
+    ],
+    [
+     "icf_slr",
+     "garib"
+    ]
+   ]
+  },
+  "humsafar": {
+   "loco": [
+    "wap7",
+    "wap7_blue"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_pantry",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_ac3",
+     "humsafar"
+    ],
+    [
+     "lhb_eog",
+     "humsafar"
+    ]
+   ]
+  },
+  "wag9": {
+   "loco": [
+    "wag9",
+    "wag9_std"
+   ],
+   "cars": [
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ]
+   ]
+  },
+  "emu": {
+   "unit": [
+    "memu",
+    "memu"
+   ],
+   "cars": [
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ]
+   ]
+  },
+  "wdm3a": {
+   "loco": [
+    "wdm3a",
+    "wdm3a_std"
+   ],
+   "cars": [
+    [
+     "icf_slr",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_slr",
+     "icf_blue"
+    ]
+   ]
+  },
+  "steam": {
+   "loco": [
+    "steam",
+    "steam_std"
+   ],
+   "cars": [
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ]
+   ]
+  },
+  "amrit": {
+   "loco": [
+    "wap5",
+    "wap5_std"
+   ],
+   "cars": [
+    [
+     "lhb_gs",
+     "amrit"
+    ],
+    [
+     "lhb_gs",
+     "amrit"
+    ],
+    [
+     "lhb_gs",
+     "amrit"
+    ],
+    [
+     "lhb_gs",
+     "amrit"
+    ],
+    [
+     "lhb_sl",
+     "amrit"
+    ],
+    [
+     "lhb_sl",
+     "amrit"
+    ],
+    [
+     "lhb_sl",
+     "amrit"
+    ],
+    [
+     "lhb_sl",
+     "amrit"
+    ],
+    [
+     "lhb_sl",
+     "amrit"
+    ],
+    [
+     "lhb_sl",
+     "amrit"
+    ],
+    [
+     "lhb_gs",
+     "amrit"
+    ],
+    [
+     "lhb_eog",
+     "amrit"
+    ]
+   ],
+   "rearLoco": [
+    "wap5",
+    "wap5_std"
+   ]
+  },
+  "uday": {
+   "loco": [
+    "wap7",
+    "wap7_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_dd",
+     "uday"
+    ],
+    [
+     "lhb_eog",
+     "uday"
+    ]
+   ]
+  },
+  "maharaja": {
+   "loco": [
+    "wap7",
+    "wap7_std"
+   ],
+   "cars": [
+    [
+     "lhb_pantry",
+     "pantry"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ],
+    [
+     "heritage",
+     "maharaja"
+    ]
+   ]
+  }
+ },
+ "ai": {
+  "Patna–Tatanagar Superfast": {
+   "loco": [
+    "wap7",
+    "wap7_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "lhb_red"
+    ],
+    [
+     "lhb_sl",
+     "lhb_red"
+    ],
+    [
+     "lhb_sl",
+     "lhb_red"
+    ],
+    [
+     "lhb_sl",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac3",
+     "lhb_red"
+    ],
+    [
+     "lhb_ac2",
+     "lhb_red"
+    ],
+    [
+     "lhb_eog",
+     "lhb_red"
+    ]
+   ]
+  },
+  "Bokaro Coal Freight": {
+   "loco": [
+    "wag9",
+    "wag9_std"
+   ],
+   "cars": [
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "blc",
+     "flat_grey"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ]
+   ]
+  },
+  "Katihar–Ranchi Vande Bharat": {
+   "unit": [
+    "vande",
+    "vande"
+   ],
+   "cars": [
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ]
+   ]
+  },
+  "22349 Ranchi–Patna Vande Bharat": {
+   "unit": [
+    "vande",
+    "vande"
+   ],
+   "cars": [
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ],
+    [
+     "vande",
+     "vande"
+    ]
+   ]
+  },
+  "12309 Rajdhani Express": {
+   "loco": [
+    "wap7",
+    "wap7_std"
+   ],
+   "cars": [
+    [
+     "lhb_eog",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac3",
+     "rajdhani"
+    ],
+    [
+     "lhb_pantry",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac2",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac2",
+     "rajdhani"
+    ],
+    [
+     "lhb_ac2",
+     "rajdhani"
+    ]
+   ]
+  },
+  "Gaya–Ranchi Passenger": {
+   "loco": [
+    "wdm3a",
+    "wdm3a_std"
+   ],
+   "cars": [
+    [
+     "icf_slr",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_sl",
+     "icf_blue"
+    ],
+    [
+     "icf_gs",
+     "icf_blue"
+    ],
+    [
+     "icf_slr",
+     "icf_blue"
+    ]
+   ]
+  },
+  "Grand Chord Boxn Rack": {
+   "loco": [
+    "wag9",
+    "wag9_std"
+   ],
+   "cars": [
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ],
+    [
+     "boxn",
+     "boxn_brown"
+    ]
+   ]
+  },
+  "Danapur MEMU Local": {
+   "unit": [
+    "memu",
+    "memu"
+   ],
+   "cars": [
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ],
+    [
+     "memu",
+     "memu"
+    ]
+   ]
+  }
+ },
+ "assets": [
+  {
+   "id": "stock.wap4",
+   "type": "procedural",
+   "builder": "boxcab",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.wap7",
+   "type": "procedural",
+   "builder": "modern",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.wap5",
+   "type": "procedural",
+   "builder": "aero",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.wag9",
+   "type": "procedural",
+   "builder": "modern",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.wdp4",
+   "type": "procedural",
+   "builder": "hoodwide",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.wdm3a",
+   "type": "procedural",
+   "builder": "hood",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.steam",
+   "type": "procedural",
+   "builder": "steam",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.vande",
+   "type": "procedural",
+   "builder": "mu",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.memu",
+   "type": "procedural",
+   "builder": "mu",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.icf_sl",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.icf_gs",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.icf_ac3",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.icf_ac2",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.icf_cc",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.icf_slr",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_ac3",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_ac2",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_ac1",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_cc",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_gs",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_sl",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_pantry",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_eog",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.lhb_dd",
+   "type": "procedural",
+   "builder": "lhb",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.heritage",
+   "type": "procedural",
+   "builder": "icf",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.boxn",
+   "type": "procedural",
+   "builder": "open",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.bcn",
+   "type": "procedural",
+   "builder": "covered",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.blc",
+   "type": "procedural",
+   "builder": "container",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.btpn",
+   "type": "procedural",
+   "builder": "tank",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.brn",
+   "type": "procedural",
+   "builder": "flat",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  },
+  {
+   "id": "stock.boxn_empty",
+   "type": "procedural",
+   "builder": "open",
+   "file": null,
+   "license": "Original work (Bharat Rail 3D project), procedural geometry",
+   "author": "Bharat Rail 3D",
+   "source": "core/u2/rolling-stock.js",
+   "fallback": "legacy-box"
+  }
+ ]
+}

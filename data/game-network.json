@@ -1,0 +1,2692 @@
+{
+ "nodes": [
+  [
+   "tatanagar",
+   "Tatanagar Jn",
+   "टाटानगर जं.",
+   "JH",
+   "steel",
+   "T"
+  ],
+  [
+   "adityapur",
+   "Adityapur",
+   "आदित्यपुर",
+   "JH",
+   "steel",
+   "S"
+  ],
+  [
+   "gamharia",
+   "Gamharia",
+   "गम्हरिया",
+   "JH",
+   "steel",
+   "S"
+  ],
+  [
+   "chandil",
+   "Chandil Jn",
+   "चांडिल जं.",
+   "JH",
+   "plateau",
+   "J"
+  ],
+  [
+   "salgajhari",
+   "Salgajhari",
+   "सालगाझरी",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "govindpur",
+   "Govindpur PH",
+   "गोविंदपुर",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "asanboni",
+   "Asanboni",
+   "असनबोनी",
+   "JH",
+   "steel",
+   "S"
+  ],
+  [
+   "rakha_mines",
+   "Rakha Mines",
+   "राखा माइंस",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "ghatsila",
+   "Ghatsila",
+   "घाटशिला",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "sini",
+   "Sini Jn",
+   "सिनी जं.",
+   "JH",
+   "forest",
+   "J"
+  ],
+  [
+   "rajkharsawan",
+   "Rajkharsawan Jn",
+   "राजखरसावाँ जं.",
+   "JH",
+   "forest",
+   "J"
+  ],
+  [
+   "chakradharpur",
+   "Chakradharpur",
+   "चक्रधरपुर",
+   "JH",
+   "forest",
+   "J"
+  ],
+  [
+   "goilkera",
+   "Goilkera",
+   "गोइलकेरा",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "manoharpur",
+   "Manoharpur",
+   "मनोहरपुर",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "chaibasa",
+   "Chaibasa",
+   "चाईबासा",
+   "JH",
+   "forest",
+   "J"
+  ],
+  [
+   "dangoaposi",
+   "Dangoaposi",
+   "डंगोआपोसी",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "noamundi",
+   "Noamundi",
+   "नोआमुंडी",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "barajamda",
+   "Barajamda",
+   "बरजामडा",
+   "JH",
+   "forest",
+   "S"
+  ],
+  [
+   "muri",
+   "Muri Jn",
+   "मुरी जं.",
+   "JH",
+   "plateau",
+   "J"
+  ],
+  [
+   "tatisilwai",
+   "Tatisilwai",
+   "टाटीसिलवई",
+   "JH",
+   "plateau",
+   "S"
+  ],
+  [
+   "namkom",
+   "Namkom",
+   "नामकुम",
+   "JH",
+   "plateau",
+   "S"
+  ],
+  [
+   "ranchi",
+   "Ranchi Jn",
+   "रांची जं.",
+   "JH",
+   "plateau",
+   "T"
+  ],
+  [
+   "hatia",
+   "Hatia",
+   "हटिया",
+   "JH",
+   "plateau",
+   "J"
+  ],
+  [
+   "barkakana",
+   "Barkakana Jn",
+   "बरकाकाना जं.",
+   "JH",
+   "plateau",
+   "J"
+  ],
+  [
+   "ramgarh",
+   "Ramgarh Cantt",
+   "रामगढ़ छावनी",
+   "JH",
+   "plateau",
+   "J"
+  ],
+  [
+   "patratu",
+   "Patratu",
+   "पटरातू",
+   "JH",
+   "plateau",
+   "S"
+  ],
+  [
+   "hazaribagh_town",
+   "Hazaribagh Town",
+   "हजारीबाग टाउन",
+   "JH",
+   "plateau",
+   "J"
+  ],
+  [
+   "koderma",
+   "Koderma Jn",
+   "कोडरमा जं.",
+   "JH",
+   "south",
+   "J"
+  ],
+  [
+   "bokaro",
+   "Bokaro Steel City",
+   "बोकारो स्टील सिटी",
+   "JH",
+   "coal",
+   "J"
+  ],
+  [
+   "chandrapura",
+   "Chandrapura Jn",
+   "चंद्रपुरा जं.",
+   "JH",
+   "coal",
+   "J"
+  ],
+  [
+   "gomoh",
+   "Gomoh Jn",
+   "गोमोह जं.",
+   "JH",
+   "coal",
+   "J"
+  ],
+  [
+   "dhanbad",
+   "Dhanbad Jn",
+   "धनबाद जं.",
+   "JH",
+   "coal",
+   "T"
+  ],
+  [
+   "sindri",
+   "Sindri Town",
+   "सिंदरी टाउन",
+   "JH",
+   "coal",
+   "S"
+  ],
+  [
+   "bokaro_thermal",
+   "Bokaro Thermal",
+   "बोकारो थर्मल",
+   "JH",
+   "coal",
+   "S"
+  ],
+  [
+   "parasnath",
+   "Parasnath",
+   "पारसनाथ",
+   "JH",
+   "coal",
+   "S"
+  ],
+  [
+   "hazaribagh_road",
+   "Hazaribagh Road",
+   "हजारीबाग रोड",
+   "JH",
+   "south",
+   "S"
+  ],
+  [
+   "ray",
+   "Ray",
+   "राय",
+   "JH",
+   "dry",
+   "S"
+  ],
+  [
+   "khalari",
+   "Khalari",
+   "खलारी",
+   "JH",
+   "dry",
+   "S"
+  ],
+  [
+   "tori",
+   "Tori Jn",
+   "टोरी जं.",
+   "JH",
+   "dry",
+   "J"
+  ],
+  [
+   "latehar",
+   "Latehar",
+   "लतेहार",
+   "JH",
+   "dry",
+   "S"
+  ],
+  [
+   "barwadih",
+   "Barwadih Jn",
+   "बरवाडीह जं.",
+   "JH",
+   "dry",
+   "J"
+  ],
+  [
+   "daltonganj",
+   "Daltonganj",
+   "डालटनगंज",
+   "JH",
+   "dry",
+   "J"
+  ],
+  [
+   "garhwa_road",
+   "Garhwa Road Jn",
+   "गढ़वा रोड जं.",
+   "JH",
+   "dry",
+   "J"
+  ],
+  [
+   "garhwa_town",
+   "Garhwa Town",
+   "गढ़वा टाउन",
+   "JH",
+   "dry",
+   "S"
+  ],
+  [
+   "jamtara",
+   "Jamtara",
+   "जामताड़ा",
+   "JH",
+   "santhal",
+   "S"
+  ],
+  [
+   "madhupur",
+   "Madhupur Jn",
+   "मधुपुर जं.",
+   "JH",
+   "santhal",
+   "J"
+  ],
+  [
+   "jasidih",
+   "Jasidih Jn",
+   "जसिडीह जं.",
+   "JH",
+   "santhal",
+   "J"
+  ],
+  [
+   "deoghar",
+   "Deoghar",
+   "देवघर",
+   "JH",
+   "santhal",
+   "S"
+  ],
+  [
+   "dumka",
+   "Dumka",
+   "डुमका",
+   "JH",
+   "santhal",
+   "J"
+  ],
+  [
+   "hansdiha",
+   "Hansdiha",
+   "हांसडीहा",
+   "JH",
+   "santhal",
+   "S"
+  ],
+  [
+   "godda",
+   "Godda",
+   "गोड्डा",
+   "JH",
+   "santhal",
+   "S"
+  ],
+  [
+   "pakur",
+   "Pakur",
+   "पाकुड़",
+   "JH",
+   "santhal",
+   "S"
+  ],
+  [
+   "barharwa",
+   "Barharwa Jn",
+   "बरहरवा जं.",
+   "JH",
+   "santhal",
+   "J"
+  ],
+  [
+   "sahibganj",
+   "Sahibganj",
+   "साहिबगंज",
+   "JH",
+   "east",
+   "T"
+  ],
+  [
+   "patna",
+   "Patna Jn",
+   "पटना जं.",
+   "BR",
+   "city",
+   "T"
+  ],
+  [
+   "phulwari",
+   "Phulwari Sharif",
+   "फुलवारी शरीफ",
+   "BR",
+   "city",
+   "S"
+  ],
+  [
+   "danapur",
+   "Danapur",
+   "दानापुर",
+   "BR",
+   "city",
+   "J"
+  ],
+  [
+   "bihta",
+   "Bihta",
+   "बिहटा",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "rajendra_nagar",
+   "Rajendra Nagar Tml",
+   "राजेंद्र नगर टर्मिनल",
+   "BR",
+   "city",
+   "T"
+  ],
+  [
+   "patna_saheb",
+   "Patna Saheb",
+   "पटना साहेब",
+   "BR",
+   "city",
+   "S"
+  ],
+  [
+   "fatuha",
+   "Fatuha Jn",
+   "फतुहा जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "bakhtiyarpur",
+   "Bakhtiyarpur Jn",
+   "बख्तियारपुर जं.",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "patliputra",
+   "Patliputra Tml",
+   "पाटलिपुत्र टर्मिनल",
+   "BR",
+   "city",
+   "T"
+  ],
+  [
+   "paharpur",
+   "Paharpur",
+   "पहाड़पुर",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "gaya",
+   "Gaya Jn",
+   "गया जं.",
+   "BR",
+   "south",
+   "T"
+  ],
+  [
+   "jehanabad",
+   "Jehanabad",
+   "जहानाबाद",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "punpun",
+   "Punpun",
+   "पुनपुन",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "guraru",
+   "Guraru",
+   "गुरुआ",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "rafiganj",
+   "Rafiganj",
+   "राफीगंज",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "dehri",
+   "Dehri-on-Sone",
+   "डेहरी ऑन सोन",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "sasaram",
+   "Sasaram",
+   "सासाराम",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "bikramganj",
+   "Bikramganj",
+   "बिक्रमगंज",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "ara",
+   "Ara Jn",
+   "आरा जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "bihiya",
+   "Bihiya",
+   "बिहिया",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "dumraon",
+   "Dumraon",
+   "डुमराँव",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "buxar",
+   "Buxar",
+   "बक्सर",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "harnaut",
+   "Harnaut",
+   "हरनौत",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "bihar_sharif",
+   "Bihar Sharif",
+   "बिहार शरीफ",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "rajgir",
+   "Rajgir",
+   "राजगीर",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "tilaiya",
+   "Tilaiya Jn",
+   "टिलैया जं.",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "nawada",
+   "Nawada",
+   "नवादा",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "warisaliganj",
+   "Warisaliganj",
+   "वरीसलीगंज",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "barh",
+   "Barh",
+   "बारह",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "mokama",
+   "Mokama",
+   "मोकामा",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "barhiya",
+   "Barhiya",
+   "बरहिया",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "lakhisarai",
+   "Lakhisarai",
+   "लखीसराय",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "kiul",
+   "Kiul Jn",
+   "किऊल जं.",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "jamui",
+   "Jamui",
+   "जमुई",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "gidhaur",
+   "Gidhaur",
+   "गिधौर",
+   "BR",
+   "south",
+   "S"
+  ],
+  [
+   "jhajha",
+   "Jhajha",
+   "झाझा",
+   "BR",
+   "south",
+   "J"
+  ],
+  [
+   "jamalpur",
+   "Jamalpur Jn",
+   "जमालपुर जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "munger",
+   "Munger",
+   "मुंगेर",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "sultanganj",
+   "Sultanganj",
+   "सुल्तानगंज",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "bhagalpur",
+   "Bhagalpur Jn",
+   "भागलपुर जं.",
+   "BR",
+   "east",
+   "T"
+  ],
+  [
+   "kahalgaon",
+   "Kahalgaon",
+   "कहलगाँव",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "barahat",
+   "Barahat Jn",
+   "बरहट जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "banka",
+   "Banka",
+   "बांका",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "mandar_hill",
+   "Mandar Hill",
+   "मंदार हिल",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "sonpur",
+   "Sonpur Jn",
+   "सोनपुर जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "hajipur",
+   "Hajipur Jn",
+   "हाजीपुर जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "dighwara",
+   "Dighwara",
+   "डीघवारा",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "chhapra",
+   "Chhapra Jn",
+   "छपरा जं.",
+   "BR",
+   "farm",
+   "T"
+  ],
+  [
+   "ekma",
+   "Ekma",
+   "एकमा",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "siwan",
+   "Siwan Jn",
+   "सीवान जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "shahpur",
+   "Shahpur Patoree",
+   "शाहपुर पटोरी",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "muzaffarpur",
+   "Muzaffarpur Jn",
+   "मुजफ्फरपुर जं.",
+   "BR",
+   "farm",
+   "T"
+  ],
+  [
+   "dholi",
+   "Dholi",
+   "ढोली",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "samastipur",
+   "Samastipur Jn",
+   "समस्तीपुर जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "dalsinghsarai",
+   "Dalsinghsarai",
+   "दलसिंहसराय",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "motipur",
+   "Motipur",
+   "मोतीपुर",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "barauni",
+   "Barauni Jn",
+   "बरौनी जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "begusarai",
+   "Begusarai",
+   "बेगूसराय",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "lakhminia",
+   "Lakhminia",
+   "लखमीनिया",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "khagaria",
+   "Khagaria Jn",
+   "खगड़िया जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "mansi",
+   "Mansi Jn",
+   "मनसी जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "bapudham_motihari",
+   "Bapudham Motihari",
+   "बापूधाम मोतिहारी",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "sagauli",
+   "Sagauli Jn",
+   "सगौली जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "bettiah",
+   "Bettiah",
+   "बेतिया",
+   "BR",
+   "farm",
+   "S"
+  ],
+  [
+   "narkatiaganj",
+   "Narkatiaganj Jn",
+   "नरकाटियागंज जं.",
+   "BR",
+   "farm",
+   "J"
+  ],
+  [
+   "raxaul",
+   "Raxaul Jn",
+   "रक्सौल जं.",
+   "BR",
+   "farm",
+   "T"
+  ],
+  [
+   "sitamarhi",
+   "Sitamarhi Jn",
+   "सीतामढ़ी जं.",
+   "BR",
+   "mithila",
+   "J"
+  ],
+  [
+   "janakpur_road",
+   "Janakpur Road",
+   "जनकपुर रोड",
+   "BR",
+   "mithila",
+   "S"
+  ],
+  [
+   "darbhanga",
+   "Darbhanga Jn",
+   "दरभंगा जं.",
+   "BR",
+   "mithila",
+   "T"
+  ],
+  [
+   "sakri",
+   "Sakri Jn",
+   "सकरी जं.",
+   "BR",
+   "mithila",
+   "J"
+  ],
+  [
+   "madhubani",
+   "Madhubani",
+   "मधुबनी",
+   "BR",
+   "mithila",
+   "S"
+  ],
+  [
+   "jaynagar",
+   "Jaynagar",
+   "जयनगर",
+   "BR",
+   "mithila",
+   "T"
+  ],
+  [
+   "jhanjharpur",
+   "Jhanjharpur Jn",
+   "झंझारपुर जं.",
+   "BR",
+   "mithila",
+   "J"
+  ],
+  [
+   "supaul",
+   "Supaul",
+   "सुपौल",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "saharsha",
+   "Saharsa Jn",
+   "सहरसा जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "madhepura",
+   "Dauram Madhepura",
+   "दौराम मधेपुरा",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "banmankhi",
+   "Banmankhi Jn",
+   "बनमनखी जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "purnea",
+   "Purnea Jn",
+   "पूर्णिया जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "katihar",
+   "Katihar Jn",
+   "कटिहार जं.",
+   "BR",
+   "east",
+   "T"
+  ],
+  [
+   "naugachia",
+   "Naugachia",
+   "नौगाछिया",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "kursela",
+   "Kursela",
+   "कुरसेला",
+   "BR",
+   "east",
+   "S"
+  ],
+  [
+   "araria",
+   "Araria Court",
+   "अररिया कोर्ट",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "forbesganj",
+   "Forbesganj Jn",
+   "फॉर्ब्सगंज जं.",
+   "BR",
+   "east",
+   "J"
+  ],
+  [
+   "jogbani",
+   "Jogbani",
+   "जोगबनी",
+   "BR",
+   "east",
+   "T"
+  ],
+  [
+   "kishanganj",
+   "Kishanganj",
+   "किशनगंज",
+   "BR",
+   "east",
+   "J"
+  ]
+ ],
+ "edges": [
+  [
+   "tatanagar",
+   "adityapur"
+  ],
+  [
+   "adityapur",
+   "gamharia"
+  ],
+  [
+   "gamharia",
+   "asanboni"
+  ],
+  [
+   "asanboni",
+   "govindpur"
+  ],
+  [
+   "govindpur",
+   "salgajhari"
+  ],
+  [
+   "salgajhari",
+   "chandil"
+  ],
+  [
+   "ghatsila",
+   "rakha_mines"
+  ],
+  [
+   "rakha_mines",
+   "tatanagar"
+  ],
+  [
+   "tatanagar",
+   "sini"
+  ],
+  [
+   "sini",
+   "rajkharsawan"
+  ],
+  [
+   "rajkharsawan",
+   "chakradharpur"
+  ],
+  [
+   "chakradharpur",
+   "goilkera"
+  ],
+  [
+   "goilkera",
+   "manoharpur"
+  ],
+  [
+   "chakradharpur",
+   "chaibasa"
+  ],
+  [
+   "chaibasa",
+   "dangoaposi"
+  ],
+  [
+   "dangoaposi",
+   "noamundi"
+  ],
+  [
+   "noamundi",
+   "barajamda"
+  ],
+  [
+   "chandil",
+   "muri"
+  ],
+  [
+   "muri",
+   "tatisilwai"
+  ],
+  [
+   "tatisilwai",
+   "ranchi"
+  ],
+  [
+   "ranchi",
+   "namkom"
+  ],
+  [
+   "ranchi",
+   "hatia"
+  ],
+  [
+   "hatia",
+   "barkakana"
+  ],
+  [
+   "muri",
+   "barkakana"
+  ],
+  [
+   "barkakana",
+   "patratu"
+  ],
+  [
+   "patratu",
+   "ramgarh"
+  ],
+  [
+   "ramgarh",
+   "hazaribagh_town"
+  ],
+  [
+   "hazaribagh_town",
+   "koderma"
+  ],
+  [
+   "patratu",
+   "ray"
+  ],
+  [
+   "ray",
+   "tori"
+  ],
+  [
+   "tori",
+   "khalari"
+  ],
+  [
+   "tori",
+   "latehar"
+  ],
+  [
+   "latehar",
+   "barwadih"
+  ],
+  [
+   "barwadih",
+   "daltonganj"
+  ],
+  [
+   "daltonganj",
+   "garhwa_road"
+  ],
+  [
+   "garhwa_road",
+   "garhwa_town"
+  ],
+  [
+   "bokaro",
+   "chandrapura"
+  ],
+  [
+   "chandrapura",
+   "bokaro_thermal"
+  ],
+  [
+   "chandrapura",
+   "gomoh"
+  ],
+  [
+   "bokaro",
+   "gomoh"
+  ],
+  [
+   "gomoh",
+   "dhanbad"
+  ],
+  [
+   "dhanbad",
+   "sindri"
+  ],
+  [
+   "gomoh",
+   "parasnath"
+  ],
+  [
+   "dhanbad",
+   "hazaribagh_road"
+  ],
+  [
+   "hazaribagh_road",
+   "koderma"
+  ],
+  [
+   "dhanbad",
+   "jamtara"
+  ],
+  [
+   "jamtara",
+   "madhupur"
+  ],
+  [
+   "madhupur",
+   "jasidih"
+  ],
+  [
+   "jasidih",
+   "deoghar"
+  ],
+  [
+   "jasidih",
+   "dumka"
+  ],
+  [
+   "dumka",
+   "hansdiha"
+  ],
+  [
+   "hansdiha",
+   "godda"
+  ],
+  [
+   "hansdiha",
+   "barharwa"
+  ],
+  [
+   "barharwa",
+   "sahibganj"
+  ],
+  [
+   "barharwa",
+   "pakur"
+  ],
+  [
+   "koderma",
+   "paharpur"
+  ],
+  [
+   "paharpur",
+   "gaya"
+  ],
+  [
+   "gaya",
+   "jehanabad"
+  ],
+  [
+   "jehanabad",
+   "punpun"
+  ],
+  [
+   "punpun",
+   "patna"
+  ],
+  [
+   "gaya",
+   "guraru"
+  ],
+  [
+   "guraru",
+   "rafiganj"
+  ],
+  [
+   "rafiganj",
+   "dehri"
+  ],
+  [
+   "dehri",
+   "sasaram"
+  ],
+  [
+   "sasaram",
+   "bikramganj"
+  ],
+  [
+   "bikramganj",
+   "bihiya"
+  ],
+  [
+   "bihiya",
+   "dumraon"
+  ],
+  [
+   "dumraon",
+   "buxar"
+  ],
+  [
+   "patna",
+   "rajendra_nagar"
+  ],
+  [
+   "patna",
+   "phulwari"
+  ],
+  [
+   "phulwari",
+   "danapur"
+  ],
+  [
+   "danapur",
+   "bihta"
+  ],
+  [
+   "bihta",
+   "ara"
+  ],
+  [
+   "rajendra_nagar",
+   "patliputra"
+  ],
+  [
+   "patna",
+   "patna_saheb"
+  ],
+  [
+   "patna_saheb",
+   "fatuha"
+  ],
+  [
+   "fatuha",
+   "bakhtiyarpur"
+  ],
+  [
+   "bakhtiyarpur",
+   "barh"
+  ],
+  [
+   "bakhtiyarpur",
+   "bihar_sharif"
+  ],
+  [
+   "bihar_sharif",
+   "harnaut"
+  ],
+  [
+   "harnaut",
+   "patna"
+  ],
+  [
+   "bihar_sharif",
+   "rajgir"
+  ],
+  [
+   "rajgir",
+   "tilaiya"
+  ],
+  [
+   "tilaiya",
+   "koderma"
+  ],
+  [
+   "rajgir",
+   "nawada"
+  ],
+  [
+   "nawada",
+   "warisaliganj"
+  ],
+  [
+   "warisaliganj",
+   "kiul"
+  ],
+  [
+   "barh",
+   "mokama"
+  ],
+  [
+   "mokama",
+   "barhiya"
+  ],
+  [
+   "barhiya",
+   "lakhisarai"
+  ],
+  [
+   "lakhisarai",
+   "kiul"
+  ],
+  [
+   "kiul",
+   "jamui"
+  ],
+  [
+   "jamui",
+   "gidhaur"
+  ],
+  [
+   "gidhaur",
+   "jhajha"
+  ],
+  [
+   "jhajha",
+   "jasidih"
+  ],
+  [
+   "jhajha",
+   "jamalpur"
+  ],
+  [
+   "kiul",
+   "jamalpur"
+  ],
+  [
+   "jamalpur",
+   "munger"
+  ],
+  [
+   "munger",
+   "bhagalpur"
+  ],
+  [
+   "bhagalpur",
+   "sultanganj"
+  ],
+  [
+   "bhagalpur",
+   "kahalgaon"
+  ],
+  [
+   "kahalgaon",
+   "sahibganj"
+  ],
+  [
+   "bhagalpur",
+   "barahat"
+  ],
+  [
+   "barahat",
+   "banka"
+  ],
+  [
+   "banka",
+   "mandar_hill"
+  ],
+  [
+   "patliputra",
+   "sonpur"
+  ],
+  [
+   "sonpur",
+   "hajipur"
+  ],
+  [
+   "hajipur",
+   "dighwara"
+  ],
+  [
+   "dighwara",
+   "chhapra"
+  ],
+  [
+   "chhapra",
+   "ekma"
+  ],
+  [
+   "ekma",
+   "siwan"
+  ],
+  [
+   "siwan",
+   "shahpur"
+  ],
+  [
+   "hajipur",
+   "muzaffarpur"
+  ],
+  [
+   "muzaffarpur",
+   "motipur"
+  ],
+  [
+   "motipur",
+   "narkatiaganj"
+  ],
+  [
+   "narkatiaganj",
+   "bettiah"
+  ],
+  [
+   "bettiah",
+   "sagauli"
+  ],
+  [
+   "sagauli",
+   "bapudham_motihari"
+  ],
+  [
+   "bapudham_motihari",
+   "raxaul"
+  ],
+  [
+   "muzaffarpur",
+   "sitamarhi"
+  ],
+  [
+   "sitamarhi",
+   "janakpur_road"
+  ],
+  [
+   "muzaffarpur",
+   "dholi"
+  ],
+  [
+   "dholi",
+   "samastipur"
+  ],
+  [
+   "samastipur",
+   "darbhanga"
+  ],
+  [
+   "sitamarhi",
+   "darbhanga"
+  ],
+  [
+   "darbhanga",
+   "sakri"
+  ],
+  [
+   "sakri",
+   "jaynagar"
+  ],
+  [
+   "sakri",
+   "madhubani"
+  ],
+  [
+   "darbhanga",
+   "jhanjharpur"
+  ],
+  [
+   "jhanjharpur",
+   "jaynagar"
+  ],
+  [
+   "madhubani",
+   "jaynagar"
+  ],
+  [
+   "samastipur",
+   "dalsinghsarai"
+  ],
+  [
+   "dalsinghsarai",
+   "barauni"
+  ],
+  [
+   "barauni",
+   "begusarai"
+  ],
+  [
+   "begusarai",
+   "lakhminia"
+  ],
+  [
+   "lakhminia",
+   "mansi"
+  ],
+  [
+   "mansi",
+   "khagaria"
+  ],
+  [
+   "mansi",
+   "saharsha"
+  ],
+  [
+   "saharsha",
+   "supaul"
+  ],
+  [
+   "supaul",
+   "forbesganj"
+  ],
+  [
+   "saharsha",
+   "madhepura"
+  ],
+  [
+   "madhepura",
+   "banmankhi"
+  ],
+  [
+   "banmankhi",
+   "purnea"
+  ],
+  [
+   "khagaria",
+   "naugachia"
+  ],
+  [
+   "naugachia",
+   "katihar"
+  ],
+  [
+   "katihar",
+   "kursela"
+  ],
+  [
+   "kursela",
+   "araria"
+  ],
+  [
+   "araria",
+   "forbesganj"
+  ],
+  [
+   "forbesganj",
+   "jogbani"
+  ],
+  [
+   "katihar",
+   "kishanganj"
+  ],
+  [
+   "katihar",
+   "purnea"
+  ]
+ ],
+ "edgesRaw": [
+  [
+   "tatanagar",
+   "adityapur"
+  ],
+  [
+   "adityapur",
+   "gamharia"
+  ],
+  [
+   "gamharia",
+   "asanboni"
+  ],
+  [
+   "asanboni",
+   "govindpur"
+  ],
+  [
+   "govindpur",
+   "salgajhari"
+  ],
+  [
+   "salgajhari",
+   "chandil"
+  ],
+  [
+   "ghatsila",
+   "rakha_mines"
+  ],
+  [
+   "rakha_mines",
+   "tatanagar"
+  ],
+  [
+   "tatanagar",
+   "sini"
+  ],
+  [
+   "sini",
+   "rajkharsawan"
+  ],
+  [
+   "rajkharsawan",
+   "chakradharpur"
+  ],
+  [
+   "chakradharpur",
+   "goilkera"
+  ],
+  [
+   "goilkera",
+   "manoharpur"
+  ],
+  [
+   "chakradharpur",
+   "chaibasa"
+  ],
+  [
+   "chaibasa",
+   "dangoaposi"
+  ],
+  [
+   "dangoaposi",
+   "noamundi"
+  ],
+  [
+   "noamundi",
+   "barajamda"
+  ],
+  [
+   "chandil",
+   "muri"
+  ],
+  [
+   "muri",
+   "tatisilwai"
+  ],
+  [
+   "tatisilwai",
+   "ranchi"
+  ],
+  [
+   "ranchi",
+   "namkom"
+  ],
+  [
+   "ranchi",
+   "hatia"
+  ],
+  [
+   "hatia",
+   "barkakana"
+  ],
+  [
+   "muri",
+   "barkakana"
+  ],
+  [
+   "barkakana",
+   "patratu"
+  ],
+  [
+   "patratu",
+   "ramgarh"
+  ],
+  [
+   "ramgarh",
+   "hazaribagh_town"
+  ],
+  [
+   "hazaribagh_town",
+   "koderma"
+  ],
+  [
+   "patratu",
+   "ray"
+  ],
+  [
+   "ray",
+   "tori"
+  ],
+  [
+   "tori",
+   "khalari"
+  ],
+  [
+   "tori",
+   "latehar"
+  ],
+  [
+   "latehar",
+   "barwadih"
+  ],
+  [
+   "barwadih",
+   "daltonganj"
+  ],
+  [
+   "daltonganj",
+   "garhwa_road"
+  ],
+  [
+   "garhwa_road",
+   "garhwa_town"
+  ],
+  [
+   "bokaro",
+   "chandrapura"
+  ],
+  [
+   "chandrapura",
+   "bokaro_thermal"
+  ],
+  [
+   "chandrapura",
+   "gomoh"
+  ],
+  [
+   "bokaro",
+   "gomoh"
+  ],
+  [
+   "gomoh",
+   "dhanbad"
+  ],
+  [
+   "dhanbad",
+   "sindri"
+  ],
+  [
+   "gomoh",
+   "parasnath"
+  ],
+  [
+   "dhanbad",
+   "hazaribagh_road"
+  ],
+  [
+   "hazaribagh_road",
+   "koderma"
+  ],
+  [
+   "dhanbad",
+   "jamtara"
+  ],
+  [
+   "jamtara",
+   "madhupur"
+  ],
+  [
+   "madhupur",
+   "jasidih"
+  ],
+  [
+   "jasidih",
+   "deoghar"
+  ],
+  [
+   "jasidih",
+   "dumka"
+  ],
+  [
+   "dumka",
+   "hansdiha"
+  ],
+  [
+   "hansdiha",
+   "godda"
+  ],
+  [
+   "hansdiha",
+   "barharwa"
+  ],
+  [
+   "barharwa",
+   "sahibganj"
+  ],
+  [
+   "barharwa",
+   "pakur"
+  ],
+  [
+   "koderma",
+   "paharpur"
+  ],
+  [
+   "paharpur",
+   "gaya"
+  ],
+  [
+   "gaya",
+   "jehanabad"
+  ],
+  [
+   "jehanabad",
+   "punpun"
+  ],
+  [
+   "punpun",
+   "patna"
+  ],
+  [
+   "gaya",
+   "guraru"
+  ],
+  [
+   "guraru",
+   "rafiganj"
+  ],
+  [
+   "rafiganj",
+   "dehri"
+  ],
+  [
+   "dehri",
+   "sasaram"
+  ],
+  [
+   "sasaram",
+   "bikramganj"
+  ],
+  [
+   "bikramganj",
+   "bihiya"
+  ],
+  [
+   "bihiya",
+   "dumraon"
+  ],
+  [
+   "dumraon",
+   "buxar"
+  ],
+  [
+   "patna",
+   "rajendra_nagar"
+  ],
+  [
+   "patna",
+   "phulwari"
+  ],
+  [
+   "phulwari",
+   "danapur"
+  ],
+  [
+   "danapur",
+   "bihta"
+  ],
+  [
+   "bihta",
+   "ara"
+  ],
+  [
+   "rajendra_nagar",
+   "patliputra"
+  ],
+  [
+   "patna",
+   "patna_saheb"
+  ],
+  [
+   "patna_saheb",
+   "fatuha"
+  ],
+  [
+   "fatuha",
+   "bakhtiyarpur"
+  ],
+  [
+   "bakhtiyarpur",
+   "barh"
+  ],
+  [
+   "bakhtiyarpur",
+   "bihar_sharif"
+  ],
+  [
+   "bihar_sharif",
+   "harnaut"
+  ],
+  [
+   "harnaut",
+   "patna"
+  ],
+  [
+   "bihar_sharif",
+   "rajgir"
+  ],
+  [
+   "rajgir",
+   "tilaiya"
+  ],
+  [
+   "tilaiya",
+   "koderma"
+  ],
+  [
+   "rajgir",
+   "nawada"
+  ],
+  [
+   "nawada",
+   "warisaliganj"
+  ],
+  [
+   "warisaliganj",
+   "kiul"
+  ],
+  [
+   "barh",
+   "mokama"
+  ],
+  [
+   "mokama",
+   "barhiya"
+  ],
+  [
+   "barhiya",
+   "lakhisarai"
+  ],
+  [
+   "lakhisarai",
+   "kiul"
+  ],
+  [
+   "kiul",
+   "jamui"
+  ],
+  [
+   "jamui",
+   "gidhaur"
+  ],
+  [
+   "gidhaur",
+   "jhajha"
+  ],
+  [
+   "jhajha",
+   "jasidih"
+  ],
+  [
+   "jhajha",
+   "jamalpur"
+  ],
+  [
+   "kiul",
+   "jamalpur"
+  ],
+  [
+   "jamalpur",
+   "munger"
+  ],
+  [
+   "munger",
+   "bhagalpur"
+  ],
+  [
+   "bhagalpur",
+   "sultanganj"
+  ],
+  [
+   "bhagalpur",
+   "kahalgaon"
+  ],
+  [
+   "kahalgaon",
+   "sahibganj"
+  ],
+  [
+   "bhagalpur",
+   "barahat"
+  ],
+  [
+   "barahat",
+   "banka"
+  ],
+  [
+   "banka",
+   "mandar_hill"
+  ],
+  [
+   "patliputra",
+   "sonpur"
+  ],
+  [
+   "sonpur",
+   "hajipur"
+  ],
+  [
+   "hajipur",
+   "dighwara"
+  ],
+  [
+   "dighwara",
+   "chhapra"
+  ],
+  [
+   "chhapra",
+   "ekma"
+  ],
+  [
+   "ekma",
+   "siwan"
+  ],
+  [
+   "siwan",
+   "shahpur"
+  ],
+  [
+   "hajipur",
+   "muzaffarpur"
+  ],
+  [
+   "muzaffarpur",
+   "motipur"
+  ],
+  [
+   "motipur",
+   "narkatiaganj"
+  ],
+  [
+   "narkatiaganj",
+   "bettiah"
+  ],
+  [
+   "bettiah",
+   "sagauli"
+  ],
+  [
+   "sagauli",
+   "bapudham_motihari"
+  ],
+  [
+   "bapudham_motihari",
+   "raxaul"
+  ],
+  [
+   "muzaffarpur",
+   "sitamarhi"
+  ],
+  [
+   "sitamarhi",
+   "janakpur_road"
+  ],
+  [
+   "muzaffarpur",
+   "dholi"
+  ],
+  [
+   "dholi",
+   "samastipur"
+  ],
+  [
+   "samastipur",
+   "darbhanga"
+  ],
+  [
+   "sitamarhi",
+   "darbhanga"
+  ],
+  [
+   "darbhanga",
+   "sakri"
+  ],
+  [
+   "sakri",
+   "jaynagar"
+  ],
+  [
+   "sakri",
+   "madhubani"
+  ],
+  [
+   "darbhanga",
+   "jhanjharpur"
+  ],
+  [
+   "jhanjharpur",
+   "jaynagar"
+  ],
+  [
+   "madhubani",
+   "jaynagar"
+  ],
+  [
+   "samastipur",
+   "dalsinghsarai"
+  ],
+  [
+   "dalsinghsarai",
+   "barauni"
+  ],
+  [
+   "barauni",
+   "begusarai"
+  ],
+  [
+   "begusarai",
+   "lakhminia"
+  ],
+  [
+   "lakhminia",
+   "mansi"
+  ],
+  [
+   "mansi",
+   "khagaria"
+  ],
+  [
+   "mansi",
+   "saharsha"
+  ],
+  [
+   "saharsha",
+   "supaul"
+  ],
+  [
+   "supaul",
+   "forbesganj"
+  ],
+  [
+   "saharsha",
+   "madhepura"
+  ],
+  [
+   "madhepura",
+   "banmankhi"
+  ],
+  [
+   "banmankhi",
+   "purnea"
+  ],
+  [
+   "khagaria",
+   "naugachia"
+  ],
+  [
+   "naugachia",
+   "katihar"
+  ],
+  [
+   "katihar",
+   "kursela"
+  ],
+  [
+   "kursela",
+   "araria"
+  ],
+  [
+   "araria",
+   "forbesganj"
+  ],
+  [
+   "forbesganj",
+   "jogbani"
+  ],
+  [
+   "katihar",
+   "kishanganj"
+  ],
+  [
+   "katihar",
+   "purnea"
+  ]
+ ],
+ "legacyCorridor": [
+  {
+   "u": 0.015,
+   "stCode": "JH",
+   "en": "Tatanagar Jn",
+   "hi": "टाटानगर जं.",
+   "p1": 240,
+   "p2": 220,
+   "pp": 44,
+   "term": true,
+   "bio": "steel",
+   "id": "tatanagar"
+  },
+  {
+   "u": 0.055,
+   "stCode": "JH",
+   "en": "Adityapur",
+   "hi": "आदित्यपुर",
+   "p1": 150,
+   "p2": 130,
+   "pp": 26,
+   "term": false,
+   "bio": "steel",
+   "id": "adityapur"
+  },
+  {
+   "u": 0.095,
+   "stCode": "JH",
+   "en": "Chandil Jn",
+   "hi": "चांडिल जं.",
+   "p1": 165,
+   "p2": 145,
+   "pp": 28,
+   "term": false,
+   "bio": "plateau",
+   "id": "chandil"
+  },
+  {
+   "u": 0.138,
+   "stCode": "JH",
+   "en": "Muri Jn",
+   "hi": "मुरी जं.",
+   "p1": 185,
+   "p2": 165,
+   "pp": 32,
+   "term": false,
+   "bio": "plateau",
+   "id": "muri"
+  },
+  {
+   "u": 0.18,
+   "stCode": "JH",
+   "en": "Ranchi Jn",
+   "hi": "रांची जं.",
+   "p1": 230,
+   "p2": 210,
+   "pp": 42,
+   "term": true,
+   "bio": "plateau",
+   "id": "ranchi"
+  },
+  {
+   "u": 0.22,
+   "stCode": "JH",
+   "en": "Hatia",
+   "hi": "हटिया",
+   "p1": 190,
+   "p2": 170,
+   "pp": 34,
+   "term": false,
+   "bio": "plateau",
+   "id": "hatia"
+  },
+  {
+   "u": 0.265,
+   "stCode": "JH",
+   "en": "Bokaro Steel City",
+   "hi": "बोकारो स्टील सिटी",
+   "p1": 190,
+   "p2": 170,
+   "pp": 34,
+   "term": false,
+   "bio": "coal",
+   "id": "bokaro"
+  },
+  {
+   "u": 0.308,
+   "stCode": "JH",
+   "en": "Chandrapura Jn",
+   "hi": "चंद्रपुरा जं.",
+   "p1": 155,
+   "p2": 135,
+   "pp": 26,
+   "term": false,
+   "bio": "coal",
+   "id": "chandrapura"
+  },
+  {
+   "u": 0.352,
+   "stCode": "JH",
+   "en": "Barkakana Jn",
+   "hi": "बरकाकाना जं.",
+   "p1": 180,
+   "p2": 160,
+   "pp": 32,
+   "term": false,
+   "bio": "plateau",
+   "id": "barkakana"
+  },
+  {
+   "u": 0.396,
+   "stCode": "JH",
+   "en": "Hazaribagh Town",
+   "hi": "हजारीबाग टाउन",
+   "p1": 160,
+   "p2": 140,
+   "pp": 28,
+   "term": false,
+   "bio": "plateau",
+   "id": "hazaribagh_town"
+  },
+  {
+   "u": 0.44,
+   "stCode": "JH",
+   "en": "Koderma Jn",
+   "hi": "कोडरमा जं.",
+   "p1": 175,
+   "p2": 155,
+   "pp": 30,
+   "term": false,
+   "bio": "south",
+   "id": "koderma"
+  },
+  {
+   "u": 0.486,
+   "stCode": "BR",
+   "en": "Gaya Jn",
+   "hi": "गया जं.",
+   "p1": 210,
+   "p2": 190,
+   "pp": 38,
+   "term": true,
+   "bio": "south",
+   "id": "gaya"
+  },
+  {
+   "u": 0.53,
+   "stCode": "BR",
+   "en": "Jehanabad",
+   "hi": "जहानाबाद",
+   "p1": 145,
+   "p2": 125,
+   "pp": 24,
+   "term": false,
+   "bio": "south",
+   "id": "jehanabad"
+  },
+  {
+   "u": 0.575,
+   "stCode": "BR",
+   "en": "Patna Jn",
+   "hi": "पटना जं.",
+   "p1": 250,
+   "p2": 230,
+   "pp": 48,
+   "term": true,
+   "bio": "city",
+   "id": "patna"
+  },
+  {
+   "u": 0.618,
+   "stCode": "BR",
+   "en": "Danapur",
+   "hi": "दानापुर",
+   "p1": 185,
+   "p2": 165,
+   "pp": 32,
+   "term": false,
+   "bio": "city",
+   "id": "danapur"
+  },
+  {
+   "u": 0.66,
+   "stCode": "BR",
+   "en": "Ara Jn",
+   "hi": "आरा जं.",
+   "p1": 165,
+   "p2": 145,
+   "pp": 28,
+   "term": false,
+   "bio": "farm",
+   "id": "ara"
+  },
+  {
+   "u": 0.702,
+   "stCode": "BR",
+   "en": "Buxar",
+   "hi": "बक्सर",
+   "p1": 160,
+   "p2": 140,
+   "pp": 28,
+   "term": false,
+   "bio": "farm",
+   "id": "buxar"
+  },
+  {
+   "u": 0.745,
+   "stCode": "BR",
+   "en": "Hajipur Jn",
+   "hi": "हाजीपुर जं.",
+   "p1": 180,
+   "p2": 160,
+   "pp": 32,
+   "term": false,
+   "bio": "farm",
+   "id": "hajipur"
+  },
+  {
+   "u": 0.788,
+   "stCode": "BR",
+   "en": "Muzaffarpur Jn",
+   "hi": "मुजफ्फरपुर जं.",
+   "p1": 205,
+   "p2": 185,
+   "pp": 36,
+   "term": true,
+   "bio": "farm",
+   "id": "muzaffarpur"
+  },
+  {
+   "u": 0.83,
+   "stCode": "BR",
+   "en": "Samastipur Jn",
+   "hi": "समस्तीपुर जं.",
+   "p1": 185,
+   "p2": 165,
+   "pp": 32,
+   "term": false,
+   "bio": "farm",
+   "id": "samastipur"
+  },
+  {
+   "u": 0.872,
+   "stCode": "BR",
+   "en": "Barauni Jn",
+   "hi": "बरौनी जं.",
+   "p1": 190,
+   "p2": 170,
+   "pp": 34,
+   "term": false,
+   "bio": "farm",
+   "id": "barauni"
+  },
+  {
+   "u": 0.914,
+   "stCode": "BR",
+   "en": "Kiul Jn",
+   "hi": "किऊल जं.",
+   "p1": 175,
+   "p2": 155,
+   "pp": 30,
+   "term": false,
+   "bio": "south",
+   "id": "kiul"
+  },
+  {
+   "u": 0.955,
+   "stCode": "BR",
+   "en": "Bhagalpur Jn",
+   "hi": "भागलपुर जं.",
+   "p1": 200,
+   "p2": 180,
+   "pp": 36,
+   "term": false,
+   "bio": "east",
+   "id": "bhagalpur"
+  },
+  {
+   "u": 0.99,
+   "stCode": "BR",
+   "en": "Katihar Jn",
+   "hi": "कटिहार जं.",
+   "p1": 225,
+   "p2": 205,
+   "pp": 42,
+   "term": true,
+   "bio": "east",
+   "id": "katihar"
+  }
+ ],
+ "stationIndexById": [
+  [
+   "tatanagar",
+   0
+  ],
+  [
+   "adityapur",
+   1
+  ],
+  [
+   "gamharia",
+   2
+  ],
+  [
+   "asanboni",
+   3
+  ],
+  [
+   "govindpur",
+   4
+  ],
+  [
+   "salgajhari",
+   5
+  ],
+  [
+   "chandil",
+   6
+  ],
+  [
+   "muri",
+   7
+  ],
+  [
+   "barkakana",
+   8
+  ],
+  [
+   "patratu",
+   9
+  ],
+  [
+   "ramgarh",
+   10
+  ],
+  [
+   "hazaribagh_town",
+   11
+  ],
+  [
+   "koderma",
+   12
+  ],
+  [
+   "paharpur",
+   13
+  ],
+  [
+   "gaya",
+   14
+  ],
+  [
+   "jehanabad",
+   15
+  ],
+  [
+   "punpun",
+   16
+  ],
+  [
+   "patna",
+   17
+  ]
+ ]
+}

@@ -1,0 +1,217 @@
+{
+ "version": 1,
+ "note": "UPDATE-02 Phase G. AI working-timetable rules. Stop patterns are rules on the station category (T/J/S in game-network.json) because AI services run on the loaded route. Dwell = common IR practice (halt 1 min, junction 2 min, major 5 min for long distance; MEMU shorter). Terminal turnarounds are shortened to game time and capped at small termini. Train numbers are illustrative.",
+ "stationClass": {
+  "T": "major",
+  "J": "junction",
+  "S": "halt"
+ },
+ "smallTerminusTracks": 4,
+ "chart": {
+  "windowMin": 180,
+  "keepDepartedMin": 10,
+  "maxRows": 14
+ },
+ "classes": {
+  "premium": {
+   "label": "Rajdhani",
+   "icon": "🚄",
+   "stop": {
+    "rule": "major",
+    "minGapKm": 12
+   },
+   "dwell": {
+    "halt": 120,
+    "junction": 120,
+    "major": 300
+   },
+   "minDwell": {
+    "halt": 60,
+    "junction": 60,
+    "major": 120
+   },
+   "turnSec": 1200,
+   "minTurnSec": 600,
+   "turnSmallSec": 420,
+   "allowance": 0.03,
+   "loadOverrun": 0.05
+  },
+  "vande": {
+   "label": "Vande Bharat",
+   "icon": "🚅",
+   "stop": {
+    "rule": "major",
+    "minGapKm": 12
+   },
+   "dwell": {
+    "halt": 120,
+    "junction": 120,
+    "major": 120
+   },
+   "minDwell": {
+    "halt": 60,
+    "junction": 60,
+    "major": 60
+   },
+   "turnSec": 900,
+   "minTurnSec": 480,
+   "turnSmallSec": 420,
+   "allowance": 0.03,
+   "loadOverrun": 0.05
+  },
+  "superfast": {
+   "label": "Superfast",
+   "icon": "🚆",
+   "stop": {
+    "rule": "junction",
+    "minGapKm": 8
+   },
+   "dwell": {
+    "halt": 120,
+    "junction": 120,
+    "major": 300
+   },
+   "minDwell": {
+    "halt": 60,
+    "junction": 60,
+    "major": 120
+   },
+   "turnSec": 900,
+   "minTurnSec": 480,
+   "turnSmallSec": 420,
+   "allowance": 0.04,
+   "loadOverrun": 0.08
+  },
+  "passenger": {
+   "label": "Passenger",
+   "icon": "🚃",
+   "stop": {
+    "rule": "all",
+    "minGapKm": 0
+   },
+   "dwell": {
+    "halt": 60,
+    "junction": 120,
+    "major": 300
+   },
+   "minDwell": {
+    "halt": 30,
+    "junction": 60,
+    "major": 120
+   },
+   "turnSec": 900,
+   "minTurnSec": 480,
+   "turnSmallSec": 420,
+   "allowance": 0.04,
+   "loadOverrun": 0.12
+  },
+  "memu": {
+   "label": "MEMU",
+   "icon": "🚈",
+   "stop": {
+    "rule": "all",
+    "minGapKm": 0
+   },
+   "dwell": {
+    "halt": 30,
+    "junction": 60,
+    "major": 180
+   },
+   "minDwell": {
+    "halt": 20,
+    "junction": 30,
+    "major": 60
+   },
+   "turnSec": 600,
+   "minTurnSec": 300,
+   "turnSmallSec": 360,
+   "allowance": 0.04,
+   "loadOverrun": 0.12
+  },
+  "freight": {
+   "label": "Goods",
+   "icon": "🚛",
+   "stop": {
+    "rule": "none",
+    "minGapKm": 0
+   },
+   "dwell": {
+    "halt": 0,
+    "junction": 0,
+    "major": 0
+   },
+   "minDwell": {
+    "halt": 0,
+    "junction": 0,
+    "major": 0
+   },
+   "turnSec": 600,
+   "minTurnSec": 420,
+   "turnSmallSec": 420,
+   "allowance": 0.03,
+   "loadOverrun": 0
+  }
+ },
+ "services": [
+  {
+   "label": "Patna–Tatanagar Superfast",
+   "no": "12176",
+   "name": "Patna–Tatanagar Superfast",
+   "cls": "superfast"
+  },
+  {
+   "label": "Bokaro Coal Freight",
+   "no": "BOXN",
+   "name": "Bokaro coal rake (BLC + BOXN)",
+   "cls": "freight"
+  },
+  {
+   "label": "Katihar–Ranchi Vande Bharat",
+   "no": "20898",
+   "name": "Katihar–Ranchi Vande Bharat",
+   "cls": "vande",
+   "also": [
+    "koderma",
+    "hajipur",
+    "barauni"
+   ]
+  },
+  {
+   "label": "22349 Ranchi–Patna Vande Bharat",
+   "no": "22349",
+   "name": "Ranchi–Patna Vande Bharat",
+   "cls": "vande",
+   "also": [
+    "koderma",
+    "hazaribagh_town"
+   ]
+  },
+  {
+   "label": "12309 Rajdhani Express",
+   "no": "12309",
+   "name": "Rajendra Nagar–New Delhi Rajdhani",
+   "cls": "premium",
+   "also": [
+    "rajendra_nagar"
+   ]
+  },
+  {
+   "label": "Gaya–Ranchi Passenger",
+   "no": "53361",
+   "name": "Gaya–Ranchi Passenger",
+   "cls": "passenger"
+  },
+  {
+   "label": "Grand Chord Boxn Rack",
+   "no": "BOXN",
+   "name": "Grand Chord BOXN rack",
+   "cls": "freight"
+  },
+  {
+   "label": "Danapur MEMU Local",
+   "no": "63263",
+   "name": "Danapur MEMU",
+   "cls": "memu"
+  }
+ ]
+}

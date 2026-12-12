@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<meta name="description" content="Bharat Rail 3D — modular Indian train simulation (fictional Jharkhand & Bihar network)">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<title>Bharat Rail 3D — Ultimate</title>
+<link rel="stylesheet" href="./css/main.css">
+<link rel="stylesheet" href="./css/shell.css">
+<link rel="stylesheet" href="./css/mobile-ui.css">
+</head>
+<body class="inMenu">
+
+<canvas id="gameCanvas"></canvas>
+<div id="vignette"></div>
+<div id="wiperBlade"></div>
+
+<!-- Mobile-First Live HUD -->
+<div id="topbar" class="glass">
+  <div class="next-st">
+    <div class="next-lbl">NEXT STATION</div>
+    <div class="next-row">
+      <span id="nextStName">Tatanagar Jn (टाटानगर जं.)</span>
+      <span id="nextStDist">0 m</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="routeProg"></div></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-pill" id="hudScore">⭐ 0</div>
+    <div class="stat-pill" id="hudPass">🧍 0</div>
+    <div class="stat-pill" id="hudDist">🛤️ 0.0 km</div>
+  </div>
+</div>
+
+<div id="alertStrip">
+  <div class="al-pill" id="psrPill">🪧 PSR: 130</div>
+  <div class="al-pill info" id="trackLinePill">🛤️ Main line</div>
+  <div class="al-pill danger hidden" id="overtakePill">🚦 LOOP HOLD: Express Overtaking!</div>
+<div class="al-pill info hidden" id="cruisePill">Ⓢ CRUISE HOLD</div>
+<div class="al-pill info hidden" id="routeInfoPill">🔀</div>
+  <div class="al-pill danger hidden" id="slipPill">⚠️ SLIP — TAP SAND!</div>
+  <div class="al-pill danger hidden" id="vcdPill">⚠️ VCD — TAP HERE!</div>
+</div>
+
+<div id="missionBox" class="glass">
+  <div id="mTitle">🚂 Free Drive</div>
+  <div id="mDesc">Stop at stations to board &amp; score.</div>
+  <div class="prog-track"><div class="prog-fill" id="mBarFill"></div></div>
+  <div id="mMeta">Tatanagar Jn → Katihar Jn</div>
+</div>
+
+<!-- UPDATE-01: compact stop-assist panel (station · platform · distance · objective) -->
+<div id="stopPanel" class="glass hidden" aria-live="polite">
+  <div id="spHead">🚉 —</div>
+  <div id="spDist">—</div>
+  <div id="spMsg">—</div>
+</div>
+
+<div id="clockBox" class="glass">
+  <div id="clkTime">🕐 06:00</div>
+  <div id="clkStatus">⏱ On time</div>
+  <div id="clkNext">📋 Adityapur 06:07</div>
+</div>
+
+<!-- On-screen: just Cab Tools + Pause (everything else lives in the Tools sheet) -->
+<div id="sysBtns">
+  <button class="sbtn sbtn-tools" id="btnMoreTools" title="Cab Tools — track change, cruise, PA, cab switches (T)" aria-label="Cab tools">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" fill="#0c1e3c"/><circle cx="15" cy="12" r="2.2" fill="#0c1e3c"/><circle cx="7" cy="18" r="2.2" fill="#0c1e3c"/></svg>
+  </button>
+  <button class="sbtn" id="btnPause" title="Pause Menu" aria-label="Pause">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+  </button>
+</div>
+
+<!-- Cab Tools sheet: one button opens every secondary control -->
+<div id="sheetScrim" class="hidden"></div>
+<div id="moreDrawer" class="hidden" role="dialog" aria-label="Cab tools">
+  <div class="sh-head"><span>Cab Tools</span><button class="sh-x" id="btnCloseTools" aria-label="Close">✕</button></div>
+  <div class="sh-sec">
+    <div class="sh-t">Driving</div>
+    <div class="sh-grid">
+      <button class="mtool mtool-hi" id="btnSwitchTrk" title="Pick a track number for the next station (Q)">🔀<span>Change Track</span></button>
+      <button class="mtool" id="btnCruise" title="Speed Cruise Hold (C)">Ⓢ<span>Cruise</span></button>
+      <button class="mtool" id="btnAnnounceNow" title="Station PA Announcement">📢<span>PA Announce</span></button>
+    </div>
+  </div>
+  <div class="sh-sec">
+    <div class="sh-t">Cab switches</div>
+<div id="cabDesk">
+  <div class="desk-grp">
+    <div class="desk-lbl">Reverser</div>
+    <div class="desk-btns">
+      <button class="dbtn" id="btnRevDn">◀</button>
+      <span class="desk-val" id="revVal" style="min-width:30px;text-align:center">FWD</span>
+      <button class="dbtn" id="btnRevUp">▶</button>
+    </div>
+  </div>
+  <div class="desk-sep"></div>
+  <div class="desk-grp legacy-step">
+    <div class="desk-lbl">Notch</div>
+    <div class="desk-btns">
+      <button class="dbtn" id="btnNotchDn">−</button>
+      <span class="desk-val" id="notchVal" style="min-width:24px;text-align:center">N</span>
+      <button class="dbtn" id="btnNotchUp">+</button>
+    </div>
+  </div>
+  <div class="desk-sep"></div>
+  <div class="desk-grp legacy-step">
+    <div class="desk-lbl">A-9 Brake</div>
+    <div class="desk-btns">
+      <button class="dbtn" id="btnBrkRel">REL</button>
+      <span class="desk-val" id="brkVal" style="min-width:28px;text-align:center">0</span>
+      <button class="dbtn" id="btnBrkApp">+B</button>
+      <button class="dbtn emg" id="btnEmg">EMG</button>
+    </div>
+  </div>
+  <div class="desk-sep"></div>
+  <div class="desk-grp">
+    <div class="desk-lbl">BP / Amps</div>
+    <div class="desk-val" id="bpVal">5.0 bar · 0A</div>
+  </div>
+  <div class="desk-sep"></div>
+  <div class="ir-badges">
+    <span class="ir-tag on" id="tagOhe">25kV</span>
+    <span class="ir-tag on" id="tagPanto">PANTO</span>
+    <span class="ir-tag on" id="tagTrack">MAIN</span>
+    <span class="ir-tag" id="tagDoors">DOORS</span>
+    <span class="ir-tag" id="tagSand">SAND</span>
+    <span class="ir-tag" id="tagWiper">WIPER</span>
+    <span class="ir-tag" id="tagChai">CHAI</span>
+    <span class="ir-tag" id="tagBell">BELL</span>
+    <span class="ir-tag on" id="tagSig">GRN</span>
+  </div>
+</div>
+
+  </div>
+  <div class="sh-sec">
+    <div class="sh-t">Tools</div>
+    <div class="sh-grid">
+      <button class="mtool" id="btnNtes">📋<span>NTES</span></button>
+      <button class="mtool" id="btnChart" title="Station chart — every train at a station (Shift+N)">🗂️<span>Station Chart</span></button>
+      <button class="mtool" id="btnWeather">🌅<span>Theme</span></button>
+      <button class="mtool" id="btnLight">💡<span>Lights</span></button>
+      <button class="mtool" id="btnFlasher">🚨<span>Flasher</span></button>
+      <button class="mtool" id="btnTurn">🔄<span>Reverse</span></button>
+      <button class="mtool" id="btnReset">↺<span>Reset</span></button>
+      <button class="mtool" id="btnSnap">🖼️<span>Snap</span></button>
+      <button class="mtool" id="btnPhoto">📸<span>Photo</span></button>
+      <button class="mtool" id="btnMute">🔊<span>Audio</span></button>
+    </div>
+  </div>
+  <div class="sh-sec">
+    <div class="sh-t">Status</div>
+    <div class="sh-status" id="shStatus"><div class="al-pill" id="zonePill">📍 SER (JH)</div><div class="al-pill" id="gradPill">📐 0.0%</div><div class="al-pill" id="rankPill">🎖️ ALP</div></div>
+    <div id="kavachBar">
+      <span>🛡️ KAVACH · <b id="kavSig">GRN</b></span>
+      <span id="kavMa">MA: 1600m</span>
+      <span id="kavComfort">☕ 100%</span>
+    </div>
+  </div>
+</div>
+
+<div id="speedo" class="glass">
+  <div class="spd-main">
+    <span id="spdVal">0</span>
+    <span id="cruiseBadge" class="hidden">Ⓢ</span>
+    <span class="spd-unit">km/h</span>
+  </div>
+  <div class="spd-bar"><div id="spdFill"></div></div>
+  <div class="spd-sub">
+    <span id="camLbl">📷 Chase</span>
+    <button id="btnView" class="hidden" title="Change seat / view inside (Shift+E)" aria-label="Change seat or view">👁</button>
+    <span id="trainLbl">🚂 WAP-4</span>
+  </div>
+  <div id="drvLine">ASSISTED · Thr 0%
+Tgt coast · Cur 0 km/h</div>
+</div>
+
+<!-- UPDATE-01 (I06): every automatic emergency stop explains itself + recovery -->
+<div id="emgPanel" class="glass hidden" role="alertdialog" aria-live="assertive">
+  <div id="emgTitle">🚨 Emergency brake</div>
+  <div id="emgWhy"></div>
+  <div id="emgFix"></div>
+  <button class="mbtn btn-gold" id="btnEmgRecover" disabled>⏳ Stopping…</button>
+</div>
+
+<!-- Mobile Ergonomic Left & Right Thumb Controls -->
+<div id="touchUI">
+  <div class="t-left">
+    <button class="tbtn" id="tHorn">📣<small>HORN</small></button>
+    <button class="tbtn" id="tCam">🎥<small>VIEW</small></button>
+    <button class="tbtn hidden" id="tSeat">👁<small>SEAT</small></button>
+  </div>
+  <div class="t-right legacy-hold">
+    <button class="tbtn brk" id="tBrk">▼ BRAKE<small>HOLD / STEP</small></button>
+    <button class="tbtn thr" id="tThr">▲ POWER<small>HOLD / STEP</small></button>
+  </div>
+</div>
+
+<!-- Drive cluster: drag levers (brake / throttle) + next signal -->
+<div id="drvCluster">
+  <div class="lever lever-brk" id="levBrk" role="slider" aria-label="Brake" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+    <div class="lv-lbl">BRAKE</div>
+    <div class="lv-track"><div class="lv-ticks"></div><div class="lv-fill"></div><div class="lv-handle"></div></div>
+    <div class="lv-val" id="levBrkVal">0%</div>
+  </div>
+  <div class="lever lever-thr" id="levThr" role="slider" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+    <div class="lv-lbl">THROTTLE</div>
+    <div class="lv-track"><div class="lv-ticks"></div><div class="lv-fill"></div><div class="lv-handle"></div></div>
+    <div class="lv-val" id="levThrVal">0%</div>
+  </div>
+  <div class="sig-col">
+    <div class="sigbox" id="sigBox">
+      <div class="lv-lbl">SIGNAL</div>
+      <div class="sig-head"><i class="lamp r" id="lampR"></i><i class="lamp y" id="lampY"></i><i class="lamp g" id="lampG"></i></div>
+      <div class="sig-d" id="sigDist">—</div>
+    </div>
+    <button class="emg-btn" id="btnEmgQuick" aria-label="Emergency brake">EMG</button>
+  </div>
+</div>
+
+<canvas id="minimap" width="256" height="256" title="Route ahead — tap for the full map"></canvas>
+<canvas id="bigMap" width="440" height="440" class="hidden" title="Tap to close map"></canvas>
+
+<!-- NTES Live Train Running Status Modal -->
+<div id="ntesModal" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="color:#ffd94d;font-size:15px">📋 NTES Live Running Status</h3>
+    <button class="sbtn" id="btnCloseNtes" style="width:34px;height:34px;font-size:14px">✕</button>
+  </div>
+  <div id="ntesSub" style="font-size:11px;color:#93c5fd;margin-top:3px"></div>
+  <button class="mbtn btn-teal" id="btnNtesChart" style="margin-top:6px;padding:6px 10px;min-height:32px;font-size:11.5px">🗂️ Station chart (all trains) ›</button>
+  <table class="ntes-table">
+    <thead><tr><th>Station</th><th>Sch</th><th>Status / ETA</th><th>Dist</th></tr></thead>
+    <tbody id="ntesBody"></tbody>
+  </table>
+</div>
+
+<div id="perfPanel" style="position:fixed;left:8px;bottom:8px;z-index:45;background:rgba(6,10,18,.85);border:1px solid rgba(148,163,184,.3);border-radius:10px;padding:8px 10px;font:10.5px/1.5 monospace;color:#a5f3fc;display:none;pointer-events:none"></div>
+<div id="toast"></div>
+<div id="routePanel" class="hidden">
+  <button id="rpClose" aria-label="Close track picker">✕</button>
+  <div id="rpTitle">🛤️ CHOOSE TRACK</div>
+  <div id="rpRows"></div>
+  <div id="rpHint"></div>
+</div>
+
+<!-- 7 Mobile-First Glassy Menu Screens -->
+<div id="loadScreen">
+  <div class="ls-box">
+    <div style="font-size:26px;font-weight:800"><span style="color:#f97316">Bharat</span> <span style="color:#e2e8f0">Rail</span> <span style="color:#22c55e">3D</span></div>
+    <div id="lsRoute" style="font-size:13px;color:#93c5fd;margin-top:6px">Preparing world…</div>
+    <div id="lsMeta" style="font-size:11px;color:#94a3b8;margin-top:3px"></div>
+    <div class="ls-bar"><div class="ls-fill" id="lsFill"></div></div>
+    <div id="lsTip" style="font-size:10.5px;color:#64748b">Tip: Press Q to set your route through turnouts, and C for speed cruise.</div>
+  </div>
+</div>
+<div id="overlay">
+  <!-- 1. Main Menu (single screen, no scrolling) -->
+  <div class="mscr menu-v2" id="scrMain">
+    <div class="mm-wrap">
+      <section class="mm-hero">
+        <div class="mm-brand">
+          <div class="mm-logo" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="10" y="8" width="44" height="40" rx="10" fill="#1d4ed8"/><rect x="16" y="14" width="32" height="14" rx="3" fill="#bfdbfe"/><rect x="10" y="33" width="44" height="5" fill="#ff9933"/><circle cx="21" cy="42" r="3" fill="#fde68a"/><circle cx="43" cy="42" r="3" fill="#fde68a"/><path d="M18 56l5-8M46 56l-5-8" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/><path d="M8 58h48" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/></svg></div>
+          <div class="mm-titles">
+            <h1 class="title-ir"><span class="saffron">Bharat</span> <span class="white">Rail</span> <span class="green">3D</span></h1>
+            <div class="subtitle-ir">Jharkhand ↔ Bihar Train Simulator · भारतीय रेल</div>
+          </div>
+        </div>
+        <div class="star-pill" id="mainStarPill">⭐ 0 / 48 stars · 🚂 WAP-4 Express</div>
+        <div class="route-picker mm-route">
+          <div class="mm-sel">
+            <label for="selOriginSt">From</label>
+            <select id="selOriginSt"></select>
+          </div>
+          <div class="mm-arrow" aria-hidden="true">→</div>
+          <div class="mm-sel">
+            <label for="selDestSt">To</label>
+            <select id="selDestSt"></select>
+          </div>
+        </div>
+        <button class="mm-play" id="btnFreeDrive"><span class="mm-play-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="mm-play-t"><b>DRIVE</b><small>Free drive on this route</small></span></button>
+      </section>
+      <section class="mm-tiles">
+        <button class="mm-tile t-gold" id="btnMissions"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></i><b>Campaign</b><small>16 levels · 5 chapters</small></button>
+        <button class="mm-tile t-gold hidden" id="btnCampaignReturn"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6 4 12l6 6"/><path d="M4 12h16"/></svg></i><b>Campaign Line</b><small>Back to the 24-station corridor</small></button>
+        <button class="mm-tile t-teal" id="btnModes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></i><b>Game Modes</b><small>Challenges</small></button>
+        <button class="mm-tile t-blue" id="btnNetwork"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></i><b class="tile-t">Network</b><small class="tile-s">Regional journeys</small></button>
+        <button class="mm-tile t-teal" id="btnTrains"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="m8 21 1.5-4M16 21l-1.5-4"/></svg></i><b>Train Shed</b><small>15 rakes</small></button>
+        <button class="mm-tile" id="btnProfile"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i><b>Profile</b><small>Rank &amp; stats</small></button>
+        <button class="mm-tile" id="btnSettings"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></i><b>Settings</b><small>Graphics · sound</small></button>
+      </section>
+    </div>
+    <button class="mm-help" id="btnHelp" title="Touch guide" aria-label="Touch guide">?</button>
+    <div class="hero-foot" id="heroFoot"></div>
+  </div>
+
+  <!-- 1b. Regional Network Planner -->
+  <div class="mscr hidden" id="scrNetwork">
+    <div class="scr-wrap" style="max-width:1180px">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackNetwork">&larr; Back</button>
+        <h2>&#128506; Regional Network Planner</h2>
+        <div class="star-pill" style="margin:0;font-size:11.5px" id="netStats">&hellip;</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:stretch">
+        <div style="flex:1 1 560px;min-width:320px;position:relative;background:rgba(10,16,28,.55);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:10px;backdrop-filter:blur(6px)">
+          <canvas id="netCanvas" width="720" height="500" style="width:100%;height:auto;border-radius:10px;background:#0b1120"></canvas>
+          <div style="position:absolute;left:20px;bottom:18px;font-size:10px;color:#94a3b8;letter-spacing:.4px">FICTIONAL GAME DIAGRAM — NOT A REAL MAP &middot; ROUTES = FEWEST CONNECTIONS, NOT SHORTEST DISTANCE</div>
+        </div>
+        <div style="flex:1 1 300px;min-width:280px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:8px">
+            <div style="flex:1">
+              <label style="font-size:11px;color:#93c5fd">&#128640; FROM</label>
+              <select id="netFrom" style="width:100%"></select>
+            </div>
+            <div style="flex:1">
+              <label style="font-size:11px;color:#93c5fd">&#127937; TO</label>
+              <select id="netTo" style="width:100%"></select>
+            </div>
+          </div>
+          <div id="netPreview" style="flex:1;overflow:auto;max-height:190px;background:rgba(10,16,28,.55);border:1px solid rgba(148,163,184,.25);border-radius:12px;padding:10px;font-size:12px;color:#e2e8f0"></div>
+          <div id="netRegions" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:150px;overflow:auto"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="mbtn btn-gold" id="btnLoadRegional" style="flex:1;min-height:40px">&#128644; LOAD REGIONAL JOURNEY</button>
+            <button class="mbtn btn-teal hidden" id="btnLegacy" style="flex:1;min-height:40px">&larr; LEGACY ROUTE</button>
+          </div>
+          <div id="networkSummary" style="font-size:10.5px;color:#94a3b8"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1c. Theme Selector -->
+  <div class="mscr hidden" id="scrThemes">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackThemes">&larr; Back</button>
+        <h2>🌤 Environment Themes</h2>
+        <span style="font-size:11px;color:#93c5fd" id="themeCount">15 environments</span>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+  </div>
+
+  <!-- 1d. Game Modes hub -->
+  <div class="mscr hidden" id="scrModes">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackModes">&larr; Back</button>
+        <h2>🎯 Game Modes</h2>
+        <div class="star-pill" style="margin:0" id="modesCoinPill">🪙 0</div>
+      </div>
+      <div class="mode-grid" id="modesGrid"></div>
+      <div id="scenarioNote" style="font-size:10.5px;color:#94a3b8;margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- 1e. Driver Profile -->
+  <div class="mscr hidden" id="scrProfile">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackProfile">&larr; Back</button>
+        <h2>👤 Driver Profile</h2>
+        <div class="star-pill" style="margin:0" id="profRankPill">Trainee Driver</div>
+      </div>
+      <div id="profBody"></div>
+    </div>
+  </div>
+
+  <!-- 2. Missions Screen -->
+  <div class="mscr hidden" id="scrMissions">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackMissions">← Back</button>
+        <h2>🎯 Career Missions</h2>
+        <div class="star-pill" style="margin:0;font-size:11.5px" id="misStarPill">⭐ 0 / 48</div>
+      </div>
+      <div class="grid-cards" id="missionsGrid"></div>
+    </div>
+  </div>
+
+  <!-- 3. Train Shed Screen -->
+  <div class="mscr hidden" id="scrTrains">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackTrains">← Back</button>
+        <h2>🚂 Train Shed (15)</h2>
+        <span style="font-size:11px;color:#93c5fd">Tap to select</span>
+      </div>
+      <div class="grid-cards" id="trainsGrid"></div>
+    </div>
+  </div>
+
+  <!-- UPDATE-02 Phase D: Train Builder (UI mounted by core/u2/train-builder.js) -->
+  <div class="mscr hidden" id="scrBuilder">
+    <div id="builderHost" class="tb-host"></div>
+  </div>
+
+  <!-- 4. How to Play Screen -->
+  <div class="mscr hidden" id="scrHelp">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackHelp">← Back</button>
+        <h2>❓ Mobile Touch Guide</h2>
+        <span></span>
+      </div>
+      <div class="help-list">
+        <div class="help-item"><strong>🎚 Throttle &amp; Brake levers:</strong> Bottom-right. <strong>Drag THROTTLE up</strong> to add power (0–100 %), <strong>drag BRAKE up</strong> to apply the air brake. The levers stay where you leave them, like a real desk. Opening the throttle releases the brake, and applying the brake cuts power. <strong>EMG</strong> is the emergency brake.</div>
+        <div class="help-item"><strong>🛤️ Numbered tracks:</strong> Every station has numbered tracks (3–5 at small stations, up to 10 at big junctions). Before a station the <strong>track picker</strong> opens: tap a number (green = free, red = occupied, dot = straight through). The points switch and your train runs across the ladder onto that track. Tap the orange track pill or press Q to change it.</div>
+        <div class="help-item"><strong>🚦 Signal:</strong> Shows the next station signal and its distance. Green = straight track set, yellow = points set to another track (≤ 40 km/h), red = stop — your track is occupied or the points are busy. Wait until it clears.</div>
+        <div class="help-item"><strong>🎛 Cab Tools (orange button, top-right):</strong> Everything else lives here: <strong>Change Track</strong>, <strong>Cruise</strong>, <strong>PA Announce</strong>, reverser, pantograph, doors, sand, wiper, lights, NTES, photo mode and more.</div>
+        <div class="help-item"><strong>📣 Horn &amp; 🎥 View:</strong> Bottom-left, for your left thumb. Tap the map to enlarge it.</div>
+        <div class="help-item"><strong>⌨️ Keyboard:</strong> W/S or ↑/↓ step the throttle/brake, Space brakes, H horn (hold for a long blast), E camera, Q change track, C cruise, T Cab Tools.</div>
+        <div class="help-item"><strong>🔊 Sound credits:</strong> These are real recordings from Wikimedia Commons: WAP-7 horn and passing train by Psubhashish (CC BY-SA 4.0); onboard rolling by Dr Umesh Prasad (CC BY-SA 4.0); WAP-4 traction by 4-RAZOR 01 (CC BY 4.0); Dum Dum Jn platform by Projjalm (CC0); rail joints by Cassiopeia sweet (public domain). Full details are in assets/audio/LICENSES.md.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Settings Screen -->
+  <div class="mscr hidden" id="scrSettings">
+    <div class="scr-wrap">
+      <div class="scr-head">
+        <button class="mbtn btn-slate" style="padding:8px 12px;min-height:40px" id="btnBackSettings">← Back</button>
+        <h2>⚙️ Settings</h2>
+        <span></span>
+      </div>
+      <div class="set-row">
+        <div><strong>🌅 Route Theme</strong><div style="font-size:11.5px;color:#93c5fd">Morning, Sunset, Monsoon, Night</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetTheme">Morning Mist</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🎨 Graphics Quality</strong><div style="font-size:11.5px;color:#93c5fd">Low = best battery · High = shadows, dense forests</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetGfx">High</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🌼 Loco Marigold Garland</strong><div style="font-size:11.5px;color:#93c5fd">Festive floral garland on nose</div></div>
+        <button class="mbtn btn-gold" style="padding:10px 14px;min-height:42px" id="btnSetGarland">ON</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🔊 Sound Effects</strong><div style="font-size:11.5px;color:#93c5fd">Air horn, track joints, chimes</div></div>
+        <button class="mbtn btn-blue" style="padding:10px 14px;min-height:42px" id="btnSetSfx">ON</button>
+      </div>
+      <div class="set-row">
+        <div><strong>📢 Voice Announcements</strong><div style="font-size:11.5px;color:#93c5fd">Hindi + English station PA speech</div></div>
+        <button class="mbtn btn-blue" style="padding:10px 14px;min-height:42px" id="btnSetVoice">ON</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🌤 Environment Theme</strong><div style="font-size:11.5px;color:#93c5fd">15 environments · visual preview cards</div></div>
+        <button class="mbtn btn-gold" style="padding:10px 14px;min-height:42px" id="btnOpenThemes">Open Gallery</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🎚 Difficulty</strong><div style="font-size:11.5px;color:#93c5fd">Stop-zone tolerance &amp; vigilance checks (Casual: none · Standard: occasional · Advanced: frequent)</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetDiff">Standard</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🗓 Timetable</strong><div style="font-size:11.5px;color:#93c5fd">Punctuality strictness: Relaxed · Standard · Strict</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetTT">Standard</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🎛 Driving Mode</strong><div style="font-size:11.5px;color:#93c5fd">Assisted: throttle sets a target speed · Manual: throttle sets traction power</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetDrive">Assisted</button>
+      </div>
+      <div class="set-row">
+        <div><strong>📳 Camera Vibration</strong><div style="font-size:11.5px;color:#93c5fd">Speed shake strength, 0 % = none (Reduced motion turns it off)</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetVib">10%</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🕐 Time Progression</strong><div style="font-size:11.5px;color:#93c5fd">Day-night cycle speed</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetTime">1×</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🌦 Dynamic Weather</strong><div style="font-size:11.5px;color:#93c5fd">Weather drifts during the journey</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetAutoWx">OFF</button>
+      </div>
+      <div class="set-row">
+        <div><strong>⚡ Reduce Lightning Flash</strong><div style="font-size:11.5px;color:#93c5fd">Accessibility: single soft pulse</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetFlash">OFF</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🎥 Camera FOV</strong><div style="font-size:11.5px;color:#93c5fd">Wide / Normal / Tele</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetFov">Normal</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🌀 Reduce Motion</strong><div style="font-size:11.5px;color:#93c5fd">Calmer ride: no coach sway/bounce</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetMotion">OFF</button>
+      </div>
+      <div class="set-row">
+        <div><strong>📋 Assisted HUD</strong><div style="font-size:11.5px;color:#93c5fd">Immersive mode hides secondary panels</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetHud">FULL</button>
+      </div>
+      <div class="set-row">
+        <div><strong>📈 Adaptive Graphics</strong><div style="font-size:11.5px;color:#93c5fd">Auto-lower preset if FPS stays low</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetAdapt">OFF</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🖼 HUD Scale</strong><div style="font-size:11.5px;color:#93c5fd">Shrink or enlarge interface elements</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetHudScale">100%</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🎯 FPS Target</strong><div style="font-size:11.5px;color:#93c5fd">Cap frames — Auto matches your display (saves battery)</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetFps">AUTO</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🔋 Battery Saver</strong><div style="font-size:11.5px;color:#93c5fd">30 fps cap, reduced effects — best for long sessions</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetBattery">OFF</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🧰 Performance Panel</strong><div style="font-size:11.5px;color:#93c5fd">FPS, 1% low, frame p95, CPU/GPU split, chunks, memory</div></div>
+        <button class="mbtn btn-teal" style="padding:10px 14px;min-height:42px" id="btnSetPerf">OFF</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🔊 Master Volume</strong><div style="font-size:11.5px;color:#93c5fd">All sound effects</div></div>
+        <button class="mbtn btn-blue" style="padding:10px 14px;min-height:42px" id="btnVolMaster">90%</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🌿 Environment Volume</strong><div style="font-size:11.5px;color:#93c5fd">Rain, thunder, ambience</div></div>
+        <button class="mbtn btn-blue" style="padding:10px 14px;min-height:42px" id="btnVolEnv">80%</button>
+      </div>
+      <div class="set-row">
+        <div><strong>🗑️ Reset Progress</strong><div style="font-size:11.5px;color:#fca5a5">Erase saved stars &amp; reset train</div></div>
+        <button class="mbtn btn-danger" style="padding:10px 14px;min-height:42px" id="btnResetSave">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Pause Menu -->
+  <div class="mscr hidden" id="pauseMenu">
+    <div class="hero-box" style="max-width:400px">
+      <h2 style="font-size:26px;color:#ffd94d;margin-bottom:6px">⏸ Simulator Paused</h2>
+      <p style="font-size:12.5px;color:#cbd5e1;margin-bottom:18px" id="pauseSub">Bharat Rail 3D · Jharkhand – Bihar Route</p>
+      <div class="menu-stack">
+        <button class="mbtn btn-blue" id="btnResume">▶ Resume Driving</button>
+        <button class="mbtn btn-teal" id="btnRestartMis">↺ Restart Run</button>
+        <button class="mbtn btn-slate" id="btnPauseToMain">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Mission Result Modal -->
+  <div class="mscr hidden" id="missionModal">
+    <div class="hero-box" style="max-width:420px">
+      <h2 id="resTitle" style="font-size:26px;color:#ffd94d">🎉 Mission Complete!</h2>
+      <div id="resStars" style="font-size:32px;margin:8px 0">⭐⭐⭐</div>
+      <p id="resDesc" style="font-size:13.5px;color:#e2e8f0;margin-bottom:18px;line-height:1.4"></p>
+      <div class="menu-stack">
+        <button class="mbtn btn-gold" id="btnNextMis">▶ Next Mission</button>
+        <button class="mbtn btn-blue" id="btnRetryMis">↺ Retry Mission</button>
+        <button class="mbtn btn-slate" id="btnResToMain">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js r128 Global Build -->
+<!-- Three.js r128 bundled inline: fully offline build (no CDN, no analytics, no external requests) -->
+
+
+
+<!-- Native Android bridge (no-op in browsers); loaded before the preserved game -->
+<script src="./core/native-android.js"></script>
+<!-- Preserved foundation: vendor + game (classic scripts, same order as the original single file) -->
+<script src="./core/preboot.js"></script>
+<script src="./core/vendor/three.r128.min.js"></script>
+<script src="./core/PerformanceProfiler.js"></script>
+<!-- UPDATE-02 modules (classic scripts, read by game.js at boot) -->
+<script src="./core/u2/data.js"></script>
+<script src="./core/u2/env-validate.js"></script>
+<script src="./core/u2/environment.js"></script>
+<script src="./core/u2/stock-validate.js"></script>
+<script src="./core/u2/rolling-stock.js"></script>
+<script src="./core/u2/train-builder.js"></script>
+<script src="./core/u2/interiors.js"></script>
+<script src="./core/u2/service-validate.js"></script>
+<script src="./core/u2/station-chart.js"></script>
+<script src="./core/u2/free-camera.js"></script>
+<!-- UPDATE-03 modules (classic scripts, read by game.js at boot) -->
+<script src="./world/ChunkTaskQueue.js"></script>
+<script src="./world/IncrementalChunkBuilder.js"></script>
+<script src="./world/ChunkResourceManager.js"></script>
+<script src="./world/ChunkScheduler.js"></script>
+<script src="./core/u3/data.js"></script>
+<script src="./core/SaveMigration.js"></script>
+<script src="./core/SaveValidator.js"></script>
+<script src="./core/CheckpointValidator.js"></script>
+<script src="./core/SaveStore.js"></script>
+<script src="./core/legacy/game.js"></script>
+<!-- Modular shell (ES modules; deferred by nature) -->
+<script type="module" src="./core/boot.js"></script>
+</body>
+</html>

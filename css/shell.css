@@ -1,0 +1,14 @@
+/* shell.css — styles for modules added by the modular shell (save tools, boot states).
+   The legacy game stylesheet lives in main.css and is untouched. */
+
+#saveToolsStatus { max-width: 260px; }
+
+.set-row .mbtn { min-width: 110px; }
+
+/* boot fatal state */
+#loadScreen.fatal { pointer-events: auto; }
+
+/* reduced-motion users: keep shell transitions minimal */
+@media (prefers-reduced-motion: reduce) {
+  #loadScreen.done { transition: none; }
+}
