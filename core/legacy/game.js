@@ -83,6 +83,487 @@
     return tex;
   }
 
+  // =========================================================================
+  // UPDATE-06: STATION IDENTITY & ARCHITECTURE (glue inserted by tools/u6/p6_10_stations.py)
+  //   - real Indian Railways station codes (data/station-identity.json → core/u3/data.js)
+  //   - classic yellow name boards (Hindi / ENGLISH / code) along every platform + big end boards for the driver
+  //   - a station building in the look of its region (8 styles) sized by station class, with the name in big letters
+  //   - sloped PF-1 canopy, gabled island canopies, covered foot-over-bridge, forecourt with autos and taxis
+  //   - signature landmarks near famous stations (temples, stupa, Golghar, gurdwara, tomb, mines, power plants ...)
+  // Everything uses shared materials so mergeStaticWorld() folds it into a few draw calls per cell.
+  // =========================================================================
+  const U6ID = (window.BR3D_U3_DATA && window.BR3D_U3_DATA.stationIdentity) || { codes: {}, style: {}, landmarks: {}, styleByRegion: {}, smallStyle: 'cream' };
+  const U6ON = true;
+  function u6CodeOf(id) { return (id && U6ID.codes && U6ID.codes[id]) || null; }
+  function u6Code(def) {
+    if (!def) return '';
+    if (def.code) return def.code;
+    const c = u6CodeOf(def.id);
+    if (c) return c;
+    return String(def.en || '').replace(/\b(Jn|Junction|Tml|Road|Town|Cantt|PH)\b/g, '').replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase();
+  }
+  function u6LongEn(en) { return String(en || '').replace(/ Jn$/, ' Junction').replace(/ Tml$/, ' Terminal').replace(/ Cantt$/, ' Cantonment').replace(/ PH$/, ' Halt'); }
+  function u6LongHi(hi) { return String(hi || '').replace(/जं\.$/, 'जंक्शन'); }
+  function u6StateOf(def) { return def && def.stCode === 'JH' ? ['झारखण्ड', 'Jharkhand'] : ['बिहार', 'Bihar']; }
+  function u6Class(def) {   // T: terminal / big junction · J: junction · S: small station / halt
+    const c = def.ncat || def.cat;   // ncat: network class (T/J/S), carried separately so stCat() / platform lengths stay as before
+    if (def.term || c === 'T') return 'T';
+    if (c === 'J') return 'J';
+    return 'S';
+  }
+  function u6StyleOf(def) {
+    if (def.id && U6ID.style && U6ID.style[def.id]) return U6ID.style[def.id];
+    const k = u6Class(def);
+    if (k === 'S' && def.bio !== 'mithila' && def.bio !== 'santhal') return U6ID.smallStyle || 'cream';
+    return (U6ID.styleByRegion && U6ID.styleByRegion[def.bio]) || 'brick';
+  }
+  function u6Rng(seed) {
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  function u6Fit(ctx, txt, maxW, px, weight, family) {
+    let s = px;
+    do { ctx.font = `${weight || 'bold'} ${s}px ${family || 'sans-serif'}`; if (ctx.measureText(txt).width <= maxW) break; s -= 2; } while (s > 10);
+    return s;
+  }
+  function u6Aniso(t) { try { t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); } catch (e) {} return t; }
+
+  // ---- palettes per architectural style ----------------------------------------------------------------------------
+  const U6PAL = {
+    cream:    { wall: '#efe2c0', trim: '#7a1f1f', band: '#1d4f9e', glass: '#30475e', roof: 0x8c2f22, canopy: 0x1d4f9e, sign: ['#7a1f1f', '#fff7d6'], flat: true },
+    brick:    { wall: '#a8482c', trim: '#f4ecd8', band: '#f4ecd8', glass: '#2c3e50', roof: 0x7d2e1c, canopy: 0x2f6b3a, sign: ['#f4ecd8', '#7a1f1f'], flat: false },
+    stone:    { wall: '#9d988c', trim: '#e9e3d3', band: '#6b4f3a', glass: '#2c3e50', roof: 0x8a3a24, canopy: 0x7a2e22, sign: ['#3b3b3b', '#facc15'], flat: false },
+    modern:   { wall: '#e9eef3', trim: '#1d4f9e', band: '#1d4f9e', glass: '#4b79a8', roof: 0xdfe5ea, canopy: 0x1f5fae, sign: ['#1d4f9e', '#ffffff'], flat: true },
+    heritage: { wall: '#ecd28f', trim: '#fff8e6', band: '#9a3412', glass: '#3a2f2a', roof: 0xc9a96a, canopy: 0x9a3412, sign: ['#9a3412', '#fff3c4'], flat: true },
+    palace:   { wall: '#b4432c', trim: '#fff4e0', band: '#fff4e0', glass: '#2e2020', roof: 0xf2e6cf, canopy: 0x8f2a1c, sign: ['#fff4e0', '#8f2a1c'], flat: true },
+    mithila:  { wall: '#f6efe0', trim: '#c0262d', band: '#c0262d', glass: '#3b2f2f', roof: 0xa1442a, canopy: 0xc0262d, sign: ['#c0262d', '#fff6d5'], flat: false },
+    tribal:   { wall: '#b5733f', trim: '#f6f0e4', band: '#3b2a1e', glass: '#2b2420', roof: 0x6f5232, canopy: 0x6f5232, sign: ['#3b2a1e', '#f6f0e4'], flat: false }
+  };
+  const _u6Mat = new Map();
+  function u6Lam(hex) { const k = 'l' + hex; if (!_u6Mat.has(k)) _u6Mat.set(k, new THREE.MeshLambertMaterial({ color: hex })); return _u6Mat.get(k); }
+  function u6TexMat(key, w, h, draw) {
+    if (_u6Mat.has(key)) return _u6Mat.get(key);
+    const t = makeTex(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; u6Aniso(t);
+    const m = new THREE.MeshLambertMaterial({ map: t }); _u6Mat.set(key, m); return m;
+  }
+  // ---- facade tile (one storey bay, 256×256, repeats along the walls) ----------------------------------------------
+  function u6WallMat(style) {
+    const P = U6PAL[style] || U6PAL.cream;
+    return u6TexMat('wall:' + style, 256, 256, (c, w, h) => {
+      c.fillStyle = P.wall; c.fillRect(0, 0, w, h);
+      if (style === 'brick' || style === 'palace') {   // brick / sandstone courses
+        c.strokeStyle = 'rgba(60,20,10,0.35)'; c.lineWidth = 2;
+        for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); for (let x = (y / 16) % 2 ? 0 : 16; x < w; x += 32) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 16); c.stroke(); } }
+      } else if (style === 'stone') {
+        c.strokeStyle = 'rgba(40,40,40,0.35)'; c.lineWidth = 2;
+        for (let y = 0; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); for (let x = (y / 32) % 2 ? 0 : 40; x < w; x += 80) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 32); c.stroke(); } }
+      } else if (style === 'tribal') {   // sohrai bands: dark plinth band + white geometric art
+        c.fillStyle = P.band; c.fillRect(0, 196, w, 60);
+        c.strokeStyle = P.trim; c.fillStyle = P.trim; c.lineWidth = 4;
+        for (let x = 0; x < w; x += 32) { c.beginPath(); c.moveTo(x, 196); c.lineTo(x + 16, 176); c.lineTo(x + 32, 196); c.stroke(); }
+        for (let x = 8; x < w; x += 16) { c.beginPath(); c.arc(x, 226, 3, 0, 6.3); c.fill(); }
+        c.fillRect(0, 168, w, 4);
+      }
+      // window / door opening
+      const arched = style === 'brick' || style === 'stone' || style === 'heritage' || style === 'palace';
+      const wx = 78, ww = 100, wy = 58, wh = 120;
+      if (style === 'modern') {
+        c.fillStyle = P.glass; c.fillRect(14, 30, w - 28, 170);
+        const g = c.createLinearGradient(0, 30, 0, 200); g.addColorStop(0, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(14, 30, w - 28, 170);
+        c.fillStyle = '#ffffff'; for (let x = 14; x <= w - 14; x += 57) c.fillRect(x - 2, 30, 5, 170); c.fillRect(14, 112, w - 28, 4);
+        c.fillStyle = P.band; c.fillRect(0, 214, w, 18);
+      } else {
+        c.fillStyle = P.trim;
+        if (arched) { c.beginPath(); c.moveTo(wx - 10, wy + wh + 8); c.lineTo(wx - 10, wy + 40); c.arc(wx + ww / 2, wy + 40, ww / 2 + 10, Math.PI, 0); c.lineTo(wx + ww + 10, wy + wh + 8); c.closePath(); c.fill(); }
+        else c.fillRect(wx - 9, wy - 9, ww + 18, wh + 18);
+        c.fillStyle = P.glass;
+        if (arched) { c.beginPath(); c.moveTo(wx, wy + wh); c.lineTo(wx, wy + 40); c.arc(wx + ww / 2, wy + 40, ww / 2, Math.PI, 0); c.lineTo(wx + ww, wy + wh); c.closePath(); c.fill(); }
+        else c.fillRect(wx, wy, ww, wh);
+        c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(wx + 6, wy + 44, 14, wh - 50);
+        c.strokeStyle = P.trim; c.lineWidth = 4; c.beginPath(); c.moveTo(wx + ww / 2, wy + 10); c.lineTo(wx + ww / 2, wy + wh); c.moveTo(wx, wy + 80); c.lineTo(wx + ww, wy + 80); c.stroke();
+        if (style === 'cream') { c.fillStyle = P.trim; c.fillRect(0, 226, w, 30); c.fillStyle = P.band; c.fillRect(0, 0, w, 14); }
+        if (style === 'heritage' || style === 'palace') { c.fillStyle = P.trim; c.fillRect(0, 0, 14, h); c.fillRect(w - 14, 0, 14, h); c.fillStyle = P.band; c.fillRect(0, 236, w, 20); }
+        if (style === 'brick') { c.fillStyle = P.trim; c.fillRect(0, 240, w, 16); }
+        if (style === 'mithila') {   // Madhubani panels: border, fish pair, sun
+          c.fillStyle = P.band; c.fillRect(0, 0, w, 12); c.fillRect(0, 244, w, 12);
+          const pc = ['#c0262d', '#f2a900', '#1f7a3a', '#1d3f8f'];
+          for (let x = 0; x < w; x += 16) { c.fillStyle = pc[(x / 16) % 4]; c.beginPath(); c.moveTo(x, 12); c.lineTo(x + 8, 24); c.lineTo(x + 16, 12); c.fill(); }
+          c.strokeStyle = '#1a1a1a'; c.lineWidth = 3; c.fillStyle = '#f2a900';
+          [[34, 200], [222, 200]].forEach(([x, y], i) => { c.beginPath(); c.ellipse(x, y, 22, 10, i ? -0.5 : 0.5, 0, 6.3); c.fill(); c.stroke(); c.beginPath(); c.arc(x + (i ? -12 : 12), y - 2, 2.5, 0, 6.3); c.stroke(); });
+          c.fillStyle = '#c0262d'; c.beginPath(); c.arc(128, 214, 14, 0, 6.3); c.fill(); c.stroke();
+        }
+      }
+      c.fillStyle = 'rgba(0,0,0,0.08)'; c.fillRect(0, h - 6, w, 6);
+      c.fillStyle = P.wall; c.fillRect(0, 0, 6, 6);   // plain corner pixel for roofs / undersides (uv 0.01)
+    });
+  }
+  // a box whose side faces repeat the facade tile per bay (bay m wide, storey m high); top/bottom take the plain corner
+  function u6Box(w, h, d, mat, x, y, z, bay, storey) {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    if (bay) {
+      const uv = geo.attributes.uv;
+      for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) {
+        const i = f * 4 + k; let u = uv.getX(i), v = uv.getY(i);
+        if (f === 2 || f === 3) { u = 0.01; v = 0.99; }
+        else { const span = f < 2 ? d : w; u *= Math.max(1, Math.round(span / bay)); v *= Math.max(1, Math.round(h / storey)); }
+        uv.setXY(i, u, v);
+      }
+    }
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m;
+  }
+  function u6Plain(w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; }
+  // gable roof prism: ridge along z, span w across x, eaves at y = 0
+  function u6Prism(w, d, rise, mat) {
+    const hw = w / 2, hd = d / 2;
+    const P = [[-hw, 0, -hd], [hw, 0, -hd], [0, rise, -hd], [-hw, 0, hd], [hw, 0, hd], [0, rise, hd]];
+    const T = [[0, 2, 1], [3, 4, 5], [0, 3, 5], [0, 5, 2], [1, 2, 5], [1, 5, 4], [0, 1, 4], [0, 4, 3]];
+    const pos = []; T.forEach(t => t.forEach(i => pos.push(P[i][0], P[i][1], P[i][2])));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0.01), 2));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, mat); m.castShadow = true; return m;
+  }
+  function u6Dome(r, mat, onion) {
+    let g;
+    if (onion) {
+      const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; const rr = r * (t < 0.55 ? Math.sin(t / 0.55 * Math.PI * 0.62) * 1.12 : (1 - t) / 0.45 * 0.9); pts.push(new THREE.Vector2(Math.max(0.02, rr), t * r * 1.9)); }
+      g = new THREE.LatheGeometry(pts, 14);
+    } else g = new THREE.SphereGeometry(r, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2);
+    const m = new THREE.Mesh(g, mat); m.castShadow = true; return m;
+  }
+  function u6Chhatri(G, x, y, z, r, matPil, matDome) {   // four pillars + dome kiosk
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) G.add(u6Plain(0.16 * r, 1.4 * r, 0.16 * r, matPil, x + sx * 0.6 * r, y + 0.7 * r, z + sz * 0.6 * r));
+    G.add(u6Plain(1.5 * r, 0.14 * r, 1.5 * r, matPil, x, y + 1.45 * r, z));
+    const d = u6Dome(0.75 * r, matDome); d.position.set(x, y + 1.5 * r, z); G.add(d);
+  }
+  function u6Shikhara(G, x, y, z, H, mat, kalashMat, flagMat) {   // Nagara temple tower: curvilinear lathe + amalaka + kalash + flag
+    const R = H * 0.24, pts = [];
+    for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new THREE.Vector2(R * (1 - Math.pow(t, 1.7)) * (1 - 0.06 * Math.sin(t * 40)) + 0.05, t * H)); }
+    const sh = new THREE.Mesh(new THREE.LatheGeometry(pts, 8), mat); sh.position.set(x, y, z); sh.castShadow = true; G.add(sh);
+    const am = new THREE.Mesh(new THREE.SphereGeometry(R * 0.36, 10, 6), mat); am.scale.y = 0.42; am.position.set(x, y + H + R * 0.08, z); G.add(am);
+    const ka = new THREE.Mesh(new THREE.SphereGeometry(R * 0.14, 8, 6), kalashMat); ka.position.set(x, y + H + R * 0.3, z); G.add(ka);
+    G.add(u6Plain(0.08, H * 0.22, 0.08, darkMat, x, y + H + H * 0.13, z));
+    const fl = u6Plain(0.04, H * 0.07, H * 0.1, flagMat, x, y + H + H * 0.2, z + H * 0.05); G.add(fl);
+  }
+
+  // ---- textures with the station's name ------------------------------------------------------------------------------
+  const _u6Tex = new Map();
+  function u6BoardMat(def) {   // classic IR yellow board: Hindi / ENGLISH / code
+    const key = 'board:' + (def.id || def.en);
+    if (_u6Tex.has(key)) return _u6Tex.get(key);
+    const code = u6Code(def), st = u6StateOf(def);
+    const t = u6Aniso(makeTex(1024, 320, (c, w, h) => {
+      c.fillStyle = '#f5c400'; c.fillRect(0, 0, w, h);
+      c.strokeStyle = '#111111'; c.lineWidth = 12; c.strokeRect(10, 10, w - 20, h - 20);
+      c.fillStyle = '#111111'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      u6Fit(c, def.hi, w - 90, 110); c.fillText(def.hi, w / 2, 102);
+      const en = String(def.en).toUpperCase(); u6Fit(c, en, w - 90, 96); c.fillText(en, w / 2, 204);
+      c.font = 'bold 34px sans-serif'; c.textAlign = 'left'; c.fillText(`${st[0]} · ${st[1].toUpperCase()}`, 36, 278);
+      c.fillStyle = '#111111'; const cw = Math.max(130, c.measureText(code).width + 44); c.fillRect(w - 26 - cw, 252, cw, 52);
+      c.fillStyle = '#f5c400'; c.font = 'bold 38px sans-serif'; c.textAlign = 'center'; c.fillText(code, w - 26 - cw / 2, 279);
+    }));
+    const m = new THREE.MeshLambertMaterial({ map: t });
+    _u6Tex.set(key, m); return m;
+  }
+  function u6FacadeSignMat(def, style) {   // big lettering on the building: पटना जंक्शन / PATNA JUNCTION
+    const key = 'fac:' + (def.id || def.en) + ':' + style;
+    if (_u6Tex.has(key)) return _u6Tex.get(key);
+    const P = U6PAL[style] || U6PAL.cream;
+    const t = u6Aniso(makeTex(1024, 200, (c, w, h) => {
+      c.fillStyle = P.sign[0]; c.fillRect(0, 0, w, h);
+      c.strokeStyle = P.sign[1]; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16);
+      c.fillStyle = P.sign[1]; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const hi = u6LongHi(def.hi), en = u6LongEn(def.en).toUpperCase();
+      u6Fit(c, hi, w - 60, 82); c.fillText(hi, w / 2, 62);
+      u6Fit(c, en, w - 60, 74, 'bold'); c.fillText(en, w / 2, 148);
+    }));
+    const m = new THREE.MeshLambertMaterial({ map: t });
+    _u6Tex.set(key, m); return m;
+  }
+  function u6PfSignMat(no) {   // hanging platform-number sign
+    const key = 'pf:' + no;
+    if (_u6Tex.has(key)) return _u6Tex.get(key);
+    const t = u6Aniso(makeTex(512, 128, (c, w, h) => {
+      c.fillStyle = '#f5c400'; c.fillRect(0, 0, w, h); c.strokeStyle = '#111'; c.lineWidth = 6; c.strokeRect(5, 5, w - 10, h - 10);
+      c.fillStyle = '#111'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.font = 'bold 40px sans-serif'; c.fillText('प्लेटफॉर्म', 26, 46); c.font = 'bold 36px sans-serif'; c.fillText('PLATFORM', 26, 94);
+      c.textAlign = 'center'; c.font = 'bold 96px sans-serif'; c.fillText(String(no), w - 86, 70);
+    }));
+    const m = new THREE.MeshLambertMaterial({ map: t }); _u6Tex.set(key, m); return m;
+  }
+  const U6M = {};
+  function u6Mats() {
+    if (U6M.ok) return U6M;
+    Object.assign(U6M, {
+      ok: true, plinth: u6Lam(0x8f8a80), parapet: u6Lam(0xf3ede0), gold: u6Lam(0xe0a92e), saffron: u6Lam(0xf28c28), white: u6Lam(0xf5f1e8),
+      asphalt: u6Lam(0x3a3d42), kerb: u6Lam(0xd9d4c7), autoG: u6Lam(0x2f8f3a), autoY: u6Lam(0xf1c40f), black: u6Lam(0x1c1c1c),
+      carW: u6Lam(0xe8e8e8), carR: u6Lam(0xb3261e), carB: u6Lam(0x2b4c7e), earth: u6Lam(0x7c6a4b), grass: u6Lam(0x5c7a34),
+      sand: u6Lam(0xc4a676), concreteL: u6Lam(0xb9b4aa), steelD: u6Lam(0x4a5058), water: u6Lam(0x3d6f8f), brickD: u6Lam(0x8e3b25),
+      lattice: u6TexMat('lattice', 128, 128, (c, w, h) => { c.fillStyle = '#5b7da6'; c.fillRect(0, 0, w, h); c.strokeStyle = '#dfe7f1'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke(); c.fillStyle = '#dfe7f1'; c.fillRect(0, 0, w, 8); c.fillRect(0, h - 8, w, 8); })
+    });
+    return U6M;
+  }
+
+  // ---- the station dress (called from buildStations for every station group) ---------------------------------------
+  function u6DressStation(def, g, YL, cat, canopyLen) {
+    const M = u6Mats(), style = u6StyleOf(def), P = U6PAL[style] || U6PAL.cream, K = u6Class(def);
+    const rng = u6Rng(String(def.id || def.en));
+    const wallM = u6WallMat(style), roofM = u6Lam(P.roof), canM = u6Lam(P.canopy), trimM = u6Lam(parseInt(P.trim.slice(1), 16));
+    const boardM = u6BoardMat(def);
+    const pf1X = YL.pf1X, pf1W = YL.pf1W, pfMain = YL.pfs.find(p => p.kind === 'main');
+    const PLAT_Y = 1.05;
+    // ---------------- name boards ----------------
+    YL.pfs.forEach(pp => {
+      const L = pp.len, isMain = pp.kind === 'main';
+      const bx = isMain ? pf1X + 1.0 : pp.x;
+      const zs = isMain ? [-0.45, -0.36, 0.36, 0.45] : (pp.w > 6 ? [-0.43, -0.33, 0.33, 0.43] : [-0.4, 0.4]);
+      zs.forEach(f => {
+        const z = f * L;
+        g.add(u6Plain(0.12, 1.5, 5.0, boardM, bx, PLAT_Y + 2.75, z));
+        g.add(u6Plain(0.1, 2.7, 0.1, darkMat, bx, PLAT_Y + 1.35, z - 2.2), u6Plain(0.1, 2.7, 0.1, darkMat, bx, PLAT_Y + 1.35, z + 2.2));
+      });
+      // big end boards across the platform ramp, read by the driver on approach (both faces)
+      const bw = Math.min(5.6, pp.w - 0.8);
+      if (bw > 2.4) [-1, 1].forEach(ez => {
+        const z = ez * (L / 2 - 3.5);
+        const bh = bw * 0.31;
+        g.add(u6Plain(bw, bh, 0.14, boardM, pp.x, PLAT_Y + 3.0 + bh / 2, z));
+        g.add(u6Plain(0.12, 3.0, 0.12, darkMat, pp.x - bw / 2 + 0.3, PLAT_Y + 1.5, z), u6Plain(0.12, 3.0, 0.12, darkMat, pp.x + bw / 2 - 0.3, PLAT_Y + 1.5, z));
+      });
+    });
+    // hanging boards under the PF-1 canopy: name + platform number
+    if (canopyLen > 0) {
+      [-0.32, 0.32].forEach(f => g.add(u6Plain(0.1, 0.9, 3.0, boardM, pf1X + 1.25, PLAT_Y + 2.55, f * canopyLen)));
+      [-0.12, 0.12].forEach(f => g.add(u6Plain(0.08, 0.6, 2.4, u6PfSignMat(1), pf1X + 1.25, PLAT_Y + 2.6, f * canopyLen)));
+    }
+    // ---------------- PF-1 canopy (sloped, cantilevered from the building) ----------------
+    if (canopyLen > 0) {
+      const x0 = pf1X - pf1W / 2, x1 = pf1X + pf1W / 2 - 0.25, yb = 5.15, yf = 4.55;
+      const span = x1 - x0, rise = yb - yf, ang = Math.atan2(rise, span);
+      const roof = u6Plain(Math.hypot(span, rise) + 0.2, 0.16, canopyLen, canM, (x0 + x1) / 2, (yb + yf) / 2, 0);
+      roof.rotation.z = ang; roof.castShadow = true; g.add(roof);
+      g.add(u6Plain(0.12, 0.55, canopyLen, trimM, x1 + 0.06, yf - 0.12, 0));   // fascia
+      for (let z = -canopyLen * 0.46; z <= canopyLen * 0.46 + 0.01; z += 10) {
+        g.add(u6Plain(0.24, yb - PLAT_Y, 0.24, canM, pf1X - pf1W / 2 + 0.45, (yb + PLAT_Y) / 2, z));
+        const br = u6Plain(5.2, 0.12, 0.12, canM, pf1X - 0.9, yb - 0.45, z); br.rotation.z = ang; g.add(br);
+      }
+    }
+    // ---------------- island / side platform canopies (gabled) ----------------
+    if (cat !== 'halt') {
+      const others = YL.pfs.filter(pp => pp.kind !== 'main');
+      (cat === 'rural' ? others.slice(0, 1) : others).forEach(pp => {
+        const len2 = Math.min(pp.len * 0.9, (def.p2 || pp.len) * (cat === 'rural' ? 0.36 : 0.55));
+        const w2 = Math.max(2.6, pp.w - 0.6), ye = 4.35;
+        const rf = u6Prism(w2 + 0.4, len2, 0.9, canM); rf.position.set(pp.x, ye, 0); g.add(rf);
+        g.add(u6Plain(w2 + 0.45, 0.32, len2, trimM, pp.x, ye - 0.1, 0));
+        for (let z = -len2 * 0.45; z <= len2 * 0.45 + 0.01; z += 12) {
+          g.add(u6Plain(0.22, ye - PLAT_Y, 0.22, canM, pp.x, (ye + PLAT_Y) / 2, z));
+          g.add(u6Plain(w2 * 0.8, 0.14, 0.14, canM, pp.x, ye - 0.25, z));
+        }
+        if (pp.w > 5) [-0.18, 0.18].forEach(f => g.add(u6Plain(0.08, 0.6, 2.4, u6PfSignMat(pp.faces[0] + (pp.faces[1] ? '·' + pp.faces[1] : '')), pp.x, PLAT_Y + 2.7, f * len2)));
+      });
+    }
+    // ---------------- covered foot-over-bridge ----------------
+    if (cat !== 'halt') {
+      const fx0 = Math.min(...YL.pfs.map(pp => pp.x)), fx1 = Math.max(...YL.pfs.map(pp => pp.x));
+      const fobLen = fx1 - fx0 + 2.6, fobC = (fx0 + fx1) / 2, fz = 12, dy = 6.6;
+      const deck = u6Plain(fobLen, 0.35, 3.4, M.concreteL, fobC, dy, fz); deck.__camBlock = true; g.add(deck);
+      [-1, 1].forEach(sd => { const wl = u6Box(fobLen, 1.3, 0.12, M.lattice, fobC, dy + 0.82, fz + sd * 1.65, 2.4, 1.3); wl.__camBlock = true; g.add(wl); });
+      const rf = u6Prism(3.9, fobLen, 0.7, canM); rf.rotation.y = Math.PI / 2; rf.position.set(fobC, dy + 2.55, fz); g.add(rf);
+      for (let x = fx0 - 1.2; x <= fx1 + 1.21; x += 6) [-1, 1].forEach(sd => g.add(u6Plain(0.12, 2.2, 0.12, M.steelD, x, dy + 1.4, fz + sd * 1.62)));
+      YL.pfs.forEach(pp => {
+        const sw = Math.min(2.6, pp.w - 1.2); if (sw < 1.2) return;
+        const run = 7.5, rise = dy - PLAT_Y;
+        const st = u6Plain(sw, 0.3, Math.hypot(run, rise), M.concreteL, pp.x, PLAT_Y + rise / 2, fz - 1.7 - run / 2);
+        st.rotation.x = -Math.atan2(rise, run); st.__camBlock = true; g.add(st);
+        [-1, 1].forEach(sd => { const rl = u6Plain(0.08, 1.0, Math.hypot(run, rise), M.steelD, pp.x + sd * sw / 2, PLAT_Y + rise / 2 + 0.6, fz - 1.7 - run / 2); rl.rotation.x = st.rotation.x; g.add(rl); });
+        const sr = u6Plain(sw + 0.6, 0.12, run + 0.6, canM, pp.x, dy + 2.2 - 0.4, fz - 1.7 - run / 2); sr.rotation.x = st.rotation.x * 0.25; g.add(sr);
+      });
+    }
+    // ---------------- station building ----------------
+    const D = K === 'T' ? 15 : K === 'J' ? 11 : 8.5;          // depth (across the track)
+    const Lb = K === 'T' ? 76 : K === 'J' ? 46 : 24;           // length along the platform
+    const fl = K === 'T' ? 2 : K === 'J' ? 2 : 1;              // storeys
+    const SH = 4.2, xF = pf1X - pf1W / 2, xC = xF - D / 2, yb0 = PLAT_Y, H = fl * SH;
+    g.add(u6Plain(D + 1.2, PLAT_Y, Lb + 1.2, M.plinth, xC, PLAT_Y / 2, 0));
+    const wing = u6Box(D, H, Lb, wallM, xC, yb0 + H / 2, 0, 4.0, SH); g.add(wing);
+    // central pavilion (taller, projecting to the road side)
+    const pvL = Math.min(Lb * 0.34, K === 'S' ? 9 : 22), pvH = H + (K === 'S' ? 1.6 : SH * 0.9), pvD = D + (K === 'S' ? 1.2 : 3.5);
+    const pv = u6Box(pvD, pvH, pvL, wallM, xF - pvD / 2, yb0 + pvH / 2, 0, 4.0, SH); g.add(pv);
+    g.add(u6Plain(D + 0.5, 0.35, Lb + 0.5, trimM, xC, yb0 + H + 0.12, 0));
+    g.add(u6Plain(pvD + 0.5, 0.35, pvL + 0.5, trimM, xF - pvD / 2, yb0 + pvH + 0.12, 0));
+    // roof by style
+    if (P.flat) {
+      g.add(u6Plain(D + 0.3, 0.9, Lb + 0.3, M.parapet, xC, yb0 + H + 0.75, 0));
+      g.add(u6Plain(pvD + 0.3, 0.9, pvL + 0.3, M.parapet, xF - pvD / 2, yb0 + pvH + 0.75, 0));
+    } else {
+      const r1 = u6Prism(D + 1.6, Lb + 1.6, D * 0.42, roofM); r1.position.set(xC, yb0 + H + 0.25, 0); g.add(r1);
+      const r2 = u6Prism(pvL + 1.4, pvD + 1.4, pvL * 0.4, roofM); r2.rotation.y = Math.PI / 2; r2.position.set(xF - pvD / 2, yb0 + pvH + 0.25, 0); g.add(r2);
+    }
+    // name lettering: facing the tracks (above the canopy) and facing the road
+    const facM = u6FacadeSignMat(def, style);
+    const sgW = Math.min(pvL * 1.6, Lb * 0.7, K === 'S' ? 14 : 34), sgH = sgW * 0.2;
+    const sgY = yb0 + Math.max(H, 5.6) + 0.35 + sgH / 2 + (P.flat ? 0.6 : 0.1);
+    const sgT = u6Plain(0.2, sgH, sgW, facM, xF + 0.1, sgY, 0); sgT.rotation.y = 0; g.add(sgT);
+    const sgR = u6Plain(0.2, sgH * 0.9, sgW * 0.9, facM, xF - pvD - 0.12, yb0 + pvH - sgH * 0.55, 0); g.add(sgR);
+    if (!P.flat) g.add(u6Plain(0.25, sgH + 0.3, sgW + 0.3, trimM, xF + 0.0, sgY, 0));
+    // entrance porch on the road side
+    const poD = K === 'S' ? 2.6 : 5.5, poW = Math.min(pvL * 0.8, K === 'S' ? 6 : 14), xPo = xF - pvD - poD / 2;
+    g.add(u6Plain(poD, 0.3, poW, trimM, xPo, yb0 + 3.6, 0));
+    for (const sz of [-1, -0.33, 0.33, 1]) g.add(u6Plain(0.45, 3.5, 0.45, M.white, xPo - poD / 2 + 0.4, yb0 + 1.75, sz * (poW / 2 - 0.3)));
+    if (K !== 'S') { const pd = u6Prism(poD + 0.4, poW + 0.4, 1.4, P.flat ? M.parapet : roofM); pd.rotation.y = Math.PI / 2; pd.scale.set(1, 1, 1); pd.position.set(xPo, yb0 + 3.75, 0); g.add(pd); }
+    // style crowns
+    const crownX = xF - pvD / 2, crownY = yb0 + pvH + 1.2;
+    if (style === 'heritage' || style === 'palace') {
+      const dm = u6Dome(Math.min(pvD, pvL) * 0.33, style === 'palace' ? M.white : u6Lam(0xd8b25a), style === 'palace');
+      dm.position.set(crownX, crownY, 0); g.add(dm);
+      [-1, 1].forEach(sz => [-1, 1].forEach(sx => u6Chhatri(g, crownX + sx * (pvD / 2 - 1), yb0 + pvH + 0.3, sz * (pvL / 2 - 1), 1.3, M.white, style === 'palace' ? M.white : u6Lam(0xd8b25a))));
+      [-1, 1].forEach(sz => u6Chhatri(g, xC, yb0 + H + 0.3, sz * (Lb / 2 - 2), 1.5, M.white, style === 'palace' ? M.white : u6Lam(0xd8b25a)));
+    }
+    if ((style === 'brick' || style === 'stone' || style === 'cream') && K !== 'S') {   // clock tower at one end
+      const tz = (Lb / 2 - 3.5) * (rng() < 0.5 ? -1 : 1), tH = H + 7.5;
+      g.add(u6Box(4.6, tH, 4.6, wallM, xF - 2.6, yb0 + tH / 2, tz, 4.6, SH));
+      const cf = new THREE.Mesh(new THREE.CircleGeometry(1.35, 20), new THREE.MeshBasicMaterial({ map: clockFaceTex || null, color: clockFaceTex ? 0xffffff : 0xf8fafc }));
+      cf.position.set(xF - 0.29, yb0 + tH - 2.0, tz); cf.rotation.y = Math.PI / 2; g.add(cf);
+      const cf2 = cf.clone(); cf2.position.x = xF - 4.91; cf2.rotation.y = -Math.PI / 2; g.add(cf2);
+      const tr = u6Prism(5.4, 5.4, 3.0, roofM); tr.position.set(xF - 2.6, yb0 + tH, tz); g.add(tr);
+    }
+    if (style === 'modern') {   // glass atrium + sweeping canopy fin
+      g.add(u6Plain(1.2, 0.5, Lb * 0.9, u6Lam(0x1d4f9e), xF - D - 0.4, yb0 + H + 0.3, 0));
+      const fin = u6Plain(D + 8, 0.3, pvL + 6, M.white, xF - pvD / 2 - 2, yb0 + pvH + 1.0, 0); fin.rotation.z = -0.06; g.add(fin);
+    }
+    if (style === 'mithila' || style === 'tribal') {   // painted gateway arch
+      const gx = xF - pvD - poD - 6;
+      [-1, 1].forEach(sz => g.add(u6Box(1.4, 5.5, 1.4, wallM, gx, 2.75, sz * 5, 1.4, 5.5)));
+      g.add(u6Box(1.6, 1.4, 11.4, wallM, gx, 6.1, 0, 2.8, 1.4));
+    }
+    // flag + heritage loco plinth at terminals (were next to the old building)
+    if (def.term) {
+      const fx = xF - pvD - 8;
+      g.add(u6Plain(0.25, 16, 0.25, steelMat, fx, 8, Lb / 2 + 6));
+      const flag = makeTex(192, 128, (c, w, h) => { c.fillStyle = '#ff9933'; c.fillRect(0, 0, w, h / 3); c.fillStyle = '#fff'; c.fillRect(0, h / 3, w, h / 3); c.fillStyle = '#138808'; c.fillRect(0, h * 2 / 3, w, h / 3); c.strokeStyle = '#000080'; c.lineWidth = 3; c.beginPath(); c.arc(w / 2, h / 2, 16, 0, 6.3); c.stroke(); });
+      g.add(u6Plain(0.06, 3.2, 4.8, new THREE.MeshBasicMaterial({ map: flag }), fx, 14.2, Lb / 2 + 8.4));
+      const lx = xF - pvD - 9;
+      g.add(u6Plain(4.2, 1.1, 11, M.plinth, lx, 0.55, -Lb / 2 - 4));
+      const sb = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 8.2, 12), darkMat); sb.rotation.x = Math.PI / 2; sb.position.set(lx, 2.35, -Lb / 2 - 4); g.add(sb);
+      g.add(u6Plain(2.5, 2.6, 2.4, redBeamMat, lx, 2.5, -Lb / 2));
+    }
+    // ---------------- forecourt: road, autos, taxis ----------------
+    const fcW = K === 'S' ? 8 : 14, fcX = xF - pvD - poD - fcW / 2 - 0.5, fcL = Lb + (K === 'S' ? 16 : 36);
+    g.add(u6Plain(fcW, 1.6, fcL, M.asphalt, fcX, -0.74, 0));
+    g.add(u6Plain(0.35, 0.25, fcL, M.kerb, fcX + fcW / 2, 0.12, 0), u6Plain(0.35, 0.25, fcL, M.kerb, fcX - fcW / 2, 0.12, 0));
+    const nAuto = K === 'T' ? 9 : K === 'J' ? 5 : 2;
+    for (let i = 0; i < nAuto; i++) {
+      const az = (i - (nAuto - 1) / 2) * 3.4 + (rng() - 0.5), ax = fcX - fcW * 0.18 + (rng() - 0.5) * 1.2;
+      g.add(u6Plain(1.4, 1.0, 2.5, i % 3 === 2 ? M.autoY : M.autoG, ax, 0.75, az), u6Plain(1.45, 0.12, 2.0, M.black, ax, 1.55, az - 0.15), u6Plain(1.3, 0.7, 0.08, M.black, ax, 1.15, az + 1.0));
+    }
+    if (K !== 'S') for (let i = 0; i < (K === 'T' ? 4 : 2); i++) {
+      const cz = (i % 2 ? 1 : -1) * (Lb / 2 + 4 + i * 2.6), cx = fcX + fcW * 0.22, cm = [M.carW, M.carR, M.carB, M.autoY][i % 4];
+      g.add(u6Plain(1.8, 0.75, 4.2, cm, cx, 0.6, cz), u6Plain(1.6, 0.6, 2.2, cm, cx, 1.25, cz - 0.2), u6Plain(1.62, 0.45, 1.9, M.black, cx, 1.25, cz - 0.2));
+    }
+    if (cat !== 'halt') {
+      const wx = fcX - fcW / 2 - 9, wz = -(fcL / 2 + 8);
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 9, 8), concreteMat).translateX(wx).translateY(4.5).translateZ(wz));
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 3.4, 12), irBlueMat).translateX(wx).translateY(10.5).translateZ(wz));
+    }
+    // ---------------- landmarks ----------------
+    const lms = (U6ID.landmarks && U6ID.landmarks[def.id]) || [];
+    lms.forEach((kind, i) => {
+      const lx = xF - pvD - 70 - i * 55 - rng() * 20, lz = (i % 2 ? 1 : -1) * (40 + rng() * 60);
+      try { u6Landmark(g, kind, lx, lz, rng); } catch (e) { console.warn('[u6] landmark', kind, e); }
+    });
+    g.userData.u6 = { style, cls: K, code: u6Code(def), landmarks: lms.slice(), fcX, xF };
+    return { band: Math.ceil(YL.offs[0] - (fcX - fcW / 2)) + 3 };
+  }
+
+  // ---- signature landmarks (stylised) --------------------------------------------------------------------------------
+  function u6Landmark(g, kind, x, z, rng) {
+    const M = u6Mats(), G = new THREE.Group(); G.position.set(x, 0, z);
+    const base = (w, d, h, mat) => G.add(u6Plain(w, h + 12, d, mat || M.plinth, 0, h / 2 - 6, 0));   // reaches 12 m below grade
+    if (kind === 'mandir') {
+      base(16, 22, 1.6, M.white);
+      G.add(u6Plain(10, 6, 9, M.white, 0, 4.6, 5));
+      const md = u6Prism(11, 10, 3, M.saffron); md.position.set(0, 7.6, 5); G.add(md);
+      u6Shikhara(G, 0, 1.6, -4, 24, M.white, M.gold, M.saffron);
+      [-1, 1].forEach(s => u6Shikhara(G, s * 5, 1.6, -4, 9, M.white, M.gold, M.saffron));
+    } else if (kind === 'golghar') {
+      base(34, 34, 0.6, M.sand);
+      const pts = []; for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new THREE.Vector2(15 * Math.cos(t * Math.PI / 2 * 0.96) + 0.4, 26 * Math.sin(t * Math.PI / 2))); }
+      const gh = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), u6Lam(0xd9b56b)); gh.position.y = 0.6; gh.castShadow = true; G.add(gh);
+      G.add(u6Plain(1.4, 3, 6, u6Lam(0xb08a46), 15.2, 2.1, 0));
+    } else if (kind === 'mahabodhi') {
+      base(26, 26, 4, u6Lam(0xb9a07a));
+      const tw = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 8.5, 46, 4, 6), u6Lam(0xc2a678)); tw.rotation.y = Math.PI / 4; tw.position.y = 4 + 23; tw.castShadow = true; G.add(tw);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 2.4, 14, 4), u6Lam(0xc2a678)); t2.rotation.y = Math.PI / 4; t2.position.set(a * 9, 4 + 7, b * 9); G.add(t2); });
+      const ch = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 6), M.gold); ch.position.y = 4 + 46.5; G.add(ch);
+      G.add(u6Plain(0.3, 4, 0.3, M.gold, 0, 4 + 49, 0));
+    } else if (kind === 'stupa' || kind === 'hilltemple') {
+      const hill = new THREE.Mesh(new THREE.ConeGeometry(70, 34, 9, 1), u6Lam(0x6b7d3c)); hill.position.y = 17 - 6; hill.scale.y = 1; G.add(hill);
+      const top = 34 - 6 - 0.5;
+      if (kind === 'stupa') {
+        G.add(u6Plain(24, 2, 24, M.white, 0, top + 1, 0));
+        const dr = new THREE.Mesh(new THREE.CylinderGeometry(9, 9.5, 4, 20), M.white); dr.position.y = top + 4; G.add(dr);
+        const dm = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.white); dm.position.y = top + 6; G.add(dm);
+        G.add(u6Plain(2.4, 2, 2.4, M.white, 0, top + 15.5, 0));
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(0.9, 6, 8), M.gold); sp.position.y = top + 19.5; G.add(sp);
+        [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2; G.add(u6Plain(1.6, 2.6, 0.6, M.gold, Math.cos(a) * 9.6, top + 4.5, Math.sin(a) * 9.6)); });
+      } else {
+        G.add(u6Plain(9, 1.2, 9, M.white, 0, top + 0.6, 0));
+        u6Shikhara(G, 0, top + 1.2, 0, 12, M.white, M.gold, M.saffron);
+        for (let k = 0; k < 10; k++) G.add(u6Plain(3, 0.5, 2, M.white, 6 + k * 2.6, top - 2 - k * 2.9, 0));
+      }
+    } else if (kind === 'ruins') {
+      base(60, 44, 0.4, M.earth);
+      for (let i = 0; i < 14; i++) { const w = 6 + rng() * 10, h = 2 + rng() * 6; G.add(u6Plain(w, h, 1.6, M.brickD, (rng() - 0.5) * 50, h / 2, (rng() - 0.5) * 36)); G.add(u6Plain(1.6, h * 0.8, w * 0.7, M.brickD, (rng() - 0.5) * 50, h * 0.4, (rng() - 0.5) * 36)); }
+      const stp = new THREE.Mesh(new THREE.CylinderGeometry(4, 9, 10, 8, 3), M.brickD); stp.position.set(10, 5, -8); G.add(stp);
+    } else if (kind === 'gurdwara') {
+      base(30, 30, 1.2, M.white);
+      G.add(u6Plain(20, 10, 20, M.white, 0, 6.2, 0));
+      const dm = u6Dome(6, M.gold, true); dm.position.y = 11.2; G.add(dm);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => u6Chhatri(G, a * 8.5, 11.2, b * 8.5, 1.6, M.white, M.gold));
+      G.add(u6Plain(0.3, 22, 0.3, M.saffron, 13, 11, 13)); G.add(u6Plain(0.05, 2.4, 3.6, M.saffron, 13, 20.6, 14.8));
+    } else if (kind === 'tomb') {
+      G.add(u6Plain(90, 1.2, 90, M.water, 0, -0.3, 0));
+      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 6, 8), u6Lam(0xb89a6c)); b1.position.y = 3; G.add(b1);
+      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 10, 8), u6Lam(0xc4a676)); b2.position.y = 11; G.add(b2);
+      const b3 = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 6, 8), u6Lam(0xc4a676)); b3.position.y = 19; G.add(b3);
+      const dm = u6Dome(10.5, u6Lam(0xd8c49a)); dm.position.y = 22; G.add(dm);
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; u6Chhatri(G, Math.cos(a) * 13.5, 16, Math.sin(a) * 13.5, 1.4, u6Lam(0xc4a676), u6Lam(0xd8c49a)); }
+    } else if (kind === 'dargah') {
+      base(26, 26, 1, M.white);
+      G.add(u6Plain(14, 8, 14, M.white, 0, 5, 0));
+      const dm = u6Dome(5.5, u6Lam(0x2f8f5b), true); dm.position.y = 9; G.add(dm);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const mn = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 18, 10), M.white); mn.position.set(a * 9, 10, b * 9); G.add(mn); const cp = u6Dome(0.9, M.white, true); cp.position.set(a * 9, 19, b * 9); G.add(cp); });
+    } else if (kind === 'fortgate') {
+      base(70, 10, 0.5, u6Lam(0x8a7a5e));
+      [-1, 1].forEach(s => { G.add(u6Plain(26, 11, 4, u6Lam(0x8a7a5e), s * 19, 5.5, 0)); const bs = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.8, 15, 12), u6Lam(0x7d6d52)); bs.position.set(s * 6, 7.5, 0); G.add(bs); for (let k = 0; k < 8; k++) G.add(u6Plain(1.2, 1.2, 1.2, u6Lam(0x7d6d52), s * (9 + k * 3), 11.6, 0)); });
+      G.add(u6Plain(8, 4, 4.2, u6Lam(0x7d6d52), 0, 10, 0));
+      const ar = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 4.4, 14, 1, false, 0, Math.PI), M.black); ar.rotation.z = Math.PI / 2; ar.rotation.y = Math.PI / 2; ar.position.set(0, 7.2, 0); G.add(ar);
+    } else if (kind === 'headframe') {
+      [0, 1].forEach(k => {
+        const hx = k * 26 - 13, hz = k * 10;
+        G.add(u6Plain(10, 7, 8, M.brickD, hx - 6, 3.5, hz));
+        [-1, 1].forEach(s => { const lg = u6Plain(0.5, 26, 0.5, M.steelD, hx + s * 3, 12, hz); lg.rotation.z = -s * 0.12; G.add(lg); const bk = u6Plain(0.4, 24, 0.4, M.steelD, hx + 5, 11, hz + s * 1.5); bk.rotation.z = 0.42; G.add(bk); });
+        const wh = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.25, 6, 18), M.steelD); wh.position.set(hx, 25, hz); G.add(wh);
+        G.add(u6Plain(7, 0.5, 2, M.steelD, hx, 24, hz));
+      });
+      const hp = new THREE.Mesh(new THREE.ConeGeometry(18, 9, 8), u6Lam(0x2b2b2b)); hp.position.set(-30, 4.5 - 1, -18); G.add(hp);
+    } else if (kind === 'cooling') {
+      for (let k = 0; k < 3; k++) {
+        const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(13 - 6 * Math.sin(t * Math.PI * 0.85), t * 40)); }
+        const ct = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), u6Lam(0xb7b7b0)); ct.position.set(k * 32 - 32, -2, (k % 2) * 14); ct.castShadow = true; G.add(ct);
+      }
+      const ch = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.2, 90, 12), u6Lam(0xd9d9d9)); ch.position.set(40, 43, -20); G.add(ch);
+      [0, 1, 2].forEach(k => { const bd = new THREE.Mesh(new THREE.CylinderGeometry(2.3 + 0.0, 2.35, 4, 12), redBeamMat); bd.position.set(40, 70 + k * 8, -20); G.add(bd); });
+    } else if (kind === 'refinery') {
+      for (let k = 0; k < 5; k++) { const tk = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 10, 16), M.white); tk.position.set(k * 17 - 34, 5, -14); G.add(tk); }
+      for (let k = 0; k < 4; k++) { const cl = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 30 + k * 6, 10), M.steelD); cl.position.set(k * 7 - 10, 15 + k * 3, 12); G.add(cl); }
+      const fs = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 60, 8), u6Lam(0x9a9a9a)); fs.position.set(28, 30, 12); G.add(fs);
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(1.6, 5, 8), new THREE.MeshBasicMaterial({ color: 0xff8a1e })); fl.position.set(28, 62.5, 12); fl.userData.noMerge = true; G.add(fl);
+    }
+    g.add(G);
+  }
+
   // Environment themes — 15 presets. Weather identity (clouds/rain/fog distance/wetness/wind/
   // vegetation grading) lives in the theme; time-of-day visuals (sun, sky, stars, lights) flow
   // continuously through the 24-hour day cycle from the theme's anchor clock (see ENV ENGINE).
@@ -203,14 +684,32 @@
   ];
   // Effective performance state (preset baseline + adaptive degradation ladder)
   const _eff = { vegMul: 1, rainMul: 1, aiVisMul: 1, trafficMul: 1, crowdMul: 1, envAnim: 1, shadowSmall: false };
-  const IS_TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+  const NATIVE_ANDROID = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' &&
+    window.Capacitor.isNativePlatform() && (typeof window.Capacitor.getPlatform !== 'function' || window.Capacitor.getPlatform() === 'android'));
+  // Some Android WebView/keyboard combinations report a fine primary pointer even on a phone.
+  // Native Android is always treated as touch so Lite rendering/HUD and mobile GPU caps cannot be missed.
+  const IS_TOUCH = NATIVE_ANDROID || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
   if (typeof save.gfx !== 'number' || save.gfx < 0 || save.gfx > GFX_PRESETS.length - 1) save.gfx = IS_TOUCH ? 2 : 3;
+  // UPDATE-07 (4.9.0): touch phones (2–4 GB class, e.g. Snapdragon 636 / Adreno 509 at 1080p) get presets tuned for
+  // a 60 fps budget. pr is a CAP on the device pixel ratio (a 1080p phone reports ~2.75).
+  var MOBILE_LITE = /[?&]lite=0/.test(location.search) ? false : (IS_TOUCH || /[?&]lite=1/.test(location.search));
+  var LOW_MEM = (navigator.deviceMemory || 4) <= 2;
+  if (MOBILE_LITE) {
+    const M = [
+      { pr: 0.8,  aa: false, shadows: false, trees: 0.3,  treeShadows: false, cullMul: 0.6,  aiVis: 2, aiNear: 0, resMin: 0.8 },
+      { pr: 0.95, shadows: false, trees: 0.45, treeShadows: false, cullMul: 0.75, aiVis: 3, aiNear: 0, resMin: 0.8 },
+      { pr: 1.0,  shadows: true, smap: 1024, shadowBox: 60, trees: 0.6, treeShadows: false, cullMul: 0.9, aiVis: 4, aiNear: 1, resMin: 0.78, shadowThrottle: true },
+      { pr: 1.15, shadows: true, smap: 1024, shadowBox: 72, trees: 0.8, treeShadows: false, cullMul: 1.0, aiVis: 5, aiNear: 1, resMin: 0.75, shadowThrottle: true },
+      { pr: 1.3,  shadows: true, smap: LOW_MEM ? 1024 : 2048, shadowBox: 90, trees: 1.0, treeShadows: true, cullMul: 1.1, aiVis: 6, aiNear: 2, resMin: 0.72, shadowThrottle: true }
+    ];
+    M.forEach((m, i) => { Object.assign(GFX_PRESETS[i], m); if (LOW_MEM) GFX_PRESETS[i].pr = +(GFX_PRESETS[i].pr * 0.9).toFixed(2); });
+  }
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX_PRESETS[save.gfx].aa !== false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, GFX_PRESETS[save.gfx].pr));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = GFX_PRESETS[save.gfx].shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = MOBILE_LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // 4.9.0: soft PCF is ~2x the shadow cost on mobile GPUs
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -618,9 +1117,12 @@
     rainSystem.material.opacity = 0.38 * envE.rainAmt;
     const dropCount = Math.floor(RAIN_COUNT * envE.rainAmt);
     rainGeo.setDrawRange(0, dropCount * 2);
-    if (envE.rainAmt > 0.4 && !wiperOn) { wiperOn = true; updateCabDeskUI(); }
+    if (CAB) {   // I13: wiper mode → sweep rate (Auto follows the rain)
+      cabWiperRate = CAB.wiperRate(envE.rainAmt);
+      if ((cabWiperRate > 0) !== wiperOn) { wiperOn = cabWiperRate > 0; updateCabDeskUI(); }
+    } else if (envE.rainAmt > 0.4 && !wiperOn) { wiperOn = true; updateCabDeskUI(); }
     // coach windows / station lights / tail glow
-    currentWindowGlow = envE.wg;
+    currentWindowGlow = CAB ? CAB.windowGlow(envE.wg, envE.lights > 0.3) : envE.wg;   // I13 coach lights
     const glowK = Math.min(1.4, envE.lights);
     nightGlowMats.forEach(m => { m.opacity = glowK * (m === poolMat ? 0.5 : 1); m.visible = glowK > 0.02; });
     tailGlowMat.opacity = 0.25 + glowK * 0.7;
@@ -633,7 +1135,10 @@
     ridgeMats.forEach(m => { m.color.copy(m.userData.baseTint).lerp(fogC2, m.userData.haze + (envE.rainAmt > 0.4 ? 0.3 : 0)); });
     envGround.material.color.copy(envE.moon > 0.5 ? _thC.setHex(0x0c1220) : _thC.setHex(0x4a5d3a));
     // headlights come on automatically as natural light falls
-    if (envE.lights > 0.3 && !headlightOn) { headlightOn = true; if (headlight) headlight.intensity = 2.2; updateCabDeskUI(); }
+    if (envE.lights > 0.3 && !_duskLit) {   // I13: switched on once as dusk falls; the driver can still turn them off
+      _duskLit = true;
+      if (!headlightOn) { if (CAB) CAB.set('extLights', 'bright', 'auto'); else { headlightOn = true; if (headlight) headlight.intensity = 2.2; updateCabDeskUI(); } }
+    } else if (envE.lights < 0.2) _duskLit = false;
     // birds flock by day
     updateBirds(dt);
   }
@@ -891,7 +1396,7 @@
   const NET = new Map();
   NET_RAW.forEach(r => {
     if (NET.has(r[0])) return;
-    NET.set(r[0], { id: r[0], en: r[1], hi: r[2], stCode: r[3], bio: r[4], cat: r[5], term: r[5] === 'T' });
+    NET.set(r[0], { id: r[0], en: r[1], hi: r[2], stCode: r[3], bio: r[4], cat: r[5], term: r[5] === 'T', code: u6CodeOf(r[0]) });
   });
   const ADJ = new Map();
   NET.forEach((st, id) => ADJ.set(id, []));
@@ -1246,6 +1751,20 @@
     getLength() { return this.len; }
     getPointAt(u, out) { return this._sample(u * this.len, out, true); }
     getTangentAt(u, out) { return this._sample(u * this.len, out, false); }
+    getPointAndTangentAt(u, outP, outT) {
+      const E = this.edges, s = u * this.len;
+      if (!E.length) { outP.set(0, 0, 0); outT.set(0, 0, 0); return; }
+      let lo = 0, hi = E.length - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (s >= E[mid].s1) lo = mid + 1; else hi = mid; }
+      const e = E[lo];
+      let eu = clamp((s - e.s0) / Math.max(0.001, e.rec.len), 0, 1);
+      if (e.rev) eu = 1 - eu;
+      // getPointAt/getTangentAt perform this same deterministic u→t mapping
+      // separately. Sharing it plus the edge lookup is byte-identical.
+      const curve = e.rec.curve, t = curve.getUtoTmapping(eu);
+      curve.getPoint(t, outP); curve.getTangent(t, outT);
+      if (e.rev) outT.negate();
+    }
     getPoint(u, out) { return this.getPointAt(u, out); }
     _sample(s, out, wantPt) {
       const E = this.edges;
@@ -1279,7 +1798,7 @@
       const big = st.term || st.cat === 'J';
       return {
         u: cum[i] / TRACK_LEN, stCode: st.stCode, en: st.en, hi: st.hi, bio: st.bio,
-        term: st.term, id,
+        term: st.term, id, code: st.code, ncat: st.cat,
         p1: legacy ? legacy.p1 : (big ? 230 : 150),
         p2: legacy ? legacy.p2 : (big ? 210 : 130),
         pp: legacy ? legacy.pp : (big ? 44 : 26)
@@ -1356,8 +1875,7 @@
   }
   function getPointRight(s, outP, outT, outR) {
     const u = clamp(s / TRACK_LEN, 0, 1);
-    routeCurve.getPointAt(u, outP);
-    routeCurve.getTangentAt(u, outT);
+    routeCurve.getPointAndTangentAt(u, outP, outT);
     outR.crossVectors(outT, UP_VEC).normalize();
   }
 
@@ -1410,12 +1928,16 @@
   // Now: exact projection onto the dense polyline around the nearest sample.
   const _rtd = { d: 0, u: 0 };
   const _rtdCand = [];
+  let _rtdLastX = NaN, _rtdLastZ = NaN, _rtdLastD = 0, _rtdLastU = 0;
   function routeTrueDist(x, z) {
+    // hillHeightBase() → reliefAtXZ() queries the same point back to back.
+    // Reuse the exact last projection without changing the shared return object API.
+    if (x === _rtdLastX && z === _rtdLastZ) { _rtd.d = _rtdLastD; _rtd.u = _rtdLastU; return _rtd; }
     const bi = routeGridNearest(x, z);
     const N = routeDense.length - 1;
     const s0 = routeSamples[bi];
     const dmin = Math.hypot(s0.x - x, s0.z - z);
-    if (N < 1) { _rtd.d = dmin; _rtd.u = bi / 240; return _rtd; }
+    if (N < 1) { _rtd.d = _rtdLastD = dmin; _rtd.u = _rtdLastU = bi / 240; _rtdLastX = x; _rtdLastZ = z; return _rtd; }
     // Every coarse sample that could neighbour the true nearest track point:
     // the nearest point lies within dmin; its bracketing samples lie within
     // dmin + one sample spacing. Search the dense polyline around ALL of them
@@ -1448,7 +1970,8 @@
       }
       if (j1 > lastJ1) lastJ1 = j1;
     }
-    _rtd.d = Math.sqrt(best); _rtd.u = bu;
+    _rtd.d = _rtdLastD = Math.sqrt(best); _rtd.u = _rtdLastU = bu;
+    _rtdLastX = x; _rtdLastZ = z;
     return _rtd;
   }
   // ---- spatial index over route samples (uniform grid, expanding rings) ----
@@ -1460,6 +1983,7 @@
   function _rgKey(gx, gz) { return (gx + 16000) * 32000 + (gz + 16000); }   // UPDATE-03 I16: numeric key < 2^30 (V8 Smi: no heap-number allocation); |cell| < 16000 (route ≪ 24 000 km)
   function buildRouteGrid() {
     _routeGrid.clear();
+    _rgLastX = _rtdLastX = NaN; _rgLastZ = _rtdLastZ = NaN;
     for (let i = 0; i < routeSamples.length; i++) {
       const p = routeSamples[i];
       const k = _rgKey(Math.floor(p.x / ROUTE_GRID_CELL), Math.floor(p.z / ROUTE_GRID_CELL));
@@ -1468,9 +1992,11 @@
     }
   }
   const _rgCand = [];
+  let _rgLastX = NaN, _rgLastZ = NaN, _rgLastBi = 0;
   function routeGridNearest(x, z) {
     // returns the index of the nearest route sample (same tie behaviour as the
     // previous linear scan: strictly-less comparison over ascending sample order)
+    if (x === _rgLastX && z === _rgLastZ) return _rgLastBi;
     const cx = Math.floor(x / ROUTE_GRID_CELL), cz = Math.floor(z / ROUTE_GRID_CELL);
     let best = Infinity, bi = 0;
     for (let ring = 0; ring <= 8; ring++) {
@@ -1492,6 +2018,7 @@
       // samples in farther rings are ≥ ring*CELL away — done if we already beat that
       if (best < (ring * ROUTE_GRID_CELL) * (ring * ROUTE_GRID_CELL)) break;
     }
+    _rgLastX = x; _rgLastZ = z; _rgLastBi = bi;
     return bi;
   }
   function distToRoute2D(x, z) {
@@ -1523,7 +2050,7 @@
     return _landSeq;
   }
   const _landA = new THREE.Color(), _landB = new THREE.Color(), _vegA = new THREE.Color(), _vegB = new THREE.Color();
-  function landscapeAt(s) {
+  function landscapeAt(s, out) {
     const seq = landSeq();
     const L = REGION;
     let A, B, w = 0, _bioK;
@@ -1543,16 +2070,15 @@
     _vegA.setRGB(A.veg[0], A.veg[1], A.veg[2]);
     _vegB.setRGB(B.veg[0], B.veg[1], B.veg[2]);
     _vegA.lerp(_vegB, w);
-    return {
-      name: w < 0.5 ? A.name : B.name,
-      bio: _bioK,
-      hills: A.hills + (B.hills - A.hills) * w,
-      trees: A.trees + (B.trees - A.trees) * w,
-      urban: A.urban + (B.urban - A.urban) * w,
-      soil: _landA,
-      veg: _vegA
-    };
+    const O = out || {};
+    O.name = w < 0.5 ? A.name : B.name; O.bio = _bioK;
+    O.hills = A.hills + (B.hills - A.hills) * w;
+    O.trees = A.trees + (B.trees - A.trees) * w;
+    O.urban = A.urban + (B.urban - A.urban) * w;
+    O.soil = _landA; O.veg = _vegA;
+    return O;
   }
+  const _landHot = {}, _hillLand = {};
   function hillHeightRaw(x, z, d, hills, hnPre) {
     const hn = hnPre !== undefined ? hnPre : fbm2(x / 1400, z / 1400, 4);   // UPDATE-03 I16: hnPre = the same value from the terrain worker
     const hillMask = clamp((d - 460) / 820, 0, 1);
@@ -1574,7 +2100,7 @@
     const dx = s0.x - x, dz = s0.z - z;
     if (dx * dx + dz * dz <= 460 * 460) return -0.06;   // == hillHeightRaw(…, d ≤ 460, …)
     const rr = distToRoute2Du(x, z);
-    return hillHeightRaw(x, z, rr.d, landscapeAt(rr.u * TRACK_LEN).hills, hnPre);
+    return hillHeightRaw(x, z, rr.d, landscapeAt(rr.u * TRACK_LEN, _hillLand).hills, hnPre);
   }
   // =========================================================================
   // STAGE 3 — LINE-SIDE RELIEF: hills the railway CUTS through and mountains
@@ -1621,19 +2147,22 @@
   }
   function cutProfile(l) { const e = Math.abs(l - RELIEF_C) - RELIEF_W; return e > 0 ? e * RELIEF_SLOPE : 0; }
   // relief height above base level at (s, l); 0 = untouched plain
-  function reliefAt(s, l) {
+  function reliefAt(s, l, activeSites, inAnyBore) {
     let h = 0, R = null;
-    for (let i = 0; i < RELIEF.length; i++) {
-      const Q = RELIEF[i];
-      if (Math.abs(s - Q.sc) >= Q.A) continue;
+    const sites = activeSites || RELIEF;
+    for (let i = 0; i < sites.length; i++) {
+      const Q = sites[i];
+      if (!activeSites && Math.abs(s - Q.sc) >= Q.A) continue;
       const v = reliefRidge(Q, s, l);
       if (v > h) { h = v; R = Q; }
     }
     if (h <= 0) return 0;
     // inside ANY bore the mountain stays whole over the track (whichever site
     // is highest there); everywhere else the formation corridor is cut clear
-    let bore = false;
-    for (let i = 0; i < RELIEF.length; i++) { const Q = RELIEF[i]; if (Q.kind === 'tunnel' && s > Q.s0 && s < Q.s1) { bore = true; break; } }
+    let bore = inAnyBore === undefined ? false : inAnyBore;
+    if (inAnyBore === undefined) {
+      for (let i = 0; i < RELIEF.length; i++) { const Q = RELIEF[i]; if (Q.kind === 'tunnel' && s > Q.s0 && s < Q.s1) { bore = true; break; } }
+    }
     if (!bore) h = Math.min(h, cutProfile(l));
     void R;
     return h;
@@ -1747,7 +2276,7 @@
     // STAGE 2: new yards -> new stabled rakes, AI re-seated, player claims dropped
     if (typeof buildParkedRakes === 'function' && aiTrains.length) { buildParkedRakes(); seatTrainsInYards(); }
     playerGrant = null; playerYard = null; kavachLock = null; laneTrans = null;
-    chunkSys().sched.bumpRevision('reroute');   // UPDATE-03 I16: in-flight builds of the old route are cancelled, never attached
+    bumpChunkRevision('reroute');   // UPDATE-03 I16: in-flight builds of the old route are cancelled, never attached
     Array.from(worldChunks.keys()).forEach(k => disposeChunk(k));
     _activeSeg = -1;
     sPos = stations[0].s;
@@ -2425,6 +2954,7 @@
   const passColors = [0xef4444, 0x3b82f6, 0xf59e0b, 0x10b981, 0xa855f7, 0xec4899, 0xf97316, 0x06b6d4];
 
   const stationGroupReg = new Map(); // persistent station scenery by node id
+  const U6_BANDS = new Map();          // UPDATE-06: scenery-free depth behind PF-1 (building + forecourt), by station id
 
   // ---- camera collision blockers (P0/point 10): station structures that must
   // never sit between the chase camera and the train (FOB decks/stairs) ----
@@ -2514,6 +3044,207 @@
     return t;
   }
 
+  // =========================================================================
+  // 4.8.1 — STATION SCENERY FOLLOWS THE TRACK CURVE
+  // Rails, ballast and wires are swept along the route curve, but the station
+  // group used to be one rigid frame aligned with the tangent at the station
+  // centre: on a curve the 200–340 m platforms (edges, shelters, lights…) ran
+  // straight while the tracks bent away, so trains drove *through* platform
+  // ends. cvBendStation() maps the group into curve coordinates:
+  //   group-local (x, y, z)  ->  route arclength s = s0 - z, lateral offset x
+  //   * long pieces (z-extent > CV_LONG) are re-meshed (≤ CV_SEG slices) and
+  //     every vertex is bent onto the curve — a platform edge stays exactly
+  //     YARD_CLR from its track centre along its whole length
+  //   * short pieces (boards, benches, poles, groups) move rigidly to their
+  //     curve position and turn with the local heading
+  // =========================================================================
+  var CV_SEG = 3.0, CV_LONG = 6.0, CV_EPS = 0.02, CV_CHORD = 0.03;   // CV_SEG: shortest slice; slices grow on gentle curves (chord error ≤ CV_CHORD)
+  const CV_STATS = [], CV_PLAT = [];   // CV_PLAT: platform-body geometry per station (kept for the clearance probe; the static merge empties the groups)          // per station: { id, dev (m, straight-vs-curve at the platform ends), baked, moved }
+  const _cvP = new THREE.Vector3(), _cvT = new THREE.Vector3(), _cvR = new THREE.Vector3();
+  // world frame at arclength s (linear extrapolation beyond the route ends)
+  function cvFrame(s, o) {
+    const sc = clamp(s, 0, TRACK_LEN);
+    getPointRight(sc, _cvP, _cvT, _cvR);
+    const ex = s - sc;
+    o.x = _cvP.x + _cvT.x * ex; o.y = _cvP.y; o.z = _cvP.z + _cvT.z * ex;
+    o.rx = _cvR.x; o.rz = _cvR.z; o.psi = Math.atan2(_cvT.x, _cvT.z) + Math.PI;
+    return o;
+  }
+  function cvWrap(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+  // Slice triangles (non-indexed) by the planes z = k·seg of one fixed grid. A cut point on an edge depends
+  // only on that edge and the plane, so neighbouring triangles get identical points (no cracks); each slab
+  // piece is convex and is fanned into triangles (≈ 2 per slab per face). Flat typed-array pool, no
+  // per-vertex JS objects (phones have little heap).
+  function cvSubdivide(geo, seg, dropFloor) {
+    const names = Object.keys(geo.attributes), A = names.map(n => geo.attributes[n]);
+    const sz = A.map(a => a.itemSize), off = []; let stride = 0; sz.forEach(k => { off.push(stride); stride += k; });
+    const zo = off[names.indexOf('position')] + 2, no = names.indexOf('normal') >= 0 ? off[names.indexOf('normal')] : -1;
+    const src = geo.attributes.position.count;
+    let pool = new Float64Array(Math.max(96, src * 3) * stride), pn = 0;
+    const room = () => { if ((pn + 1) * stride > pool.length) { const np = new Float64Array(pool.length * 2); np.set(pool); pool = np; } };
+    for (let i = 0; i < src; i++) { room(); for (let ai = 0; ai < A.length; ai++) for (let k = 0; k < sz[ai]; k++) pool[pn * stride + off[ai] + k] = A[ai].array[i * sz[ai] + k]; pn++; }
+    const cut = (i, j, zc) => {   // point on edge i-j at z = zc (interpolates every attribute)
+      room(); const bi = i * stride, bj = j * stride, t = (zc - pool[bi + zo]) / (pool[bj + zo] - pool[bi + zo]), b = pn * stride;
+      for (let k = 0; k < stride; k++) pool[b + k] = pool[bi + k] + (pool[bj + k] - pool[bi + k]) * t;
+      pool[b + zo] = zc; return pn++;
+    };
+    let outI = new Int32Array(Math.max(48, src * 3)), on = 0;
+    const push3 = (a, b, c) => { if (on + 3 > outI.length) { const n2 = new Int32Array(outI.length * 2); n2.set(outI); outI = n2; } outI[on++] = a; outI[on++] = b; outI[on++] = c; };
+    const fan = P => { for (let k = 1; k + 1 < P.length; k++) push3(P[0], P[k], P[k + 1]); };
+    const groups = geo.groups && geo.groups.length ? geo.groups : null, newGroups = [];
+    let curG = -1, gStart = 0;
+    for (let t = 0; t < src / 3; t++) {
+      if (groups) {
+        let gi = -1; for (let q = 0; q < groups.length; q++) if (t * 3 >= groups[q].start && t * 3 < groups[q].start + groups[q].count) { gi = q; break; }
+        if (gi !== curG) { if (curG >= 0) newGroups.push({ start: gStart, count: on - gStart, materialIndex: groups[curG].materialIndex }); curG = gi; gStart = on; }
+      }
+      let poly = [t * 3, t * 3 + 1, t * 3 + 2];
+      if (dropFloor && no >= 0) {   // downward faces lying on the ground are never visible
+        const yo = zo - 1; let flo = true;
+        for (const v of poly) if (pool[v * stride + no + 1] > -0.99 || pool[v * stride + yo] > 0.02) { flo = false; break; }
+        if (flo) continue;
+      }
+      const zs = poly.map(v => pool[v * stride + zo]), z0 = Math.min(...zs), z1 = Math.max(...zs);
+      if (z1 - z0 <= seg) { fan(poly); continue; }
+      for (let k = Math.floor(z0 / seg) + 1; k * seg < z1 - 1e-6; k++) {
+        const zc = k * seg; if (zc <= z0 + 1e-6) continue;
+        const lo = [], hi = [];
+        for (let q = 0; q < poly.length; q++) {
+          const v = poly[q], w = poly[(q + 1) % poly.length], zv = pool[v * stride + zo], zw = pool[w * stride + zo];
+          if (zv <= zc) lo.push(v); if (zv >= zc) hi.push(v);
+          if ((zv < zc && zw > zc) || (zv > zc && zw < zc)) { const c = cut(v, w, zc); lo.push(c); hi.push(c); }
+        }
+        if (lo.length >= 3) fan(lo);
+        poly = hi; if (poly.length < 3) break;
+      }
+      if (poly.length >= 3) fan(poly);
+    }
+    if (groups && curG >= 0) newGroups.push({ start: gStart, count: on - gStart, materialIndex: groups[curG].materialIndex });
+    const ng = new THREE.BufferGeometry();
+    for (let ai = 0; ai < A.length; ai++) {
+      const k = sz[ai], arr = new Float32Array(on * k), o0 = off[ai];
+      for (let v = 0; v < on; v++) { const b = outI[v] * stride + o0; for (let q = 0; q < k; q++) arr[v * k + q] = pool[b + q]; }
+      if (o0 === no) for (let v = 0; v < on; v++) { const x = arr[v * 3], y = arr[v * 3 + 1], z = arr[v * 3 + 2], L = Math.hypot(x, y, z) || 1; arr[v * 3] = x / L; arr[v * 3 + 1] = y / L; arr[v * 3 + 2] = z / L; }
+      ng.setAttribute(names[ai], new THREE.BufferAttribute(arr, k));
+    }
+    newGroups.forEach(g => ng.addGroup(g.start, g.count, g.materialIndex));
+    return ng;
+  }
+  function cvBendStation(g, s0, id) {
+    const F0 = cvFrame(s0, {}), c0 = Math.cos(F0.psi), s0n = Math.sin(F0.psi);
+    const F = {};
+    // group-local point -> bent group-local point (writes into out); returns heading delta
+    const map = (x, y, z, out) => {
+      cvFrame(s0 - z, F);
+      const wx = F.x + F.rx * x - F0.x, wz = F.z + F.rz * x - F0.z;
+      out.x = wx * c0 - wz * s0n; out.y = y + (F.y - F0.y); out.z = wx * s0n + wz * c0;
+      return cvWrap(F.psi - F0.psi);
+    };
+    // how far a straight line drifts from the curve over the station's extent
+    const box = new THREE.Box3(), tmp = new THREE.Vector3();
+    const savedP = g.position.clone(), savedQ = g.quaternion.clone();
+    g.position.set(0, 0, 0); g.quaternion.identity(); g.updateMatrixWorld(true);
+    let zMax = 0;
+    g.children.forEach(c => { box.setFromObject(c); if (!box.isEmpty()) zMax = Math.max(zMax, Math.abs(box.min.z), Math.abs(box.max.z)); });
+    let dev = 0;
+    for (const z of [-zMax, -zMax / 2, zMax / 2, zMax]) { map(0, 0, z, tmp); dev = Math.max(dev, Math.hypot(tmp.x, tmp.z - z)); }
+    // sharpest heading change over the station → slice length with chord error ≤ CV_CHORD
+    let kap = 0;
+    for (let z = -zMax; z < zMax; z += 5) { cvFrame(s0 - z, F); const a = F.psi; cvFrame(s0 - z - 5, F); kap = Math.max(kap, Math.abs(cvWrap(F.psi - a)) / 5); }
+    const seg = kap > 1e-7 ? clamp(Math.sqrt(8 * CV_CHORD / kap), CV_SEG, 40) : 40;
+    const st = { id: id || null, R: kap > 1e-7 ? Math.round(1 / kap) : null, seg: Math.round(seg * 10) / 10, s: s0, dev: Math.round(dev * 100) / 100, zMax: Math.round(zMax), baked: 0, moved: 0, tris: 0 };
+    CV_STATS.push(st);
+    const keepPlat = () => g.children.forEach(m => { if (m.userData.cvPlat) { m.updateMatrix(); CV_PLAT.push({ id, g, geo: m.geometry, mtx: m.matrix.clone() }); } });
+    if (dev < CV_EPS || window.BR3D_NOCURVE) { keepPlat(); g.position.copy(savedP); g.quaternion.copy(savedQ); g.updateMatrixWorld(true); return st; }
+
+    const qY = new THREE.Quaternion(), yAx = new THREE.Vector3(0, 1, 0), inv = new THREE.Matrix4(), rel = new THREE.Matrix4();
+    const bakeMesh = (m, matrix) => {
+      let geo = m.geometry.clone();
+      geo.applyMatrix4(matrix);
+      if (geo.index) geo = geo.toNonIndexed();
+      if (!m.isPoints) geo = cvSubdivide(geo, seg, true);
+      st.tris += Math.round(geo.attributes.position.count / 3);
+      const p = geo.attributes.position, n = geo.attributes.normal;
+      for (let i = 0; i < p.count; i++) {
+        const d = map(p.getX(i), p.getY(i), p.getZ(i), tmp);
+        p.setXYZ(i, tmp.x, tmp.y, tmp.z);
+        if (n) { const cs = Math.cos(d), sn = Math.sin(d), nx = n.getX(i), nz = n.getZ(i); n.setXYZ(i, nx * cs + nz * sn, n.getY(i), -nx * sn + nz * cs); }
+      }
+      p.needsUpdate = true; if (n) n.needsUpdate = true;
+      geo.computeBoundingBox(); geo.computeBoundingSphere();
+      m.geometry = geo;
+      m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); m.updateMatrix();
+      st.baked++;
+    };
+    const kids = g.children.slice();
+    kids.forEach(c => {
+      box.setFromObject(c);
+      if (box.isEmpty()) return;
+      const zl = box.max.z - box.min.z, long = zl > CV_LONG && zl < 2400;   // (> 2.4 km: not station scenery — leave it)
+      if (!long) {   // rigid: move to the curve, turn with the heading
+        const d = map(c.position.x, c.position.y, c.position.z, tmp);
+        c.position.copy(tmp);
+        qY.setFromAxisAngle(yAx, d); c.quaternion.premultiply(qY);
+        st.moved++;
+        return;
+      }
+      if ((c.isMesh || c.isPoints) && !c.isInstancedMesh && c.children.length === 0) { c.updateMatrix(); bakeMesh(c, c.matrix); return; }
+      // a long group: flatten its meshes into the station group, bend each, drop the empty shell
+      c.updateMatrixWorld(true);
+      const leaves = [];
+      c.traverse(o => { if ((o.isMesh || o.isPoints) && !o.isInstancedMesh) leaves.push(o); });
+      leaves.forEach(o => {
+        rel.copy(o.matrixWorld);           // g is at identity, so matrixWorld == group-local
+        const flags = { cast: o.castShadow, recv: o.receiveShadow, ro: o.renderOrder, vis: o.visible };
+        o.parent.remove(o);
+        bakeMesh(o, rel);
+        o.castShadow = flags.cast; o.receiveShadow = flags.recv; o.renderOrder = flags.ro; o.visible = flags.vis;
+        g.add(o);
+      });
+      if (c.parent) c.parent.remove(c);
+    });
+    void inv;
+    keepPlat();
+    g.position.copy(savedP); g.quaternion.copy(savedQ); g.updateMatrixWorld(true);
+    return st;
+  }
+  // probe: lateral distance from a platform-edge point to its track, measured in the WORLD
+  // (positive = clear of the track); used by tests/u6/curve-platforms.js
+  function cvPlatformClearance() {
+    const res = [];
+    const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), o = new THREE.Vector3(), F = {};
+    stations.forEach(st => {
+      if (!st.group || !st.yard) return;
+      st.group.updateMatrixWorld(true);
+      const meshes = CV_PLAT.filter(k => k.g === st.group).map(k => {
+        const m = new THREE.Mesh(k.geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+        m.matrixAutoUpdate = false; m.matrixWorld.multiplyMatrices(st.group.matrixWorld, k.mtx); return m;
+      });
+      if (!meshes.length) return;
+      let worst = Infinity, n = 0, inside = 0;
+      const dir = new THREE.Vector3();
+      st.yard.offs.forEach(off => {
+        const plen = Math.max(st.yard.pfLen.main, st.yard.pfLen.isl);
+        for (let k = -1; k <= 1.0001; k += 0.0625) {
+          const sq = st.s + k * (plen / 2 - 2);
+          cvFrame(sq, F);
+          // the track centre itself must not be under a platform
+          o.set(F.x + F.rx * off, F.y + 5, F.z + F.rz * off); ray.set(o, down); ray.far = 4.5;
+          if (ray.intersectObjects(meshes, false).length) { inside++; worst = 0; continue; }
+          // sideways from the track centre at coping height - 0.35 m: distance to the platform face
+          for (const sd of [-1, 1]) {
+            o.set(F.x + F.rx * off, F.y + 0.7, F.z + F.rz * off); dir.set(F.rx * sd, 0, F.rz * sd);
+            ray.set(o, dir); ray.far = 3.0;
+            const h = ray.intersectObjects(meshes, false)[0];
+            if (h) { n++; worst = Math.min(worst, h.distance); }
+          }
+        }
+      });
+      res.push({ id: st.id, en: st.en, n, inside, worst: worst === Infinity ? null : Math.round(worst * 100) / 100, dev: (CV_STATS.find(c => Math.abs(c.s - st.s) < 1) || {}).dev });
+    });
+    return res;
+  }
+
   function buildStations() {
     stations.length = 0;
   STDEF.forEach((def, idx) => {
@@ -2545,6 +3276,7 @@
       const pm = new THREE.Mesh(new THREE.BoxGeometry(pp.w, 1.05, plen), concreteMat);
       pm.position.set(pp.x, 0.52, 0);
       pm.receiveShadow = true;
+      pm.userData.cvPlat = true;
       g.add(pm);
       [-1, 1].forEach(sd => {
         const edgeX = pp.x + sd * pp.w * 0.5;
@@ -2570,7 +3302,7 @@
     });
 
     const canopyLen = cat !== 'halt' ? def.p1 * 0.62 : 0;
-    if (cat !== 'halt') {
+    if (cat !== 'halt' && !U6ON) {
       const canopy = new THREE.Mesh(new THREE.BoxGeometry(pf1W - 0.6, 0.25, canopyLen), canopyRoofMat);
       canopy.position.set(pf1X, 4.4, 0);
       canopy.castShadow = true;
@@ -2583,6 +3315,7 @@
       }
     }
 
+    if (!U6ON) {
     const bldgLen = def.term ? 44 : 26;
     const bldg = new THREE.Mesh(new THREE.BoxGeometry(7.5, 5.2, bldgLen), buildingCreamMat);
     bldg.position.set(pf1X - 5.4, 2.6, 0);
@@ -2609,8 +3342,9 @@
       pB.position.z = zOff + 1.8;
       g.add(sb, pA, pB);
     });
+    }
 
-    if (cat !== 'halt') {
+    if (cat !== 'halt' && !U6ON) {
       const fx0 = Math.min(...YL.pfs.map(pp => pp.x)), fx1 = Math.max(...YL.pfs.map(pp => pp.x));
       const fobLen = fx1 - fx0 + 2.6, fobC = (fx0 + fx1) / 2;
       const fobDeck = new THREE.Mesh(new THREE.BoxGeometry(fobLen, 0.35, 3.2), steelMat);
@@ -2679,7 +3413,7 @@
       g.add(body, head);
     }
 
-    if (def.term) {
+    if (def.term && !U6ON) {
       const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 16, 8), steelMat);
       flagPole.position.set(pf1X - 10, 8, 18);
       const flagTex = makeTex(192, 128, (ctx, w, h) => {
@@ -2702,7 +3436,7 @@
       g.add(flagPole, flagMesh, plinth, steamBody, steamCab);
     }
 
-    if (cat !== 'halt') {
+    if (cat !== 'halt' && !U6ON) {
       const wtLegs = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 9, 8), concreteMat);
       wtLegs.position.set(pf1X - 12, 4.5, -34);
       const wtTank = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 3.4, 12), irBlueMat);
@@ -2710,7 +3444,7 @@
       g.add(wtLegs, wtTank);
     }
 
-    if (cat === 'city' || cat === 'major' || cat === 'rural') {
+    if ((cat === 'city' || cat === 'major' || cat === 'rural') && !U6ON) {
       // canopies over the island/side platforms (kept inside the platform edge so
       // they can never touch a train): all of them at junctions & termini, the
       // first island only at rural stations
@@ -2728,7 +3462,7 @@
         }
       });
     }
-    if (cat === 'major') {
+    if (cat === 'major' && !U6ON) {
       // terminus extras: station clock tower + market row behind the main building
       const tower = new THREE.Mesh(new THREE.BoxGeometry(3.4, 12.5, 3.4), buildingCreamMat);
       tower.position.set(pf1X - 11.5, 6.25, 26);
@@ -2872,6 +3606,8 @@
       g.add(clock);
     }
 
+    if (U6ON) { try { const r6 = u6DressStation(def, g, YL, cat, canopyLen); U6_BANDS.set(def.id || def.en, r6.band); } catch (e) { console.warn('[u6] station dress failed', def.id, e); } }
+    { try { cvBendStation(g, s, def.id); } catch (e) { console.warn('[u6] curve bend failed', def.id, e); } }
     scene.add(g);
     stationGroupReg.set(def.id, { g, pos: p.clone(), r: redLampMat, y: yelLampMat, grn: grnLampMat, v: vendor });
     stations.push({ ...def, idx, s, pos: p.clone(), group: g, redLampMat, yelLampMat, grnLampMat, vendor, arrTime: null, announcedApproach: false });
@@ -3035,29 +3771,61 @@
     g.computeVertexNormals();
     return g;
   }
-  function mergeGeos(list) {
-    // list of {geo, m: Matrix4}; returns merged non-indexed BufferGeometry (position/normal/uv)
+  function* mergeGeosUnits(list, due) {
+    // list of {geo, m: Matrix4}; returns merged non-indexed BufferGeometry (position/normal/uv).
+    // Write each transformed vertex straight into the final arrays: no per-part clone /
+    // toNonIndexed geometry, attribute arrays, or dispose event is allocated. Operation order
+    // matches r128 Vector3.applyMatrix4 + Matrix3.getNormalMatrix + applyNormalMatrix exactly.
     let total = 0;
-    const prepared = list.map(({ geo, m }) => {
-      let g = geo.index ? geo.toNonIndexed() : geo.clone();
-      if (m) g.applyMatrix4(m);
-      total += g.attributes.position.count;
-      return g;
-    });
+    for (let i = 0; i < list.length; i++) {
+      const geo = list[i].geo;
+      total += geo.index ? geo.index.count : geo.attributes.position.count;
+    }
     const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2);
+    const nm = new THREE.Matrix3();
     let o = 0;
-    prepared.forEach(g => {
-      pos.set(g.attributes.position.array, o * 3);
-      if (g.attributes.normal) nor.set(g.attributes.normal.array, o * 3);
-      if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
-      o += g.attributes.position.count;
-      g.dispose();
-    });
+    for (let i = 0; i < list.length; i++) {
+      const { geo, m } = list[i];
+      const count = geo.index ? geo.index.count : geo.attributes.position.count;
+      const pa = geo.attributes.position.array;
+      const na = geo.attributes.normal && geo.attributes.normal.array;
+      const ua = geo.attributes.uv && geo.attributes.uv.array;
+      const ia = geo.index && geo.index.array;
+      const e = m && m.elements;
+      const ne = e && na ? nm.getNormalMatrix(m).elements : null;
+      for (let j = 0; j < count; j++, o++) {
+        const si0 = ia ? ia[j] : j, s3 = si0 * 3, d3 = o * 3;
+        const x = pa[s3], y = pa[s3 + 1], z = pa[s3 + 2];
+        if (e) {
+          const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15]);
+          pos[d3] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w;
+          pos[d3 + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w;
+          pos[d3 + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w;
+        } else { pos[d3] = x; pos[d3 + 1] = y; pos[d3 + 2] = z; }
+        if (na) {
+          const nx = na[s3], ny = na[s3 + 1], nz = na[s3 + 2];
+          if (ne) {
+            const a = ne[0] * nx + ne[3] * ny + ne[6] * nz;
+            const b = ne[1] * nx + ne[4] * ny + ne[7] * nz;
+            const c = ne[2] * nx + ne[5] * ny + ne[8] * nz;
+            const q = 1 / (Math.sqrt(a * a + b * b + c * c) || 1);
+            nor[d3] = a * q; nor[d3 + 1] = b * q; nor[d3 + 2] = c * q;
+          } else { nor[d3] = nx; nor[d3 + 1] = ny; nor[d3 + 2] = nz; }
+        }
+        if (ua) { const s2 = si0 * 2, d2 = o * 2; uv[d2] = ua[s2]; uv[d2 + 1] = ua[s2 + 1]; }
+      }
+      if (due && (i & 7) === 7 && due()) yield 'cluster';
+    }
     const out = new THREE.BufferGeometry();
     out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     return out;
+  }
+  function mergeGeos(list) {
+    const it = mergeGeosUnits(list, null);
+    let r; while (!(r = it.next()).done) { /* synchronous callers drain the same exact path */ }
+    return r.value;
   }
   const _m4 = new THREE.Matrix4();
   // Broadleaf canopy: 3 merged lumps
@@ -3329,16 +4097,26 @@
     _cw.compose(_cv.set(x, y, z), _cq, _cs.set(sx, sy, sz));
     lists.get(mat).push({ geo, m: _cw.clone() });
   }
+  function addMergedBucket(mat, group, disposables, g) {
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.castShadow = true;
+    mesh.userData.noMerge = true;
+    group.add(mesh);
+    disposables.push(g);
+  }
   function mergeBuckets(lists, group, disposables) {
     lists.forEach((arr, mat) => {
-      if (!arr.length) return;
-      const g = mergeGeos(arr);
-      const mesh = new THREE.Mesh(g, mat);
-      mesh.castShadow = true;
-      mesh.userData.noMerge = true;
-      group.add(mesh);
-      disposables.push(g);
+      if (arr.length) addMergedBucket(mat, group, disposables, mergeGeos(arr));
     });
+    lists.clear();
+  }
+  function* mergeBucketsUnits(lists, group, disposables, due) {
+    for (const [mat, arr] of lists) {
+      if (!arr.length) continue;
+      const g = yield* mergeGeosUnits(arr, due);
+      addMergedBucket(mat, group, disposables, g);
+      if (due && due()) yield 'cluster';
+    }
     lists.clear();
   }
   function rotXZ(cx, cz, lx, lz, c, s2) { return [cx + lx * c + lz * s2, cz - lx * s2 + lz * c]; }
@@ -3494,7 +4272,7 @@
   }
 
   // ---- agricultural clusters: crops, bunds, ponds, settlements, kilns, solar ----
-  function agriCluster(chunk, cx, cz, y0, ry, rng) {
+  function* agriCluster(chunk, cx, cz, y0, ry, rng) {
     const c = Math.cos(ry), s2 = Math.sin(ry);
     const R = (lx, lz) => rotXZ(cx, cz, lx, lz, c, s2);
     const lists = new Map();
@@ -3517,6 +4295,7 @@
       put(lists, UB, mudMat, b2[0], hillHeightAt(b2[0], b2[1]) + 0.3, b2[1], fw + 1, 0.55, 0.8, ry);
       put(lists, UB, mudMat, b3[0], hillHeightAt(b3[0], b3[1]) + 0.3, b3[1], 0.8, 0.55, fd + 1, ry);
       put(lists, UB, mudMat, b4[0], hillHeightAt(b4[0], b4[1]) + 0.3, b4[1], 0.8, 0.55, fd + 1, ry);
+      if (unitDue()) yield 'cluster';
     }
     if (rng() < 0.32) { // (UPDATE-02: legacy flat pond disc removed — carved ponds come from ENV)
       R((rng() - 0.5) * 34, (rng() - 0.5) * 26);
@@ -3527,6 +4306,7 @@
       for (let hI = 0; hI < nH; hI++) {
         const [hx, hz] = R(-14 + rng() * 28, -12 + rng() * 24);
         villageHut(lists, hx, hillHeightAt(hx, hz), hz, rng);
+        if (unitDue()) yield 'cluster';
       }
       const [tx, tz] = R(0, 0);
       put(lists, UC8, concreteMat, tx, y0 + 0.6, tz, 0.28, 1.2, 0.28);
@@ -3547,7 +4327,7 @@
         put(lists, UB, solarMat2, sx2, y0 + 1.5, sz2, 5.5, 0.16, 3.2, 0, 0.35);
       }
     }
-    mergeBuckets(lists, chunk.group, chunk.disposables);
+    yield* mergeBucketsUnits(lists, chunk.group, chunk.disposables, unitDue);
   }
 
   // ---- factory smoke (2 drifting sprites per industrial cluster, cheap) ----
@@ -3651,7 +4431,7 @@
       ctx.font = 'bold 17px sans-serif'; ctx.fillText(Math.round(len) + ' m', w / 2, 53);
     });
   }
-  function buildChunkTunnel(chunk, tun) {
+  function* buildChunkTunnelUnits(chunk, tun, due) {
     const R = RELIEF.find(q => q.kind === 'tunnel' && Math.abs(q.sc - tun.s) < 1);
     if (!R) return;
     const disp = chunk.disposables;
@@ -3662,7 +4442,8 @@
     const pos = [], uv = [], idx = [];
     const p = new THREE.Vector3(), t = new THREE.Vector3(), r = new THREE.Vector3();
     const np = prof.length;
-    sv.forEach((sv1, i) => {
+    for (let i = 0; i < sv.length; i++) {
+      const sv1 = sv[i];
       getPointRight(sv1, p, t, r);
       for (let k = 0; k < np; k++) {
         const l = RELIEF_C + prof[k][0];
@@ -3670,7 +4451,8 @@
         uv.push(plen[k] / 3.2, sv1 / 2.4);
       }
       if (i > 0) for (let k = 0; k < np - 1; k++) { const a = (i - 1) * np + k, b = a + np; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-    });
+      if (due && due()) yield 'tunnel-bore';
+    }
     const bg = new THREE.BufferGeometry();
     bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -3678,6 +4460,7 @@
     const bore = new THREE.Mesh(bg, _boreMat);
     bore.name = 'tunnelBore'; bore.receiveShadow = false; bore.userData.noMerge = true;
     chunk.group.add(bore); disp.push(bg);
+    yield 'tunnel-bore';
     // ---- wall lamps every 30 m, alternating sides ----
     const nL = Math.max(1, Math.floor((R.s1 - R.s0 - 10) / 15));
     const lamps = new THREE.InstancedMesh(_tunLampGeo, _tunLampMat, nL);
@@ -3692,10 +4475,12 @@
     lamps.instanceMatrix.needsUpdate = true; lamps.name = 'tunnelLamps';
     chunk.group.add(lamps);
     // ---- portals: masonry headwall + arch ring + coping + plate ----
+    yield 'tunnel-lamps';
     const plateTex = tunnelPlateTex(R.no, R.s1 - R.s0);
     const plateMat = new THREE.MeshBasicMaterial({ map: plateTex });
     disp.push(plateTex); disp.push(plateMat);
-    [[R.s0, -1], [R.s1, 1]].forEach(([sp, dir]) => {
+    yield 'tunnel-plate';
+    for (const [sp, dir] of [[R.s0, -1], [R.s1, 1]]) {
       const Hp = reliefRidge(R, sp, RELIEF_C);
       const Wt = RELIEF_W + Hp / RELIEF_SLOPE + 3.5, Ht = Hp + 0.8;
       const hole = horseshoePts(BORE_HW, BORE_WALL, BORE_ARCH, -0.8, 16);
@@ -3709,6 +4494,7 @@
       placeOnTrack(wall, sp, dir < 0 ? -1.8 : -0.6);
       wall.name = 'tunnelPortal'; wall.userData.noMerge = true;
       chunk.group.add(wall); disp.push(wg);
+      yield 'tunnel-portal';
       // projecting voussoir ring around the opening
       const outer = horseshoePts(BORE_HW + 1.0, BORE_WALL, BORE_ARCH + 1.0, -0.8, 16);
       const inner = horseshoePts(BORE_HW, BORE_WALL, BORE_ARCH, -0.8, 16).reverse();
@@ -3721,6 +4507,7 @@
       const ring = new THREE.Mesh(rg, _ringMat);
       placeOnTrack(ring, sp, dir < 0 ? -2.25 : 1.7);
       chunk.group.add(ring); disp.push(rg);
+      yield 'tunnel-ring';
       // coping along the top of the headwall
       const cg = new THREE.BoxGeometry(Wt * 2 + 1.2, 0.7, 3.2);
       const cop = new THREE.Mesh(cg, _ringMat);
@@ -3734,22 +4521,29 @@
       if (dir < 0) plate.rotateY(Math.PI);
       plate.position.y = BORE_WALL + BORE_ARCH + 2.0;
       chunk.group.add(plate); disp.push(pg);
-    });
+      yield 'tunnel-portal';
+    }
   }
 
   // ---- chunk builder ----
   // UPDATE-03 I16: one chunk = a generator of small units (≈1 ms, see unitDue). Statements and their order are those
   // of the v4.5 buildWorldChunk + fine-terrain/road/crowd wrapper, so every RNG stream is consumed identically and
   // the finished chunk is the same. J = scheduler job context (null = synchronous drain without workers).
-  function* buildWorldChunkUnits(pi, J) {
+  function* buildWorldChunkUnits(pi, J, useTerrainCache) {
     const plan = SEG_PLAN[pi];
     const rng = mulberry32(hashStr('world:' + plan.key));
     const group = new THREE.Group();
     group.userData.noMerge = true;
-    const chunk = { key: plan.key, group, imList: [], disposables: [], cull: null };
+    const chunk = { key: plan.key, group, imList: [], disposables: [], cull: null, cacheTerrain: useTerrainCache !== false };
     if (J) { J.chunk = chunk; if (J.failInject) throw new Error('test-induced chunk build failure'); }
-    const TG = yield* terrainJobStart(plan, J);   // fine-terrain grid; its noise is computed by the worker WHILE the units below run
-    yield 'terrain-grid';
+    chunk.terrainKey = terrainChunkKey(plan);
+    chunk.terrainRev = chunkSys().sched.rev;
+    chunk.terrainGeo = chunk.cacheTerrain ? takeTerrainGeometry(chunk.terrainKey) : null;
+    if (chunk.terrainGeo) chunk.disposables.push(chunk.terrainGeo);   // owned by this chunk even if cancelled before the mesh unit
+    // A cached terrain geometry already includes its noise, colours, normals and bounds;
+    // otherwise start the grid + worker while the scenery units below run.
+    const TG = chunk.terrainGeo ? null : yield* terrainJobStart(plan, J);
+    yield chunk.terrainGeo ? 'terrain-cache' : 'terrain-grid';
     if (ENV) ENV.planDecor(chunk, plan);   // UPDATE-02: landmark footprints first (trees/huts avoid them)
     yield 'plan';
 
@@ -3766,7 +4560,7 @@
         const s = clamp(s0 + (rng() - 0.5) * 120 * (plan.rev ? -1 : 1), 20, TRACK_LEN - 20);
         const d = Math.max(23, d0 + (rng() - 0.5) * 70);   // UPDATE-02: symmetric clearance (direction-independent)
         if (nearStationS(s, 0.62) || nearTunnelOrBridge(s)) continue;
-        const Pg = landscapeAt(s);
+        const Pg = landscapeAt(s, _landHot);
         if (rng() > Pg.trees * (1 - Pg.urban * 0.5)) continue;
         trees.push({ s, off: side > 0 ? d : -d, sc: 0.75 + rng() * 0.85, rot: rng() * 6.28, sx: 0.85 + rng() * 0.4, sy: 0.8 + rng() * 0.5, col: leafPalette[Math.floor(rng() * leafPalette.length)], tint: 0.85 + rng() * 0.27 });
       }
@@ -3779,7 +4573,7 @@
       const side = (rng() < 0.5 ? 1 : -1) * (plan.rev ? -1 : 1);
       const d = 24 + rng() * 236;   // UPDATE-02: symmetric clearance
       if (nearStationS(s, 0.62) || nearTunnelOrBridge(s)) continue;
-      const Ps = landscapeAt(s);
+      const Ps = landscapeAt(s, _landHot);
       if (rng() > Ps.trees) continue;
       const rot = rng() * 6.28, sc2 = 0.7 + rng() * 0.7, tilt = (rng() - 0.5) * 0.16;
       if (rng() < 0.22 + 0.30 * (1 - Ps.hills)) palms.push({ s, off: side * d, sc: 0.8 + rng() * 0.45, rot, tilt, sc2 });
@@ -3792,7 +4586,7 @@
       const side = (rng() < 0.5 ? 1 : -1) * (plan.rev ? -1 : 1);
       const d = 19 + rng() * 101;   // UPDATE-02: symmetric clearance
       if (nearStationS(s, 0.55)) continue;
-      if (rng() > landscapeAt(s).trees * 0.9 + 0.1) continue;
+      if (rng() > landscapeAt(s, _landHot).trees * 0.9 + 0.1) continue;
       bushes.push({ s, off: side * d, sc: 0.6 + rng() * 0.9, rot: rng() * 6.28 });
     }
     yield 'veg-plan';
@@ -3820,7 +4614,15 @@
     yield 'veg-plan';
     // STAGE 2: nothing grows on the numbered yards (tracks, ladders, platforms, building)
     for (const arr of [trees, palms, bushes]) {
-      for (let i = arr.length - 1; i >= 0; i--) { if (inYardBand(arr[i].s, arr[i].off, 5) || (ENV && (ENV.occupied(chunk, arr[i].s, arr[i].off, 3) || ENV.wetTrack(arr[i].s, arr[i].off, 3)))) arr.splice(i, 1); if (unitDue()) yield 'veg-filter'; }
+      // Stable in-place compaction: backward splice() shifted the tail for every
+      // rejected tree (O(n²) in forests). Retained item order stays byte-identical.
+      let keep = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const it = arr[i];
+        if (!(inYardBand(it.s, it.off, 5) || (ENV && (ENV.occupied(chunk, it.s, it.off, 3) || ENV.wetTrack(it.s, it.off, 3))))) arr[keep++] = it;
+        if (unitDue()) yield 'veg-filter';
+      }
+      arr.length = keep;
     }
     yield 'veg-filter';
     const addChunkInst = function* (geo, mat, items, place, colorFn, castSh, isTreePart) {
@@ -3894,25 +4696,27 @@
         for (let b = 0; b < nBld; b++) {
           const bx = cx + (b - nBld / 2) * 13 + (rng() - 0.5) * 4, bz = cz + (rng() - 0.5) * 20;
           cityBuilding(lists, bx, bz, hillHeightAt(bx, bz), ry, rng, P.urban > 0.8);
+          if (unitDue()) yield 'cluster';
         }
-        mergeBuckets(lists, chunk.group, chunk.disposables);
+        yield* mergeBucketsUnits(lists, chunk.group, chunk.disposables, unitDue);
       } else if (type === 'industrial') {
         const lists = new Map();
         industrialCluster(lists, cx, cz, y0, ry, rng);
         if (rng() < 0.35) cityBuilding(lists, cx + 24, cz + 8, y0, ry, rng, false); // staff quarters / office
-        mergeBuckets(lists, chunk.group, chunk.disposables);
+        yield* mergeBucketsUnits(lists, chunk.group, chunk.disposables, unitDue);
         addChunkSmoke(chunk, cx, cz, y0, ry, rng);
       } else if (type === 'agri') {
-        agriCluster(chunk, cx, cz, y0, ry, rng);
+        yield* agriCluster(chunk, cx, cz, y0, ry, rng);
       } else {
         const lists = new Map();
         const nH = 4 + Math.floor(rng() * 4);
         for (let h = 0; h < nH; h++) {
           const hx = cx + (h - nH / 2) * 7 + (rng() - 0.5) * 4, hz = cz + (rng() - 0.5) * 14;
           villageHut(lists, hx, hillHeightAt(hx, hz), hz, rng);
+          if (unitDue()) yield 'cluster';
         }
         if (rng() < 0.3) put(lists, UC10, concreteMat, cx + 6, y0 + 4.5, cz + 5, 1.8, 9, 1.8); // village water tank
-        mergeBuckets(lists, chunk.group, chunk.disposables);
+        yield* mergeBucketsUnits(lists, chunk.group, chunk.disposables, unitDue);
       }
     }
 
@@ -3943,14 +4747,14 @@
             const px = fx + Math.cos(fry) * 8, pz = fz - Math.sin(fry) * 8;
             put(lists, UB, steelMat, px, fy + 1.0, pz, 3, 2, 1.6, fry); // scrap / container stack
           }
-          mergeBuckets(lists, chunk.group, chunk.disposables);
+          yield* mergeBucketsUnits(lists, chunk.group, chunk.disposables, unitDue);
         }
       }
     }
 
     yield 'fringe';
     // ---- planned structures on this segment ----
-    if (plan.tunnel) { buildChunkTunnel(chunk, plan.tunnel); yield 'tunnel'; }
+    if (plan.tunnel) { yield* buildChunkTunnelUnits(chunk, plan.tunnel, unitDue); yield 'tunnel'; }
     // UPDATE-02 I07: bridges only at real water (slab / PSC girder / plate girder / steel truss),
     // animated rivers in carved channels with sandbanks, valley strips, ponds, then landmarks
     if (ENV) { const _n0 = chunk.group.children.length; yield* ENV.buildChunkWaterUnits(chunk, plan, unitDue); yield* ENV.buildDecorUnits(chunk, plan, unitDue);
@@ -3974,8 +4778,8 @@
     return chunk;
   }
   // synchronous build: drains the same units without workers (legacy callers, __dbg.rebuildChunk, determinism reference)
-  function buildWorldChunk(pi) {
-    const it = buildWorldChunkUnits(pi, null);
+  function buildWorldChunk(pi, useTerrainCache) {
+    const it = buildWorldChunkUnits(pi, null, useTerrainCache);
     let r;
     while (!(r = it.next()).done) { /* drain */ }
     return r.value;
@@ -3991,6 +4795,8 @@
   // materials are protected by world/ChunkResourceManager; per-puff smoke materials are now freed too.
   function releaseChunkObj(ch) {
     const S = chunkSys();
+    const oldTerrain = ch && ch.terrainGeo;
+    if (!retainChunkTerrainGeometry(ch) && oldTerrain) _recycleTerrainGeo(oldTerrain);
     if (ENV && ENV.sharedResources) S.res.protect(ENV.sharedResources());
     S.res.release(ch, {
       instanced: im => { const t = treeChunks.indexOf(im); if (t >= 0) treeChunks.splice(t, 1); },
@@ -4009,12 +4815,12 @@
     return SEG_PLAN.length - 1;
   }
   // UPDATE-03 I16 — ASYNC / INCREMENTAL STREAMING (world/ChunkScheduler.js + workers/*). Every chunk is a builder
-  // of ≈1 ms units; the scheduler checks a 3 ms per-frame budget BEFORE every unit (30 ms only while the loading
-  // screen covers the game), terrain noise + normals run in workers, and the wanted window is prioritised by
+  // of sub-ms units; the scheduler checks a 2.25 ms driving / 9 ms urgent budget BEFORE every unit (30 ms only while
+  // the loading screen covers the game), terrain noise + normals run in workers, and the wanted window is prioritised by
   // distance along the line, direction of travel, a 20 s position prediction and the free camera.
-  const CHUNK_BUDGET_MS = 3, CHUNK_BUDGET_URGENT_MS = 11, CHUNK_BUDGET_LOADING_MS = 30, CHUNK_UNIT_MS = 1.0, CHUNK_PREDICT_S = 20;
+  const CHUNK_BUDGET_MS = 2.25, CHUNK_BUDGET_URGENT_MS = 9, CHUNK_BUDGET_LOADING_MS = 30, CHUNK_UNIT_MS = 0.5, CHUNK_PREDICT_S = 20;
   let _chUrgentFrames = 0; const _chCls = { drive: [], urgent: [], loading: [] };   // per-budget-class chunk ms of frames with work (bounded)   // frames run with the urgent budget (chunk under the train / free camera missing after a jump)
-  let _cuT0 = 0, _chunkLoading = true, _chAttached = 0, _renEma = 0, _chLoadT0 = 0, _chLoadTimedOut = false;
+  let _cuT0 = 0, _chunkLoading = true, _chAttached = 0, _renEma = 0, _chLoadT0 = 0, _chLoadTimedOut = false, _lsMaxW = 0;
   function unitDue() { const n = performance.now(); if (n - _cuT0 >= CHUNK_UNIT_MS) { _cuT0 = n; return true; } return false; }
   let _chSys = null, _chFailInject = null;
   function chunkSys() {
@@ -4087,8 +4893,8 @@
     const urgent = !worldChunks.has(SEG_PLAN[ci].key) || (_freeFocusS != null && !worldChunks.has(SEG_PLAN[segIndexAt(_freeFocusS)].key));
     if (urgent && !_chunkLoading && !force) _chUrgentFrames++;
     const cls = _chunkLoading || force ? 'loading' : urgent ? 'urgent' : 'drive';
-    const tr = S.sched.tick(cls === 'loading' ? CHUNK_BUDGET_LOADING_MS : cls === 'urgent' ? CHUNK_BUDGET_URGENT_MS : CHUNK_BUDGET_MS);
-    if (tr && tr.units > 0) { const a = _chCls[cls]; a.push(tr.ms); if (a.length > 4000) a.splice(0, 1000); }
+    const tr = S.sched.tick(cls === 'loading' ? CHUNK_BUDGET_LOADING_MS : cls === 'urgent' ? CHUNK_BUDGET_URGENT_MS : CHUNK_BUDGET_MS, cls === 'urgent');
+    if (tr && tr.units > 0) { const a = _chCls[tr.waitingGrace ? 'drive' : cls]; a.push(tr.ms); if (a.length > 4000) a.splice(0, 1000); }
     // dispose chunks outside the (kept) window, or whose plan no longer exists (reroute)
     Array.from(worldChunks.entries()).forEach(([key, ch]) => {
       const stale = ch.pi == null || ((ch.pi < plo - 1 || ch.pi > phi + 1) && (ch.pi < flo - 1 || ch.pi > fhi + 1)) || !SEG_PLAN[ch.pi] || SEG_PLAN[ch.pi].key !== key;
@@ -4112,7 +4918,7 @@
   function terrainGrid(plan) { const it = terrainGridUnits(plan); let r; while (!(r = it.next()).done) { /* drain */ } return r.value; }
   function* terrainGridUnits(plan) {
     const COLS = fineColumns(), ROWS = fineRows(plan), nC = COLS.length, nR = ROWS.length;
-    const xz = new Float64Array(nR * nC * 2);
+    const xz = _tbTake(Float64Array, nR * nC * 2);
     const P3 = new THREE.Vector3(), T3 = new THREE.Vector3(), R3 = new THREE.Vector3();
     let k = 0;
     for (let a = 0; a < nR; a++) {
@@ -4137,8 +4943,146 @@
     G.job = S.tw.run({ job: 'noise', xz: send }, [send.buffer], send.byteLength);
     return G;
   }
+  // Temporary grid/index buffers are recycled separately from completed terrain geometry.
+  // The geometry LRU owns whole fine-terrain BufferGeometries between visits, avoiding both
+  // CPU regeneration and GPU re-upload. It is NOT in ChunkResourceManager's shared set: chunk
+  // hashes still include every byte, and release() removes a retained geometry from the
+  // chunk's disposables so only the geometry LRU (or revision purge) disposes it.
+  const TERR_TOTAL_MAX_BYTES = LOW_MEM ? 8 * 1048576 : 32 * 1048576;
+  const TERR_GEO_MAX_BYTES = LOW_MEM ? 4 * 1048576 : 24 * 1048576;
+  const TERR_GEO_MAX_ENTRIES = LOW_MEM ? 2 : 12;
+  const _tbPools = new Map(), _tbLru = [], _tgCache = new Map();
+  let _tbBytes = 0, _tgBytes = 0, _tgRev = 1;
+  const _tbStats = { hits: 0, misses: 0, recycled: 0, evictions: 0 };
+  const _tgStats = { hits: 0, misses: 0, evictions: 0, revisionPurges: 0 };
+  function _tbBucket(n) { return Math.max(4096, Math.ceil(n / 4096) * 4096); }
+  function _tbTake(C, n) {
+    const cap = _tbBucket(n), byType = _tbPools.get(C), stack = byType && byType.get(cap);
+    if (stack && stack.length) {
+      const buf = stack.pop(), at = _tbLru.indexOf(buf);
+      if (at >= 0) _tbLru.splice(at, 1);
+      _tbBytes -= buf.byteLength; _tbStats.hits++;
+      return new C(buf.buffer, 0, n);
+    }
+    _tbStats.misses++;
+    return new C(new ArrayBuffer(cap * C.BYTES_PER_ELEMENT), 0, n);
+  }
+  function _tbEvictOldest() {
+    const old = _tbLru.shift();
+    if (!old) return;
+    const stack = _tbPools.get(old.constructor).get(old.length), at = stack.indexOf(old);
+    if (at >= 0) stack.splice(at, 1);
+    _tbBytes -= old.byteLength; _tbStats.evictions++;
+  }
+  function _tbRecycle(view) {
+    if (!view || !view.buffer || view.byteOffset !== 0 || !view.buffer.byteLength) return;
+    const C = view.constructor, size = view.buffer.byteLength, cap = TERR_TOTAL_MAX_BYTES - _tgBytes;
+    if (C !== Float32Array && C !== Float64Array && C !== Uint16Array && C !== Uint32Array) return;
+    while (_tbLru.length && _tbBytes + size > cap) _tbEvictOldest();
+    if (_tbBytes + size > cap) { _tbStats.evictions++; return; }
+    const full = new C(view.buffer);
+    let byType = _tbPools.get(C);
+    if (!byType) _tbPools.set(C, byType = new Map());
+    let stack = byType.get(full.length);
+    if (!stack) byType.set(full.length, stack = []);
+    stack.push(full); _tbLru.push(full); _tbBytes += size; _tbStats.recycled++;
+  }
+  function _terrainGeoArrays(geo) {
+    const out = [], seen = new Set();
+    const add = a => { if (a && a.array && !seen.has(a.array.buffer)) { seen.add(a.array.buffer); out.push(a.array); } };
+    if (geo.index) add(geo.index);
+    ['position', 'color', 'uv', 'normal'].forEach(k => add(geo.getAttribute(k)));
+    return out;
+  }
+  function _terrainGeoBytes(geo) { return _terrainGeoArrays(geo).reduce((n, a) => n + a.buffer.byteLength, 0); }
+  function _recycleTerrainGeo(geo) { _terrainGeoArrays(geo).forEach(_tbRecycle); }
+  function _tgDrop(S, key, revision) {
+    const old = _tgCache.get(key);
+    if (!old) return;
+    _tgCache.delete(key); _tgBytes -= old.bytes;
+    S.res.disposeOne(old.geo); _recycleTerrainGeo(old.geo);
+    if (revision) _tgStats.revisionPurges++; else _tgStats.evictions++;
+  }
+  function _tgSyncRevision() {
+    const S = chunkSys(), rev = S.sched.rev;
+    if (rev === _tgRev) return;
+    while (_tgCache.size) _tgDrop(S, _tgCache.keys().next().value, true);
+    _tgRev = rev;
+  }
+  function bumpChunkRevision(reason) {
+    const rev = chunkSys().sched.bumpRevision(reason);
+    _tgSyncRevision();   // cached GPU buffers belong to the old route and are disposed immediately
+    return rev;
+  }
+  function terrainChunkKey(plan) { return plan.key + '|terrain|' + chunkSys().sched.rev + '|' + fineColumns().length; }
+  function takeTerrainGeometry(key) {
+    _tgSyncRevision();
+    const e = _tgCache.get(key);
+    if (!e) { _tgStats.misses++; return null; }
+    _tgCache.delete(key); _tgBytes -= e.bytes; _tgStats.hits++;   // ownership moves to the building chunk
+    return e.geo;
+  }
+  function retainChunkTerrainGeometry(ch) {
+    if (!ch || !ch.terrainGeo || ch.cacheTerrain === false) return false;
+    const S = chunkSys(), key = ch.terrainKey, geo = ch.terrainGeo;
+    _tgSyncRevision();
+    const at = ch.disposables.indexOf(geo), bytes = _terrainGeoBytes(geo);
+    if (at < 0) { S.res.disposeOne(geo); _recycleTerrainGeo(geo); ch.terrainGeo = null; return true; }
+    if (!key || ch.terrainRev !== S.sched.rev || _tgCache.has(key) || bytes > TERR_GEO_MAX_BYTES) return false;
+    while (_tgCache.size && (_tgCache.size >= TERR_GEO_MAX_ENTRIES || _tgBytes + bytes > TERR_GEO_MAX_BYTES)) _tgDrop(S, _tgCache.keys().next().value, false);
+    // Dropping a cached geometry recycles the same number of bytes, so trimming the
+    // temporary LRU here always keeps geometry + temporary buffers under one hard cap.
+    while (_tbLru.length && _tbBytes + _tgBytes + bytes > TERR_TOTAL_MAX_BYTES) _tbEvictOldest();
+    ch.disposables.splice(at, 1);
+    _tgCache.set(key, { geo, bytes }); _tgBytes += bytes;
+    ch.terrainGeo = null;
+    return true;
+  }
+  function terrainBufferPoolStats() {
+    return { bytes: _tbBytes + _tgBytes, maxBytes: TERR_TOTAL_MAX_BYTES,
+      arrays: _tbLru.length, tempBytes: _tbBytes, hits: _tbStats.hits + _tgStats.hits, misses: _tbStats.misses + _tgStats.misses,
+      recycled: _tbStats.recycled, evictions: _tbStats.evictions + _tgStats.evictions + _tgStats.revisionPurges,
+      geometryEntries: _tgCache.size, geometryBytes: _tgBytes, geometryMaxBytes: TERR_GEO_MAX_BYTES, geometryMaxEntries: TERR_GEO_MAX_ENTRIES,
+      geometryHits: _tgStats.hits, geometryMisses: _tgStats.misses, revisionPurges: _tgStats.revisionPurges };
+  }
   const _chCount = { noiseWorker: 0, noiseCache: 0, noiseMain: 0, normalsWorker: 0, normalsMain: 0 };
+  // Main-thread fallback for the scenery worker, split with the same sub-ms clock as every
+  // other terrain stage. Arithmetic and float32 writes match scenery-worker.js / three r128
+  // byte for byte; urgent teleports no longer pay for a whole mesh's normals in one unit.
+  function* computeTerrainNormalsUnits(pos, index) {
+    const nrm = _tbTake(Float32Array, pos.length);
+    nrm.fill(0);   // pooled storage is not zero-initialized; isolated vertices must stay zero
+    for (let u = 0, n = index.length; u < n; u += 3) {
+      const d = index[u], p = index[u + 1], m = index[u + 2];
+      const ax = pos[d * 3], ay = pos[d * 3 + 1], az = pos[d * 3 + 2];
+      const bx = pos[p * 3], by = pos[p * 3 + 1], bz = pos[p * 3 + 2];
+      const sx = pos[m * 3], sy = pos[m * 3 + 1], sz = pos[m * 3 + 2];
+      const cx = sx - bx, cy = sy - by, cz = sz - bz;
+      const hx = ax - bx, hy = ay - by, hz = az - bz;
+      const fx = cy * hz - cz * hy, fy = cz * hx - cx * hz, fz = cx * hy - cy * hx;
+      nrm[d * 3] = nrm[d * 3] + fx; nrm[d * 3 + 1] = nrm[d * 3 + 1] + fy; nrm[d * 3 + 2] = nrm[d * 3 + 2] + fz;
+      nrm[p * 3] = nrm[p * 3] + fx; nrm[p * 3 + 1] = nrm[p * 3 + 1] + fy; nrm[p * 3 + 2] = nrm[p * 3 + 2] + fz;
+      nrm[m * 3] = nrm[m * 3] + fx; nrm[m * 3 + 1] = nrm[m * 3 + 1] + fy; nrm[m * 3 + 2] = nrm[m * 3 + 2] + fz;
+      // 64 triangles are far below 1 ms of arithmetic; avoid a clock syscall per triangle.
+      if (u % 192 === 0 && unitDue()) yield 'terrain-normals';
+    }
+    for (let e = 0, n = pos.length / 3; e < n; e++) {
+      const x = nrm[e * 3], y = nrm[e * 3 + 1], z = nrm[e * 3 + 2];
+      const s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+      nrm[e * 3] = x * s; nrm[e * 3 + 1] = y * s; nrm[e * 3 + 2] = z * s;
+      if ((e & 127) === 0 && unitDue()) yield 'terrain-normals';
+    }
+    yield 'terrain-normals';
+    return nrm;
+  }
   function* addChunkTerrainUnits(chunk, plan, G) {
+    if (!G && chunk.terrainGeo) {
+      const mesh = new THREE.Mesh(chunk.terrainGeo, fineTerrMat);
+      mesh.receiveShadow = true; mesh.name = 'fineTerrain';
+      chunk.group.add(mesh);   // geometry was registered as a disposable when taken from the LRU
+      yield 'terrain-cache';
+      return;
+    }
     if (!G) G = terrainGrid(plan);
     const COLS = G.COLS, ROWS = G.ROWS, xz = G.xz;
     const nS = ROWS.length - 1, nC = COLS.length, nV = (nS + 1) * nC;
@@ -4150,26 +5094,37 @@
     } else if (G.F && G.viaSched) _chCount.noiseCache++;
     const F = G.F;
     if (!F && G.viaSched) _chCount.noiseMain++;
-    const positions = new Float32Array(nV * 3);
-    const colors = new Float32Array(nV * 3);
-    const uvs = new Float32Array(nV * 2);
+    const positions = _tbTake(Float32Array, nV * 3);
+    const colors = _tbTake(Float32Array, nV * 3);
+    const uvs = _tbTake(Float32Array, nV * 2);
     const cc = new THREE.Color();
+    const rowRelief = [];
     let vi = 0;
     for (let a = 0; a <= nS; a++) {
       const s = ROWS[a];
       const P = landscapeAt(s);
-      const site = RELIEF.length ? reliefSiteAt(s) : null;
+      // Filter relief sites once per row, not once per vertex. Both the active-site
+      // order and the bore test are identical to reliefAt's full-array scans.
+      rowRelief.length = 0;
+      let rowBore = false;
+      for (let ri = 0; ri < RELIEF.length; ri++) {
+        const Q = RELIEF[ri];
+        if (Math.abs(s - Q.sc) < Q.A) rowRelief.push(Q);
+        if (Q.kind === 'tunnel' && s > Q.s0 && s < Q.s1) rowBore = true;
+      }
+      const hasRelief = rowRelief.length > 0;
       let stD = Infinity;   // nearest station along the line: depends on the row only (v4.5 recomputed it per vertex)
       for (const st of stations) { const dd = Math.abs(s - st.s); if (dd < stD) stD = dd; }
       for (let b = 0; b < nC; b++) {
         const xOff = COLS[b];
         const x = xz[vi * 2], z = xz[vi * 2 + 1];
         const d = Math.abs(xOff);
-        const y = fineVertexY(s, x, z, xOff, F ? F[vi * 5 + 4] : undefined);
+        const rel = hasRelief ? reliefAt(s, -xOff, rowRelief, rowBore) : 0;
+        const y = fineVertexY(s, x, z, xOff, F ? F[vi * 5 + 4] : undefined, rel);
         positions[vi * 3] = x; positions[vi * 3 + 1] = y; positions[vi * 3 + 2] = z;
         uvs[vi * 2] = x / 22; uvs[vi * 2 + 1] = z / 22;
         terrainVertexColour(cc, x, z, s, d, P, F, vi, stD);
-        if (site && y > 0.4) {
+        if (hasRelief && y > 0.4) {
           // cut faces read as raw laterite/rock, hill tops as dense forest floor
           const l = -xOff, onCut = y < cutProfile(l) + 0.3 && cutProfile(l) > 0.3 && !inBore(s);
           if (onCut) cc.lerp(fbm2(x / 30, z / 30, 2) > 0.5 ? _rockC : _rockC2, clamp(y / 4, 0, 0.85));
@@ -4180,10 +5135,12 @@
       }
       if (unitDue()) yield 'terrain-rows';
     }
+    _tbRecycle(xz);
+    G.xz = null;   // world x/z is now in positions; the grid buffer can serve the next chunk
     // portal step band (1.2 m, hidden inside the headwall): left out across the bore width (see v4.5 notes)
     const portals = [];
     RELIEF.forEach(R => { if (R.kind === 'tunnel') portals.push(R.s0, R.s1); });
-    const idx32 = new Uint32Array(nS * Math.max(0, nC - 1) * 6);
+    const idx32 = _tbTake(Uint32Array, nS * Math.max(0, nC - 1) * 6);
     let ni = 0, iMax = 0;
     for (let a = 0; a < nS; a++) {
       const band = portals.some(v => ROWS[a] < v && ROWS[a + 1] > v && ROWS[a + 1] - ROWS[a] < 2);
@@ -4193,9 +5150,12 @@
         idx32[ni++] = i0; idx32[ni++] = i2; idx32[ni++] = i1; idx32[ni++] = i1; idx32[ni++] = i2; idx32[ni++] = i3;
         if (i3 > iMax) iMax = i3;
       }
+      if (unitDue()) yield 'terrain-index';
     }
     // same index type rule as BufferGeometry.setIndex(array): Uint16 unless an index exceeds 65535
-    const index = iMax > 65535 ? idx32.slice(0, ni) : Uint16Array.from(idx32.subarray(0, ni));
+    const index = _tbTake(iMax > 65535 ? Uint32Array : Uint16Array, ni);
+    index.set(idx32.subarray(0, ni));
+    _tbRecycle(idx32);
     let normals = null;
     const S = chunkSys();
     if (G.workers && S.sw.available) {
@@ -4206,17 +5166,22 @@
       if (job.ok && job.data && job.data.normals && job.data.normals.length === positions.length) { normals = job.data.normals; if (G.viaSched) _chCount.normalsWorker++; }
     }
     yield 'terrain-index';
+    if (!normals) {
+      normals = yield* computeTerrainNormalsUnits(positions, index);
+      if (G.viaSched) _chCount.normalsMain++;
+    }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     geo.setIndex(new THREE.BufferAttribute(index, 1));
-    if (normals) geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    else { geo.computeVertexNormals(); if (G.viaSched) _chCount.normalsMain++; }
+    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    yield 'terrain-geometry';
     geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, fineTerrMat);
     mesh.receiveShadow = true;
     mesh.name = 'fineTerrain';
+    chunk.terrainGeo = geo;
     chunk.group.add(mesh);
     chunk.disposables.push(geo);
     yield 'terrain-mesh';
@@ -4258,7 +5223,7 @@
       if (!_chSys) return null;
       const S = _chSys;
       return Object.assign(S.sched.stats(), { built: worldChunks.size, window: _chWin, loading: _chunkLoading, loadTimedOut: _chLoadTimedOut,
-        terrain: Object.assign({}, _chCount), resources: S.res.stats(),
+        terrain: Object.assign({}, _chCount), resources: S.res.stats(), bufferPool: terrainBufferPoolStats(),
         regs: { treeChunks: treeChunks.length, distCull: distCull.length, smoke: smokePuffs.length, geometries: renderer.info.memory.geometries }, urgentFrames: _chUrgentFrames, byBudget: chClsStats(), budgets: { drive: CHUNK_BUDGET_MS, urgent: CHUNK_BUDGET_URGENT_MS, loading: CHUNK_BUDGET_LOADING_MS, unit: CHUNK_UNIT_MS } });
     },
     keys() { return Array.from(worldChunks.keys()); },
@@ -4269,14 +5234,14 @@
     hash(key) { const ch = worldChunks.get(key); return ch ? chunkHash(ch) : null; },
     hashSync(key) {   // reference build of the same chunk WITHOUT scheduler/workers (built, hashed, released)
       const ch0 = worldChunks.get(key); if (!ch0) return null;
-      const ch = buildWorldChunk(ch0.pi); const r = chunkHash(ch); releaseChunkObj(ch); return r;
+      const ch = buildWorldChunk(ch0.pi, false); const r = chunkHash(ch); releaseChunkObj(ch); return r;   // diagnostic: do not populate/reorder the runtime geometry LRU
     },
     flush() { chunkSys().sched.flush(); },
     orphans() {   // registrations whose object is no longer in the scene (a leak if > 0 while nothing is being built)
       const inScene = o => { while (o) { if (o === scene) return true; o = o.parent; } return false; };
       return { pending: _chSys ? _chSys.sched.pending : 0, treeChunks: treeChunks.filter(im => !inScene(im)).length, distCull: distCull.filter(e => e.obj && !inScene(e.obj)).length, smoke: smokePuffs.filter(p => !inScene(p.spr)).length };
     },
-    revision(reason) { return chunkSys().sched.bumpRevision(reason || 'test'); },   // test hook: the call rebuildRoute makes
+    revision(reason) { return bumpChunkRevision(reason || 'test'); },   // test hook: the call rebuildRoute makes
     loadProgress() { return chunkLoadProgress(); },
     failWorker() { const S = chunkSys(); if (S.tw.w) S.tw.w.postMessage({ fail: 1 }); return S.tw.available; },   // test hook: crash the terrain worker
     failBuildOnce(key) { _chFailInject = key; },   // test hook: the next build of key throws on its first unit
@@ -4711,7 +5676,7 @@
     const st = stationZoneAt(s, pad || 0); if (!st) return false;
     const Y = st.yard, p = pad || 0;
     const nearPf = Math.abs(s - st.s) < Y.P + 40;
-    const lo = Y.offs[0] - (nearPf ? 16 : 4.5) - p, hi = Y.offs[Y.n - 1] + (nearPf ? 6.5 : 4.5) + p;
+    const lo = Y.offs[0] - (nearPf ? Math.max(16, U6_BANDS.get(st.id || st.en) || 16) : 4.5) - p, hi = Y.offs[Y.n - 1] + (nearPf ? 6.5 : 4.5) + p;
     return off >= lo && off <= hi;
   }
   rebuildBigStations();
@@ -5628,6 +6593,7 @@
   let currentTrainId = save.selTrain in TRAINS ? save.selTrain : 'wap4';
   let vehicles = [];
   let centers = [];
+  var cplConsist = [];   // UPDATE-05: live consist entries [len, sTex, fTex, isLoco, flip], parallel to vehicles / centers
   let headlight = null;
   let headlightTarget = null;
   let headlightOn = false;
@@ -6040,6 +7006,8 @@
     vehicles.forEach(v => scene.remove(v));
     vehicles = [];
     centers = [];
+    cplConsist = [];
+    if (CPLS) cplResetRun();   // UPDATE-05: a new run — detached rakes go, stabled yards come back
 
     const spec = TRAINS[id];
     let accOffset = 0;
@@ -6056,6 +7024,7 @@
       scene.add(mesh);
       vehicles.push(mesh);
       centers.push(accOffset);
+      cplConsist.push(c); mesh.userData.cplTok = 'o' + idx;
     });
 
     headlight = new THREE.SpotLight(0xfff2c0, headlightOn ? 2.2 : 0, 120, 0.35, 0.5);
@@ -6069,6 +7038,7 @@
     $('trainLbl').textContent = `${spec.ico} ${spec.name}`;
     attachCoachInterior();
     attachCabShell();
+    if (CPLS) cplTrainBuilt();
   }
 
   // ---- modular coach interior (rendered only when the camera is inside) ----
@@ -6098,7 +7068,7 @@
     _intrPending = false;
     const v = vehicles[interiorCoachIdx]; if (!v) { interiorCoachIdx = -1; return; }
     try {
-      const g = INTR.coach(v.userData.stockId, { len: TRAINS[currentTrainId].consist[interiorCoachIdx][0], seed: hashStr(currentTrainId + ':' + interiorCoachIdx) });
+      const g = INTR.coach(v.userData.stockId, { len: (cplConsist[interiorCoachIdx] || TRAINS[currentTrainId].consist[interiorCoachIdx])[0], seed: hashStr(currentTrainId + ':' + interiorCoachIdx), occupancy: paxOccFor(interiorCoachIdx) });
       if (g) { g.visible = false; v.add(g); v.userData.interior = g; } else interiorCoachIdx = -1;
     } catch (e) { console.warn('[interiors] coach failed', e); interiorCoachIdx = -1; }
   }
@@ -6122,7 +7092,8 @@
     return { kmh: Math.abs(speed) * 3.6, lim: TRAINS[currentTrainId].max * 3.6, thr: activeController() === 'assist' ? assistPct : throttleNotch / 8, brk: brakeNotch / 5, emg: emgBrake,   // same lever value as the HUD bar (assisted = speed-target lever)
       tgt: activeController() === 'assist' && assistPct > 0 ? Math.round(assistPct * TRAINS[currentTrainId].max * 3.6) : (activeController() === 'cruise' ? cruiseKmh : 0),
       sig: (_sigLast && _sigLast.a) || 'g', sigD: (_sigLast && _sigLast.d) || '', next: nx ? nx.textContent : '', nextD: nd ? nd.textContent : '',
-      alert: emgBrake ? 'EMERGENCY BRAKE' : (vcdAlert ? 'VIGILANCE - ACKNOWLEDGE' : '') };
+      lim: CAB && CAB.state.speedAssist ? psrNowKmh(_hudNearD) : TRAINS[currentTrainId].max * 3.6,
+      alert: emgBrake ? 'EMERGENCY BRAKE' : (vcdAlert ? 'VIGILANCE - ACKNOWLEDGE' : (cabSpeedWarn ? 'OVERSPEED - TRACTION CUT' : '')) };
   }
   function cabView() {
     if (camMode !== 1) return null;
@@ -6222,12 +7193,14 @@
     if (vehicles[0]) vehicles[0].children.forEach(o => { if (o.userData.cabHide) o.visible = camMode !== 1; });
     if (cabShell) cabShell.visible = camMode === 1;
     if (cabShell && camMode === 1) {
+      cabApplyShellLights();
       if (cabShell.userData.update) cabShell.userData.update(cabState(), dt);
       else cabShell.userData.fans.forEach(f => { if (f.userData.spin) f.rotation.z += dt * 9; });
     }
     const ic = vehicles[interiorCoachIdx];
     if (ic && ic.userData.interior && ic.userData.interior.visible) {
       const I = ic.userData.interior;
+      if (CAB) { I.userData.fanSpeed = CAB.fanSpeed(); cabApplyInteriorLights(I); }
       if (I.userData.update) I.userData.update(dt); else if (I.userData.fans) I.userData.fans.forEach(f => { f.rotation.z += dt * 11; });
     }
     syncViewButton();
@@ -6395,15 +7368,184 @@
   const _aiRngs = new Map();
   function aiRand(ai, a, b) { let r = _aiRngs.get(ai.label); if (!r) { r = mulberry32(hashStr('ai:' + ai.label)); _aiRngs.set(ai.label, r); } return a + r() * (b - a); }
   let _aiRecoveries = 0, _aiStaleFixed = 0, _aiParkedPass = 0, _aiQueuePass = 0;
+  // ===== UPDATE-07 (4.9.0) — mobile performance, clean HUD, AI LOD consistency =================================
+  // ---- AI far LOD from the SAME procedural stock as the near LOD ----------------------------------------------
+  // v4.8 built the far rake from the old textured boxes (flat BOXN side texture, container texture) and swapped in
+  // the procedural STOCK model at ~600 m. The two did not match, so an oncoming freight visibly "turned into a coal
+  // train". Now the far LOD is the near model itself, baked into one mesh per material (shared, cached per stock
+  // key): identical look at every distance, ~3–6 draw calls per vehicle, one geometry per vehicle type in memory.
+  const _aiFarTpl = new Map();
+  const _aiFarVc = new THREE.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 14, specular: 0x111111 });
+  _aiFarVc.name = 'u7aiFarVc';
+  let _aiFarStock = 0, _aiFarLegacy = 0;
+  function aiFarTemplate(pl, len) {
+    const key = pl.id + '|' + (pl.livery || '') + '|' + len + '|' + (pl.cabEnd || 0) + '|' + (pl.flip ? 1 : 0) + '|' + ((pl.variant || 0) % 5);
+    if (_aiFarTpl.has(key)) return _aiFarTpl.get(key);
+    let tpl = null;
+    try {
+      const src = buildStockVehicle(pl, len, false);
+      if (src) {
+        src.position.set(0, 0, 0); src.rotation.set(0, 0, 0); src.scale.set(1, 1, 1);
+        src.updateMatrixWorld(true);
+        const groups = new Map(), extra = [];
+        src.traverse(o => {
+          if (o === src) return;
+          if (o.isSprite) { const s = o.clone(); o.matrixWorld.decompose(s.position, s.quaternion, s.scale); extra.push(s); return; }
+          if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return;
+          if (Array.isArray(o.material)) { const c = new THREE.Mesh(o.geometry, o.material); o.matrixWorld.decompose(c.position, c.quaternion, c.scale); c.castShadow = o.castShadow; extra.push(c); return; }
+          const mt = o.material;
+          // tiny fittings (bolts, handles, hoses) are invisible beyond a few hundred metres
+          if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+          // colour-only materials collapse into ONE vertex-coloured mesh; textured / emissive / transparent keep theirs
+          const plain = !mt.map && !mt.emissiveMap && !mt.alphaMap && !mt.transparent && !(mt.opacity < 1) && !(mt.emissive && mt.emissive.getHex()) && mt.color && (mt.isMeshLambertMaterial || mt.isMeshPhongMaterial || mt.isMeshStandardMaterial);
+          if (plain && o.geometry.boundingSphere.radius < 0.22) return;
+          const gk = plain ? _aiFarVc : mt;
+          let g = groups.get(gk); if (!g) groups.set(gk, g = []);
+          g.push(o);
+        });
+        tpl = new THREE.Group();
+        groups.forEach((list, mat) => {
+          let n = 0;
+          const geos = list.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); n += g.attributes.position.count; return g; });
+          const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+          const isVc = mat === _aiFarVc;
+          const col = (mat.vertexColors || isVc) ? new Float32Array(n * 3) : null;
+          let off = 0, hasNor = true;
+          geos.forEach((g, gi) => {
+            const a = g.attributes, c = a.position.count;
+            pos.set(a.position.array, off * 3);
+            if (a.normal) nor.set(a.normal.array, off * 3); else hasNor = false;
+            if (a.uv && a.uv.itemSize === 2) uv.set(a.uv.array, off * 2);
+            if (col) {
+              if (a.color && a.color.itemSize === 3) col.set(a.color.array, off * 3); else col.fill(1, off * 3, (off + c) * 3);
+              if (isVc) { const mc = list[gi].material.color; for (let k = off * 3; k < (off + c) * 3; k += 3) { col[k] *= mc.r; col[k + 1] *= mc.g; col[k + 2] *= mc.b; } }
+            }
+            off += c; g.dispose();
+          });
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+          geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+          if (col) geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          if (!hasNor) geo.computeVertexNormals();
+          geo.computeBoundingSphere();
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.castShadow = list.some(o => o.castShadow) && geo.boundingSphere.radius >= 4;
+          mesh.receiveShadow = false;
+          tpl.add(mesh);
+        });
+        extra.forEach(e => tpl.add(e));
+        tpl.userData.aiFar = true;
+        if (!tpl.children.length) tpl = null;
+      }
+    } catch (e) { console.warn('[u7] far LOD bake failed', pl && pl.id, e); tpl = null; }
+    _aiFarTpl.set(key, tpl);
+    return tpl;
+  }
+  function aiFarStock(pl, len) {
+    if (!pl || (typeof location !== 'undefined' && /[?&]aifar=legacy/.test(location.search))) return null;
+    const t = aiFarTemplate(pl, len);
+    if (!t) { _aiFarLegacy++; return null; }
+    _aiFarStock++;
+    const m = t.clone();
+    m.userData = { aiFar: true };
+    return m;
+  }
+
+  // ---- Clean HUD (touch devices): only the view, the speed, the controls ----------------------------------------
+  // Station / journey / clock / mission / stop details live behind one small button; the map lives in Cab Tools.
+  var _liteOn = false, _liteOdd = false, _liteAcc = 0;
+  let _litePeekT = null, _liteSeen = '';
+  const LITE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg>';
+  const MAP_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.7"/></svg>';
+  function litePeek(on) {
+    const want = on === undefined ? !document.body.classList.contains('hud-peek') : !!on;
+    document.body.classList.toggle('hud-peek', want);
+    const b = $('hudInfo'); if (b) { b.setAttribute('aria-expanded', want ? 'true' : 'false'); b.classList.remove('fresh'); }
+    if (_litePeekT) { clearTimeout(_litePeekT); _litePeekT = null; }
+    if (want) _litePeekT = setTimeout(() => litePeek(false), 8000);
+  }
+  function liteOpenMap() {
+    try { setToolsOpen(false); } catch (e) {}
+    const bm = $('bigMap'); if (bm) { bm.classList.remove('hidden'); try { drawMapCanvas(bm, true, sPos); } catch (e) {} }
+  }
+  function liteInit() {
+    // the map button always lives in Cab Tools (all devices); the clean HUD itself is touch-only (or ?lite=1)
+    const grid = $('btnSwitchTrk') && $('btnSwitchTrk').parentNode;
+    if (grid && !$('btnMapOpen')) {
+      const mb = document.createElement('button');
+      mb.className = 'mtool'; mb.id = 'btnMapOpen'; mb.type = 'button'; mb.title = 'Route map';
+      mb.innerHTML = MAP_ICON + '<span>Map</span>';
+      mb.addEventListener('click', liteOpenMap);
+      grid.appendChild(mb);
+    }
+    _liteOn = !!MOBILE_LITE;
+    if (!_liteOn) return;
+    document.body.classList.add('hud-lite');
+    if (!$('hudInfo')) {
+      const b = document.createElement('button');
+      b.id = 'hudInfo'; b.type = 'button'; b.setAttribute('aria-label', 'Journey details'); b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = LITE_ICON + '<span id="hudInfoDist"></span>';
+      b.addEventListener('click', (e) => { e.stopPropagation(); litePeek(); });
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());
+      document.body.appendChild(b);
+    }
+    // a tap on any revealed card folds them away again
+    ['topbar', 'missionBox', 'stopPanel', 'clockBox', 'alertStrip'].forEach(id => {
+      const el = $(id); if (el) el.addEventListener('click', () => { if (document.body.classList.contains('hud-peek')) litePeek(false); });
+    });
+    const sp = $('speedo');
+    if (sp && !$('psrDisc')) { const d = document.createElement('div'); d.id = 'psrDisc'; d.setAttribute('aria-label', 'Speed limit'); sp.appendChild(d); }
+  }
+  // monochrome line icons instead of emoji (buttons whose content other modules rewrite are re-checked each tick)
+  const _svgI = (d) => '<svg class="lite-ico" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+  const LITE_ICONS = {
+    '📣': _svgI('<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M16.5 9.2a4 4 0 0 1 0 5.6M19 7a7 7 0 0 1 0 10"/>'),
+    '🎥': _svgI('<rect x="3.5" y="7" width="12" height="10" rx="2"/><path d="m15.5 10.5 5-3v9l-5-3"/>'),
+    '👁': _svgI('<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>'),
+    '🚶': _svgI('<circle cx="13" cy="4.6" r="1.7"/><path d="m9.5 21 2.3-6 2.7 2.2V21M8 12l2.6-4.2 3.6.4 2.3 3.6M11.8 15l1-6.6"/>'),
+    '🚆': _svgI('<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l1.5-3.5M15 20l-1.5-3.5"/><circle cx="9.5" cy="13.3" r=".6"/><circle cx="14.5" cy="13.3" r=".6"/>'),
+    '🔗': _svgI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>')
+  };
+  function liteIconify(host) {
+    if (!host) return;
+    const n = host.firstChild;
+    if (!n || n.nodeType !== 3) return;
+    const t = n.nodeValue.trim().replace(/\uFE0F/g, '');
+    const svg = LITE_ICONS[t]; if (!svg) return;
+    const span = document.createElement('span'); span.className = 'lite-ico-wrap'; span.innerHTML = svg;
+    host.replaceChild(span, n);
+  }
+  function liteHudTick() {
+    ['tHorn', 'tCam', 'tSeat', 'tWalk'].forEach(id => liteIconify($(id)));
+    const cb = $('cplBtn'); if (cb) liteIconify(cb.querySelector('i'));
+    // speed-limit roundel (from the PSR pill) and the stop distance next to the info button
+    const pp = $('psrPill'), d = $('psrDisc');
+    if (pp && d) { const m = /(\d+)/.exec(pp.textContent || ''); const v = m ? m[1] : ''; if (d.textContent !== v) d.textContent = v; }
+    const sp = $('stopPanel'), di = $('hudInfoDist'), btn = $('hudInfo');
+    if (!di || !btn) return;
+    let t = '';
+    if (sp && !sp.classList.contains('hidden')) { const m = /(\d[\d,.]*\s?k?m)\b/.exec(($('spDist') || {}).textContent || ''); if (m) t = m[1].replace(/\s/g, ' '); }
+    if (di.textContent !== t) di.textContent = t;
+    btn.classList.toggle('has-dist', !!t);
+    // a quiet dot when new guidance arrives while the details are folded away
+    const ac = document.getElementById('assistCard'), dc = document.getElementById('dutyCard');
+    const sig = (ac && !ac.classList.contains('hidden') ? ac.textContent : '') + '|' + (dc && !dc.classList.contains('hidden') ? (dc.textContent || '').slice(0, 80) : '');
+    if (sig !== _liteSeen) { _liteSeen = sig; if (sig !== '|' && !document.body.classList.contains('hud-peek')) btn.classList.add('fresh'); }
+  }
+  // ===== end UPDATE-07 glue =====================================================================================
+
   function createAiTrain(startS, dir, consistSpec, sideOff, maxSpd = 24, label = 'Express') {
+    const _aiFarPlan = aiStockPlan(label, consistSpec);
     const meshes = [];
     const offs = [];
     let acc = 0;
     const tmplCache = new Map();
     consistSpec.forEach((c, i) => {
       if (i > 0) acc -= (consistSpec[i - 1][0] * 0.5 + c[0] * 0.5 + COUPLER_GAP);
-      let m;
-      if (i < 1) {
+      let m = _aiFarPlan ? aiFarStock(_aiFarPlan[i], c[0]) : null;   // 4.9.0: far LOD = baked near model
+      if (m) { /* stock far LOD */ }
+      else if (i < 1) {
         m = buildVehicle(c[0], c[1], c[2], c[3], c[4], false, true);
       } else {
         const key = c[1].uuid + '_' + c[0];
@@ -6419,7 +7561,7 @@
     // length so it can hold clear of yards / other trains
     const freight = /freight|boxn|rack|coal/i.test(label);
     aiTrains.push({
-      farMeshes: meshes, nearMeshes: null, stockPlan: aiStockPlan(label, consistSpec), lens: consistSpec.map(c => c[0]), _lod: 1,   // UPDATE-02 Phase F
+      farMeshes: meshes, nearMeshes: null, stockPlan: _aiFarPlan, lens: consistSpec.map(c => c[0]), _lod: 1,   // UPDATE-02 Phase F
       s: startS, dir, speed: maxSpd * 0.8, maxSpeed: maxSpd, sideOff: dirMain(dir), meshes, offs, label,
       dwell: 0, lastSt: -1, hornCd: 4 + (hashStr('h:' + label) >>> 0) % 800 / 100, laneT: null, lcTimer: 16 + (hashStr('l:' + label) >>> 0) % 2400 / 100,
       len: -offs[offs.length - 1] + 18, freight, yard: null, pend: null, exitGo: false, dwelled: false, hold: null
@@ -6500,7 +7642,7 @@
         const tmpl = buildMergedCoach(16.5, tex, false, false);
         const token = { label: `stabled rake on track ${no}`, parked: true };
         Y.occ[no] = token;
-        parkedRakes.push({ st, no, token });
+        parkedRakes.push({ st, no, token, off, kind: tex === boxnSide ? 'wagon' : tex === lhbSide ? 'lhb' : tex === locoSide ? 'memu' : 'icf', cars: [] });
         for (let i = 0; i < n; i++) {
           const car = tmpl.clone();
           const sv = clamp(st.s + (i - (n - 1) / 2) * 17.9, 40, TRACK_LEN - 40);
@@ -6508,6 +7650,7 @@
           car.position.set(_jnP.x + _jnR.x * off, RIDE_Y, _jnP.z + _jnR.z * off);
           car.rotation.y = Math.atan2(_jnT.x, _jnT.z);
           parkedGroup.add(car);
+          parkedRakes[parkedRakes.length - 1].cars.push({ mesh: car, s: sv });
           registerCull(car, car.position.clone(), 1200);
         }
       });
@@ -6518,7 +7661,7 @@
   // ---- STAGE 2 TRAFFIC: track occupancy + throat (points) locking ----
   // movers: every running train as {who, head, tail, off, div, claims}
   const _movers = [];
-  function playerTailS() { return sPos + trainDir * ((centers.length ? centers[centers.length - 1] : 0) - 9); }
+  function playerTailS() { return sPos + trainDir * (cplMinC() - 9); }
   function collectMovers() {
     _movers.length = 0;
     const pc = [];
@@ -6530,7 +7673,8 @@
     }
     const pDiv = !!laneTrans || mainOf(playerSideOff) === null ||
       (playerGrant && Math.abs(playerGrant.jn.st.yard.offs[playerGrant.no - 1] - (mainOf(playerSideOff) ?? dirMain(trainDir))) > 0.5);
-    _movers.push({ who: PLAYER_TOKEN, head: sPos, tail: playerTailS(), off: playerSideOff, div: pDiv, claims: pc });
+    _movers.push({ who: PLAYER_TOKEN, head: cplHeadS(), tail: playerTailS(), off: playerSideOff, div: pDiv, claims: pc });
+    cplPushMovers(_movers);   // UPDATE-05: rakes left on a running line
     for (const ai of aiTrains) {
       const c = [];
       if (ai.pend && !ai.hold && (ai.pend.st.s - ai.pend.st.yard.Emax * ai.dir - ai.s) * ai.dir < 1100) c.push({ st: ai.pend.st, e: -ai.dir });   // UPDATE-02 F2c: no claim while held
@@ -6594,7 +7738,7 @@
     const list = stopper ? loops.concat(own, other) : precLoops.length ? precLoops.concat(own, other) : own.concat(loops, other);
     if (precLoops.some(c => !Y.occ[c.no])) _aiPrec.looped++;
     for (const c of list) {
-      if (Y.occ[c.no]) continue;
+      if (Y.occ[c.no] || u7Reserved(st, c.no)) continue;   // UPDATE-06: the duty stabling line
       if (throatBusy(st, -ai.dir, ai, Math.abs(c.o - m) > 0.5, m, c.o)) continue;
       return c.no;
     }
@@ -7657,6 +8801,7 @@
   }
 
   function playHorn(vol = 1.0, isPlayer = true) {
+    if (isPlayer) cabHornT = simTime;
     if (isPlayer && activeMission !== null) {
       mHorns++;
       lastHornS = sPos;
@@ -8050,7 +9195,1351 @@
   let speed = 0;
   let totalDist = 0;
   let score = 0;
-  let passengers = 0;
+  // UPDATE-03 I14: passenger / cargo state lives in gameplay/PassengerManager.js — separate fields
+  // (passengerCount, passengerCapacity, cargoTonnage, cargoCapacity, totalBoarded, totalAlighted), per coach.
+  const PAX = (() => {
+    try {
+      const G = window.BR3D_GAMEPLAY, D = window.BR3D_U3_DATA && window.BR3D_U3_DATA.passengerDemand;
+      return G && G.PassengerManager && D ? new G.PassengerManager({ data: D }) : null;
+    } catch (e) { console.warn('[pax] disabled:', e); return null; }
+  })();
+  const PAXV = PAX && window.BR3D_GAMEPLAY.PassengerVisuals ? new window.BR3D_GAMEPLAY.PassengerVisuals(document) : null;
+  const PAX_SEED_Q = (() => { try { const q = new URLSearchParams(location.search).get('paxseed'); return q != null && /^\d{1,10}$/.test(q) ? (+q >>> 0) : null; } catch (e) { return null; } })();
+  let paxSeed = 0, paxStartIdx = 0, paxComfortBonus = 0;
+  const PAX_STOCK = (() => {
+    const m = new Map(), RS = window.BR3D_U2_DATA && window.BR3D_U2_DATA.rollingStock;
+    if (RS) ['locos', 'units', 'coaches', 'wagons'].forEach(k => (RS[k] || []).forEach(d => m.set(d.id, d)));
+    return m;
+  })();
+  // UPDATE-03 I13: cab / train-systems controls + optional journey events
+  const CAB = (() => {
+    try { const G = window.BR3D_GAMEPLAY, D = window.BR3D_U3_DATA && window.BR3D_U3_DATA.cabControls; return G && G.CabControls && D ? new G.CabControls(D) : null; }
+    catch (e) { console.warn('[cab] disabled:', e); return null; }
+  })();
+  if (CAB) CAB.load(save.cab);
+  const JEM = (() => {
+    try {
+      const G = window.BR3D_GAMEPLAY, D = window.BR3D_U3_DATA && window.BR3D_U3_DATA.journeyEvents;
+      if (!G || !G.JourneyEventManager || !D) return null;
+      return new G.JourneyEventManager(D, {
+        hasReward: (k) => !!(save.eventRewards && save.eventRewards[k]),
+        grantReward: (k, coins, xp, why) => {
+          if (!save.eventRewards || typeof save.eventRewards !== 'object') save.eventRewards = {};
+          if (save.eventRewards[k]) return false;   // unique per career — never paid twice
+          coins = Math.max(0, Math.min(1000, coins | 0)); xp = Math.max(0, Math.min(1000, xp | 0));
+          save.eventRewards[k] = { at: Date.now(), coins, xp };
+          award(coins, xp, `Objective complete: ${why}`);
+          jHook('objective', { key: k });
+          return true;
+        }
+      });
+    } catch (e) { console.warn('[events] disabled:', e); return null; }
+  })();
+  const JA = JEM && window.BR3D_GAMEPLAY.JourneyAssistant ? new window.BR3D_GAMEPLAY.JourneyAssistant(document, () => { JEM.dismiss(); JA.hide(); }) : null;
+  let cabSpeedCut = false, cabSpeedWarn = false, cabWiperRate = 0, cabWiperPh = 0, cabClimate = null, cabAcc = 0, _duskLit = false;
+  let cabHornT = -99, cabLightSig = '', intrLightSig = '', jemArrival = null, jemLastCtx = null, cabInfoAcc = 0;
+  const cabRadio = { called: Object.create(null), lastDist: Object.create(null), rain: false, fog: false, log: [] };
+  function cabNight() { return Math.max(envE.lights, typeof tunnelDark === 'number' ? tunnelDark : 0) > 0.3; }
+  function psrNowKmh(nearD) { return playerInLoop() ? POINTS_KMH : (laneTrans ? POINTS_KMH : (nearD < 250 ? 75 : Math.round(TRAINS[currentTrainId].max * 3.6))); }
+  function cabSetupRun() {
+    if (CAB) { try { CAB.setTrain(paxVehicles(currentTrainId), !!TRAINS[currentTrainId].freight); cabRenderSheet(); cabApplyNow('setup'); } catch (e) { console.warn('[cab] setup failed', e); } }
+    if (JEM) { JEM.reset(); JEM.setDifficulty(gameDiff()); }
+    if (JA) JA.hide();
+    cabSpeedCut = false; cabSpeedWarn = false; jemArrival = null;
+    cabRadio.called = Object.create(null); cabRadio.lastDist = Object.create(null); cabRadio.rain = false; cabRadio.fog = false;
+  }
+  function cabRenderSheet() {
+    const box = document.getElementById('cabSysSecs'); if (!box || !CAB) return;
+    CAB.renderInto(box, document);
+  }
+  // effects that must follow a change immediately (the rest are evaluated every frame)
+  function cabApplyNow(why) {
+    if (!CAB) return;
+    headlightOn = CAB.state.extLights !== 'off';
+    if (headlight) headlight.intensity = CAB.headlightIntensity();
+    cabLightSig = ''; intrLightSig = '';
+    if (!CAB.caps.wipers) wiperOn = false;
+    try { updateCabDeskUI(); } catch (e) {}
+    CAB.refreshUI(document);
+  }
+  if (CAB) CAB.onChange((id, v, why) => {
+    save.cab = CAB.snapshot(); try { persist(); } catch (e) {}
+    cabClimate = null;   // re-evaluate climate / satisfaction effect on the next frame
+    cabApplyNow(why);
+    const c = CAB.byId.get(id);
+    if (why === 'user') msg(`${c.ico} ${c.label}: ${CAB.optLabel(id)}`, 1800);
+    if (id === 'assistant' && !v && JA) { if (JEM && JEM.active) JEM.dismiss(); JA.hide(); }
+    if (id === 'infoDisplay') cabInfoUpdate(true);
+  });
+  { const box = document.getElementById('cabSysSecs'); if (box) box.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.cab-ctl'); if (b && CAB) { e.preventDefault(); try { ensureAudio(); } catch (er) {} CAB.cycle(b.dataset.ctl); } }); }
+  // cab interior light + dashboard brightness (materials of the U2 cab shell; bases remembered per material)
+  function cabApplyShellLights() {
+    if (!CAB || !cabShell) return;
+    const sig = cabShell.uuid + '|' + CAB.state.cabLight + '|' + CAB.state.dashLight;
+    if (sig === cabLightSig) return; cabLightSig = sig;
+    const dash = CAB.dashScalar(), lit = !!CAB.state.cabLight;
+    const seen = new Set();
+    cabShell.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+        if (seen.has(m)) return; seen.add(m);
+        if (m.isMeshBasicMaterial && m.map) { if (!m.userData.cabBase) m.userData.cabBase = m.color.clone(); m.color.copy(m.userData.cabBase).multiplyScalar(dash); }
+        else if (m.emissive) { if (!m.userData.cabBaseEm) m.userData.cabBaseEm = m.emissive.clone(); m.emissive.copy(m.userData.cabBaseEm); if (lit) m.emissive.add(_cabWarm); }
+      });
+    });
+  }
+  const _cabWarm = new THREE.Color(0.2, 0.17, 0.12);
+  // coach saloon lights: light panels + a warm fill after dusk
+  function cabApplyInteriorLights(I) {
+    if (!CAB || !I) return;
+    const night = cabNight(), p = CAB.state.paxLights, on = p === 'on' || (p === 'auto' && night);
+    const sig = I.uuid + '|' + p + '|' + night;
+    if (sig === intrLightSig) return; intrLightSig = sig;
+    const seen = new Set();
+    I.traverse(o => {
+      if (!o.isMesh || !o.material || o.isInstancedMesh) return;
+      const m = o.material; if (seen.has(m)) return; seen.add(m);
+      if (m.isMeshBasicMaterial && !m.map && !m.transparent) { if (!m.userData.cabBase) m.userData.cabBase = m.color.clone(); m.color.copy(m.userData.cabBase).multiplyScalar(p === 'off' ? 0.18 : 1); }
+      else if (m.emissive) { if (!m.userData.cabBaseEm) m.userData.cabBaseEm = m.emissive.clone(); m.emissive.copy(m.userData.cabBaseEm); if (on && night) m.emissive.add(_cabPaxWarm); }
+    });
+  }
+  const _cabPaxWarm = new THREE.Color(0.16, 0.15, 0.12);
+  // live AI list for events / radio (real AI trains)
+  function cabAiList() {
+    const out = [];
+    for (const ai of aiTrains) {
+      if (!ai || !isFinite(ai.s)) continue;
+      const dist = Math.abs(ai.s - sPos), id = String(ai.label || 'ai');
+      const prev = cabRadio.lastDist[id];
+      out.push({ id, label: id, dist, closing: prev != null ? dist < prev - 0.05 : false, line: ai.dir > 0 ? 'up' : 'down', ahead: (ai.s - sPos) * trainDir > 0 });
+    }
+    return out;
+  }
+  // per-frame systems: climate, hotel load, speed assist warning, wipers, events, radio, info display
+  function cabFrame(dt, spec) {
+    if (!CAB) return;
+    cabAcc += dt;
+    if (cabAcc >= 1 || !cabClimate) {
+      const hour = (gameClock / 60) % 24;
+      cabClimate = CAB.climate(IR_THEMES[save.theme].name, hour, cabNight());
+      paxComfortBonus = cabClimate.bonus;
+      const ai = cabAiList();
+      if (CAB.state.radio && running) cabRadioTick(ai);
+      ai.forEach(a => { cabRadio.lastDist[a.id] = a.dist; });
+      cabAcc = 0;
+      cabFrame._ai = ai;
+    }
+    if (running && !spec.freight) energyKwh += CAB.hotelKwhPerSec() * dt;
+    if (JEM) jemTick(dt, spec);
+    cabInfoAcc += dt; if (cabInfoAcc >= 0.5) { cabInfoAcc = 0; cabInfoUpdate(false); }
+    if (JA) JA.tick(simTime);
+  }
+  function cabRadioTick(ai) {
+    const R = (window.BR3D_U3_DATA.cabControls.radio) || { aiCallRangeM: 3000, aiRecallS: 240 };
+    for (const a of ai) {
+      if (a.dist > R.aiCallRangeM || !(cabRadio.lastDist[a.id] != null && a.dist < cabRadio.lastDist[a.id] - 0.05)) continue;
+      const last = cabRadio.called[a.id];
+      if (last != null && simTime - last < R.aiRecallS) continue;
+      cabRadio.called[a.id] = simTime;
+      const line = `📻 Control: ${a.label}, ${(a.dist / 1000).toFixed(1)} km ${a.ahead ? 'ahead' : 'behind'} on the ${a.line} line.`;
+      cabRadio.log.push(line); if (cabRadio.log.length > 20) cabRadio.log.shift();
+      msg(line, 3600); cabSquelch();
+      break;
+    }
+    const rainNow = envE.rainAmt > 0.35, fogNow = envE.fogFar < 1600;
+    if (rainNow && !cabRadio.rain) { const l = '📻 Control: heavy rain reported on your section — expect low adhesion.'; cabRadio.log.push(l); msg(l, 3600); cabSquelch(); }
+    if (fogNow && !cabRadio.fog) { const l = '📻 Control: fog on your section — observe fog-signal procedures.'; cabRadio.log.push(l); msg(l, 3600); cabSquelch(); }
+    cabRadio.rain = rainNow; cabRadio.fog = fogNow;
+  }
+  function cabSquelch() {
+    try {
+      if (!audioCtx || !save.sfx) return;
+      const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(1150, t); o.frequency.setValueAtTime(820, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g); g.connect(masterGain || audioCtx.destination); o.start(t); o.stop(t + 0.18);
+    } catch (e) { /* audio is optional */ }
+  }
+  function jemTick(dt, spec) {
+    const loadEl = document.getElementById('loadScreen');
+    const atStop = !!(PAX && PAX.visit) || !!(stopState && stopState.inZone && Math.abs(speed) < 0.4);
+    const suppressed = !CAB || !CAB.state.assistant || document.hidden || document.body.classList.contains('inMenu') || !!(loadEl && !loadEl.classList.contains('done') && loadEl.style.display !== 'none' && loadEl.offsetParent !== null) || atStop;
+    const lsc = landscapeAt(sPos);
+    const ctx = {
+      running, suppressed, difficulty: gameDiff(), simTime, kmh: Math.abs(speed) * 3.6, comfort: comfortScore,
+      satisfaction: PAX ? PAX.satisfaction : 100, occupancy: PAX ? PAX.occupancy : 0, pax: !spec.freight, caps: CAB ? CAB.caps : {},
+      rain: envE.rainAmt, fogFar: envE.fogFar, night: Math.max(envE.lights, 0), ambient: cabClimate ? cabClimate.ambient : 25, climateBonus: cabClimate ? cabClimate.bonus : 0,
+      cab: CAB ? CAB.state : {}, bio: lsc.bio, regionName: lsc.name, stationId: (stopState && stopState.st && stopState.st.id) || (_hudNextSt && _hudNextSt.id) || null,
+      routeId: `${stations[0] && stations[0].id}-${stations[stations.length - 1] && stations[stations.length - 1].id}`,
+      ai: cabFrame._ai || [], hornAt: cabHornT, arrival: jemArrival
+    };
+    jemLastCtx = ctx;
+    const evs = JEM.update(dt, ctx);
+    if (jemArrival && !ctx.suppressed) jemArrival = null;
+    for (const e of evs) {
+      if (!JA) continue;
+      if (e.type === 'show') { JA.show(e.ev, false); try { if (CAB.state.radio && e.ev.kind === 'ai') cabSquelch(); } catch (er) {} }
+      else if (e.type === 'progress') JA.progress(e.ev);
+      else if (e.type === 'complete') JA.complete(e.ev, simTime);
+      else JA.hide();
+    }
+  }
+  // on-screen train information display (Cab Tools → Info display)
+  function cabInfoUpdate(force) {
+    if (!CAB) return;
+    let el = document.getElementById('infoDisp');
+    const page = CAB.state.infoDisplay;
+    if (page === 'off' || !running) { if (el) el.style.display = 'none'; return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'infoDisp'; el.className = 'glass'; el.setAttribute('aria-live', 'off');
+      el.style.cssText = 'position:fixed;right:8px;top:118px;z-index:40;min-width:180px;max-width:46vw;padding:6px 10px;border-radius:10px;background:rgba(2,6,23,.82);color:#fde68a;font:600 11.5px/1.4 ui-monospace,monospace;white-space:pre;pointer-events:none';
+      document.body.appendChild(el);
+    }
+    el.style.display = 'block';
+    const lines = [];
+    const fmtD = (m) => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
+    if (page === 'next') {
+      const st = _hudNextSt || stations[0], q = ttPunctuality();
+      lines.push(`NEXT  ${st.en} (${st.stCode})`);
+      lines.push(`DIST  ${fmtD(_hudNextD || 0)}${q.eta ? '  ETA ' + q.eta : ''}`);
+      lines.push(`${q.text}`);
+    } else if (page === 'route') {
+      lines.push('NEXT STOPS');
+      const rows = (TT.rows || []).filter(r => r.actual == null && r.arr != null).slice(0, 3);
+      rows.forEach(r => { const st = stations[r.idx]; if (st) lines.push(`${fmtHM(TT.start + r.arr + TT.creditSec / 60)}  ${st.en}`); });
+      if (!rows.length) lines.push('—');
+    } else {
+      const spec = TRAINS[currentTrainId];
+      lines.push(`${spec.name}`);
+      if (PAX && PAX.trainId) lines.push(PAX.freight ? `CARGO ${PAX.cargoTonnage}/${PAX.cargoCapacity} t` : `PAX ${PAX.passengerCount}/${PAX.passengerCapacity}  SAT ${Math.round(PAX.satisfaction)}`);
+      if (cabClimate) lines.push(`OUT ${cabClimate.ambient}°C${cabClimate.acC != null ? '  AC ' + cabClimate.acC + '°C' : ''}${cabClimate.fanC != null ? '  FAN ' + cabClimate.fanC + '°C' : ''}`);
+      lines.push(`ENERGY ${energyKwh.toFixed(1)} kWh  PSR ${psrNowKmh(_hudNearD)}`);
+    }
+    const txt = lines.join('\n');
+    if (force || el.textContent !== txt) el.textContent = txt;
+  }
+  // UPDATE-03 I17: journey identity, reward ledger, checkpoint capture / resume
+  let jId = null, jDone = false, jPendingStart = false, jRestoring = false;
+  function jNewId() { return 'J' + Date.now().toString(36) + ((Math.random() * 1e6) | 0).toString(36); }
+  function jNewJourney() {
+    if (jRestoring) return;
+    jId = jNewId(); jDone = false; jPendingStart = true;
+    // the ledger only needs the current journey (older journeys can no longer be resumed)
+    if (save.eventRewards) Object.keys(save.eventRewards).forEach(k => { if (k.startsWith('jl:') && !k.startsWith('jl:' + jId + '.')) delete save.eventRewards[k]; });
+  }
+  /* true the first time `what` is paid in this journey; records it in the career save (persisted with the reward) */
+  function jOnce(what, coins, xp) {
+    if (!jId) return true;
+    if (!save.eventRewards || typeof save.eventRewards !== 'object') save.eventRewards = {};
+    const k = ('jl:' + jId + '.' + String(what).replace(/[^A-Za-z0-9_.:-]/g, '')).slice(0, 120);
+    if (save.eventRewards[k]) return false;
+    save.eventRewards[k] = { at: Date.now(), coins: Math.max(0, Math.min(1000, coins | 0)), xp: Math.max(0, Math.min(1000, xp | 0)) };
+    return true;
+  }
+  function jRouteHash() {
+    return String(location.hash || '').replace(/^#/, '').split('&').filter(p => p && !/^(resume|mission)=/.test(p)).join('&').replace(/[^A-Za-z0-9=&_.,-]/g, '');
+  }
+  function jRoute() { return { trackLen: TRACK_LEN, stationCount: stations.length, from: stations[0].id, to: stations[stations.length - 1].id, hash: jRouteHash() }; }
+  function jActive() { return !!(jId && !jDone && running && vehicles.length && !document.body.classList.contains('inMenu')); }
+  const _r3 = (x) => Math.round(x * 1000) / 1000;
+  function jCapture(reason) {
+    if (!jId || jDone || !vehicles.length || !stations.length || u7NoCapture()) return null;   // UPDATE-06: no checkpoints mid yard work
+    try { persist(); } catch (e) {}   // the career save (with the reward ledger) is always written BEFORE the checkpoint
+    const spec = TRAINS[currentTrainId];
+    const custom = spec.custom ? (save.customTrains || []).find(c => c && c.id === spec.custom) || null : null;
+    const V = PAX && PAX.visit;
+    const pax = PAX && PAX.trainId ? PAX.serialize() : null;
+    const atIdx = V ? V.stIdx : (boardedHere ? lastStVisited : -1);
+    const phase = V ? V.phase : (PAX && PAX.phase === 'departed' ? 'departed' : 'running');
+    const lt = laneTrans;   // mid-turnout: the train is snapped onto the target track at resume
+    const _shunt = cplSerialize();   // UPDATE-05: only present once the consist differs from the timetable formation
+    return {
+      kind: 'br3d-journey', v: 1, app: '4.6.0', id: jId, createdAt: Date.now(), reason,
+      route: { hash: jRouteHash(), from: stations[0].id, to: stations[stations.length - 1].id, trackLen: _r3(TRACK_LEN), stationCount: stations.length },
+      train: { id: currentTrainId, custom: custom ? JSON.parse(JSON.stringify(custom)) : null, freight: !!spec.freight, cars: vehicles.length },
+      mode: { session: modeSession ? String(modeSession) : '', mission: activeMission, difficulty: gameDiff() },
+      motion: { sPos: _r3(sPos), speed: _r3(speed), dir: trainDir >= 0 ? 1 : -1, throttle: _r3(throttleNotch), brake: _r3(brakeNotch), reverser: reverserDir, assistPct: _r3(assistPct), odometer: _r3(totalDist) },
+      station: { next: _hudNextSt ? _hudNextSt.idx : 0, atIdx, phase, phaseT: V ? _r3(V.t || 0) : 0, visitId: V ? V.id : null, platform: playerYard ? playerYard.no : null },
+      clocks: { gameClock: _r3(gameClock), journeyT: _r3(journeySec), simTime: _r3(simTime) },
+      env: { theme: save.theme, weather: null },
+      passengers: pax ? pax.passengers : null, cargo: pax ? pax.cargo : null,
+      timetable: { start: TT.start, mode: TT.mode, dir: TT.dir, startIdx: TT.startIdx, destIdx: TT.destIdx, creditSec: _r3(TT.creditSec),
+        rows: TT.rows.map(r => ({ idx: r.idx, arr: r.arr, dep: r.dep, run: r.run, actual: r.actual != null ? r.actual : null })), delayMin, delayTimer: _r3(delayTimer), schedIdx },
+      mission: { active: activeMission, chain: lvlChain ? JSON.parse(JSON.stringify(lvlChain)) : null, rules: Object.assign({}, lvlRules),
+        zonesHit: lvlZones.map(z => !!z.hit), boards: lvlBoards.map(b => ({ done: !!b.done, missed: !!b.missed })),
+        mElapsed: _r3(mElapsed), mHorns, mCoast: _r3(mCoast), mMiss, mDist: _r3(mDist), stIdx: mStIdx, fromIdx: mFromIdx },
+      score: { score, energyKwh: _r3(energyKwh), comfortScore: _r3(comfortScore), wlBonusAwarded, regionalDone, endTriggered },
+      events: JEM ? JEM.serialize() : null,
+      cab: CAB ? CAB.snapshot() : null,
+      ai: null,
+      ...(_shunt ? { shunt: _shunt } : {}),
+      seeds: { pax: paxSeed },
+      camera: { mode: camMode },
+      summary: {
+        origin: paxStartIdx, dest: freeDestIdx, originFree: freeOriginIdx,
+        lane: { yardSt: playerYard ? playerYard.st.idx : -1, yardNo: playerYard ? playerYard.no : 0, sideOff: _r3(lt ? targetSideOff : playerSideOff), laneIdx: playerLaneIdx },
+        stop: { lastStVisited, stopTimer: _r3(stopTimer), boardedHere, departWindow: _r3(departWindow), doorsOpen, passedWarnSt },
+        phys: { hs: [_hsI, _hsRef, _hsV, _hsA, assistRetard].map(_r3), stallT: _r3(stallT), thrResp: _r3(thrResp), brakeApp: _r3(brakeApp), brakePipeBar: _r3(brakePipeBar), pantoRaised, sanderOn, cruiseOn, cruiseKmh },
+        autoPilot: JSON.parse(JSON.stringify(autoPilot)),
+        stations: stations.map(st => (st.arrTime ? 1 : 0) | (st.announcedApproach ? 2 : 0)).join(''),
+        arrTimes: stations.map(st => st.arrTime || '').join('|'),
+        trainName: spec.name, nextName: _hudNextSt ? _hudNextSt.en : '', fromName: stations[paxStartIdx] ? stations[paxStartIdx].en : '',
+        toName: stations[freeDestIdx] ? stations[freeDestIdx].en : '', clock: fmtHM(gameClock), missionTitle: activeMission !== null ? MISSIONS[activeMission].t : null
+      }
+    };
+  }
+  function jResume(cp) {
+    const T = cp.train, M = cp.mode || {}, S = cp.summary || {}, mo = cp.motion;
+    if (!TRAINS[T.id] && T.custom) {   // a custom train that only exists in the checkpoint (e.g. imported): register it
+      save.customTrains = (save.customTrains || []).filter(c => c && c.id !== T.custom.id).concat([T.custom]);
+      try { registerCustomTrains(); } catch (e) {}
+    }
+    if (!TRAINS[T.id]) return { ok: false, error: 'the saved train is no longer available' };
+    if (!!TRAINS[T.id].freight !== !!T.freight) return { ok: false, error: 'the saved train changed type' };
+    if (M.mission != null && !MISSIONS[M.mission]) return { ok: false, error: 'the saved mission no longer exists' };
+    if (!Number.isInteger(S.origin) || !stations[S.origin]) return { ok: false, error: 'journey origin outside the route' };
+    jRestoring = true;
+    try {
+      try { ensureAudio(); } catch (e) {}
+      if (cp.env && cp.env.theme != null && cp.env.theme !== save.theme && IR_THEMES[cp.env.theme]) applyTheme(cp.env.theme);
+      if (M.mission != null) {
+        startMission(M.mission);
+      } else {
+        freeOriginIdx = S.originFree != null ? S.originFree : S.origin; freeDestIdx = S.dest;
+        currentTrainId = T.id;
+        buildPlayerTrain(T.id);
+        resetRunState(S.origin, mo.dir);
+        resetLevelRuntime();
+        activeMission = null;
+        paxSetupRun();
+      }
+      cplRestore(cp.shunt || null, cp.passengers || null);   // UPDATE-05: re-form the shunted train before the length check
+      if (vehicles.length !== T.cars) throw new Error('rebuilt train has ' + vehicles.length + ' vehicles, saved ' + T.cars);
+      modeSession = M.session || null; U7_PEND = modeSession === 'duty';   // UPDATE-06
+      // mission / judged-stop chain
+      const MI = cp.mission || {};
+      if (MI.chain) lvlChain = MI.chain;
+      lvlRules = Object.assign({}, MI.rules || {});
+      (MI.zonesHit || []).forEach((h, i) => { if (lvlZones[i]) lvlZones[i].hit = !!h; });
+      (MI.boards || []).forEach((b, i) => { if (lvlBoards[i]) { lvlBoards[i].done = !!b.done; lvlBoards[i].missed = !!b.missed; } });
+      mElapsed = +MI.mElapsed || 0; mHorns = MI.mHorns | 0; mCoast = +MI.mCoast || 0; mMiss = MI.mMiss | 0; mDist = +MI.mDist || 0;
+      if (S.autoPilot) Object.assign(autoPilot, S.autoPilot);
+      document.body.classList.toggle('cineMode', !!autoPilot.cine);
+      // motion + track
+      trainDir = mo.dir; reverserDir = mo.reverser || 1;
+      releasePlayerEverywhere();
+      const L = S.lane || {};
+      if (L.yardSt >= 0 && stations[L.yardSt] && stations[L.yardSt].yard) {
+        const Y = stations[L.yardSt].yard;
+        if (!Y.occ[L.yardNo] || Y.occ[L.yardNo] === PLAYER_TOKEN) Y.occ[L.yardNo] = PLAYER_TOKEN;
+        playerYard = { st: stations[L.yardSt], no: L.yardNo };
+      }
+      playerSideOff = targetSideOff = +L.sideOff || dirMain(trainDir);
+      playerLaneIdx = L.laneIdx != null ? L.laneIdx : (trainDir >= 0 ? 1 : 2);
+      laneTrans = null; routeNext = null;
+      sPos = mo.sPos; prevS = sPos; speed = mo.speed; prevSpeed = speed;
+      throttleNotch = mo.throttle || 0; brakeNotch = mo.brake || 0; assistPct = mo.assistPct || 0; totalDist = mo.odometer || 0;
+      const PH = S.phys || {};
+      thrResp = +PH.thrResp || 0; brakeApp = +PH.brakeApp || 0; brakePipeBar = PH.brakePipeBar != null ? +PH.brakePipeBar : 5;
+      if (Array.isArray(PH.hs) && PH.hs.length === 5) { _hsI = +PH.hs[0] || 0; _hsRef = +PH.hs[1]; _hsV = +PH.hs[2]; _hsA = +PH.hs[3] || 0; assistRetard = +PH.hs[4] || 0; }
+      stallT = +PH.stallT || 0;
+      pantoRaised = PH.pantoRaised !== false; sanderOn = !!PH.sanderOn; emgBrake = false;
+      if (PH.cruiseOn && PH.cruiseKmh) { cruiseOn = true; cruiseKmh = PH.cruiseKmh; }
+      // clocks + timetable
+      const C = cp.clocks; gameClock = C.gameClock; journeySec = C.journeyT;
+      const TTs = cp.timetable;
+      if (TTs && Array.isArray(TTs.rows)) {
+        TT.start = TTs.start; TT.mode = TTs.mode; TT.dir = TTs.dir; TT.startIdx = TTs.startIdx; TT.destIdx = TTs.destIdx; TT.creditSec = +TTs.creditSec || 0;
+        TT.rows = TTs.rows.map(r => { const o = { idx: r.idx, arr: r.arr, dep: r.dep }; if (r.run != null) o.run = r.run; if (r.actual != null) o.actual = r.actual; return o; });
+        TT.byIdx.clear(); TT.rows.forEach(r => TT.byIdx.set(r.idx, r));
+        SCHED = stations.map(() => null); TT.rows.forEach(r => { if (r.arr != null) SCHED[r.idx] = r.arr; });
+        TT.eta = null; TT.etaAt = -1;
+        delayMin = TTs.delayMin | 0; delayTimer = +TTs.delayTimer || 200; schedIdx = TTs.schedIdx | 0;
+      }
+      // journey score + stop state
+      const SC = cp.score || {};
+      score = SC.score | 0; energyKwh = +SC.energyKwh || 0; comfortScore = SC.comfortScore != null ? +SC.comfortScore : 100;
+      wlBonusAwarded = SC.wlBonusAwarded != null ? SC.wlBonusAwarded : -1; regionalDone = !!SC.regionalDone; endTriggered = !!SC.endTriggered;
+      const ST = S.stop || {};
+      lastStVisited = ST.lastStVisited != null ? ST.lastStVisited : lastStVisited; stopTimer = +ST.stopTimer || 0; boardedHere = !!ST.boardedHere;
+      departWindow = +ST.departWindow || 0; doorsOpen = !!ST.doorsOpen; passedWarnSt = ST.passedWarnSt != null ? ST.passedWarnSt : -1;
+      const fl = String(S.stations || ''), at = String(S.arrTimes || '').split('|');
+      stations.forEach((st, i) => { const f = +fl[i] || 0; st.announcedApproach = !!(f & 2); st.arrTime = (f & 1) && at[i] ? at[i] : null; });
+      // passengers / cargo (the rebuilt train must match coach by coach — PassengerManager.restore checks it)
+      if (PAX && (cp.passengers || cp.cargo)) {
+        if (cp.seeds && cp.seeds.pax != null) paxSeed = cp.seeds.pax;
+        const inv = PAX.restore({ passengers: cp.passengers, cargo: cp.cargo });
+        if (Array.isArray(inv) && inv.length) throw new Error('passenger state inconsistent: ' + inv.slice(0, 2).join('; '));
+        if (PAXV) PAXV.wire(PAX);
+        paxSyncInterior();
+      }
+      if (JEM && cp.events) { JEM.restore(cp.events); JEM.setDifficulty(gameDiff()); }
+      if (JA) JA.hide();
+      if (CAB && cp.cab) { CAB.load(cp.cab); save.cab = CAB.snapshot(); cabApplyNow('resume'); }
+      cabClimate = null;
+      if (cp.camera && Number.isInteger(cp.camera.mode) && cp.camera.mode >= 0 && cp.camera.mode < CAM_NAMES.length) camMode = cp.camera.mode;
+      placeVehicles(sPos);
+      updateCabDeskUI();
+      jId = cp.id; jDone = false; jPendingStart = false;
+      closeAllMenus();
+      running = true;
+      msg(`⏯ Journey resumed — ${S.trainName || TRAINS[T.id].name}${S.nextName ? ' · next: ' + S.nextName : ''}`, 4200);
+      return { ok: true };
+    } catch (e) {
+      console.warn('[journey] resume failed', e);
+      // never leave a half-restored journey running: fall back to a fresh start at the origin
+      try { jRestoring = false; running = false; showScreen('scrMain'); } catch (e2) {}
+      return { ok: false, error: String(e && e.message || e) };
+    } finally { jRestoring = false; }
+  }
+  // main-menu "Resume journey" card
+  function jAgo(ms) { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+  function jRefreshCard() {
+    const card = document.getElementById('resumeCard'); if (!card) return;
+    const J = window.BR3D_JOURNEY, cp = J && J.peek();
+    if (!cp || !cp.summary) { card.style.display = 'none'; return; }
+    const S = cp.summary;
+    const info = document.getElementById('resumeInfo');
+    if (info) info.textContent = `${S.trainName || cp.train.id} · ${S.missionTitle ? 'Level: ' + S.missionTitle : (S.fromName + ' → ' + S.toName)}` +
+      `${S.nextName ? ' · next ' + S.nextName : ''} · ${S.clock || ''} · saved ${jAgo(cp.createdAt)}`;
+    const d = document.getElementById('btnDiscardJourney'); if (d) { d.dataset.armed = ''; d.textContent = 'Discard'; }
+    card.style.display = '';
+  }
+  { const _ss = showScreen; showScreen = function (id) { _ss(id); if (id === 'scrMain') jRefreshCard(); }; }
+  onClick('btnResumeJourney', () => {
+    const J = window.BR3D_JOURNEY; if (!J) return;
+    const r = J.resume();
+    if (!r.ok && !r.reload) { msg(`⚠️ The saved journey could not be resumed (${r.error === 'invalid' ? (r.errors && r.errors[0] ? r.errors[0].msg : 'invalid') : r.error}) — it has been set aside.`, 5200); jRefreshCard(); }
+  });
+  onClick('btnDiscardJourney', () => {
+    const b = document.getElementById('btnDiscardJourney');
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to discard'; setTimeout(() => { if (b.dataset.armed) { b.dataset.armed = ''; b.textContent = 'Discard'; } }, 3500); return; }
+    if (window.BR3D_JOURNEY) window.BR3D_JOURNEY.onEvent('discard');
+    jRefreshCard();
+  });
+  if (window.BR3D_JOURNEY) window.BR3D_JOURNEY.attach({ capture: jCapture, resume: jResume, route: jRoute, active: jActive });
+  setTimeout(jRefreshCard, 0);
+  // ===================================================================================================================
+  // UPDATE-05: COUPLING, UNCOUPLING AND SHUNTING (rules: gameplay/Coupling.js · inserted by tools/u5/p5_10_coupling.py)
+  //   - the player consist is mutable: vehicles[] / centers[] / cplConsist[] stay parallel, vehicle 0 is always the
+  //     locomotive (centre 0), cars may sit behind (−) or ahead (+, propelling)
+  //   - detached rakes and the stabled rakes of the big yards are "rakes": static vehicles on a track with a yard token
+  //   - automatic coupling on contact (graded by closing speed), uncoupling at any gap at a stand, run-round, ease-up,
+  //     brake pipe + hand brakes (auto or manual), shunting jobs, desk button + panel, Walk-mode coupler prompts
+  // ===================================================================================================================
+  var CPLS = null, cplPowerMul = 1, cplBrakeMul = 1, cplDrag = 0, cplNoPower = false, cplJolt = 0, cplRR = null;
+  const CPLG = (window.BR3D_GAMEPLAY && window.BR3D_GAMEPLAY.Coupling) || null;
+  const CPL_GAP = 1.35;
+  const CPL_TEX = { icf: () => coachSide, lhb: () => lhbSide, wagon: () => boxnSide, memu: () => locoSide };
+  const CPL_SEATS = { icf: 72, lhb: 78, memu: 90, wagon: 0 };
+  const CPL_KIND_LBL = { icf: 'ICF coaches', lhb: 'LHB coaches', memu: 'MEMU cars', wagon: 'BOXN wagons' };
+  const CPL_LS = 'br3d.shunt.v1';
+  const _cpP = new THREE.Vector3(), _cpT = new THREE.Vector3(), _cpR = new THREE.Vector3();
+  function cplNewState() {
+    return { rakes: [], seq: 0, spSeq: 0, pg: null, stabledGone: [], stabledDirty: false, mode: 'auto', bpCharge: 0, hbOn: 0, bpOk: true,
+      near: null, sel: -1, panel: false, panelKey: '', ease: null, standT: 0, slowT: 0, uiT: 0, warnT: { hb: 0, bp: 0, prop: 0 }, kvWarned: false,
+      m0: 1, mNow: 1, braked: 1, baseCenters: [], dirty: true, walkJ: null, pulseT: 0, lastGrade: null,
+      jobs: { offer: [], active: null, done: [], offeredAt: -1 }, run: { couplings: 0, smooth: 0, hard: 0, jobs: 0, runRounds: 0 } };
+  }
+  if (CPLG) CPLS = cplNewState();
+  function cplLife() { try { return Object.assign({ couplings: 0, smooth: 0, jobs: 0, runRounds: 0 }, JSON.parse(localStorage.getItem(CPL_LS) || '{}')); } catch (e) { return { couplings: 0, smooth: 0, jobs: 0, runRounds: 0 }; } }
+  function cplLifeAdd(k, n) { try { const L = cplLife(); L[k] = (L[k] | 0) + (n || 1); localStorage.setItem(CPL_LS, JSON.stringify(L)); } catch (e) { /* private mode */ } }
+
+  // ---- consist geometry --------------------------------------------------------------------------------------------
+  function cplMinC() { let m = 0; for (let i = 0; i < centers.length; i++) if (centers[i] < m) m = centers[i]; return m; }
+  function cplMaxC() { let m = 0; for (let i = 0; i < centers.length; i++) if (centers[i] > m) m = centers[i]; return m; }
+  function cplHeadS() { return sPos + trainDir * cplMaxC(); }
+  function cplLen(i) { const e = cplConsist[i]; return e ? e[0] : 16.5; }
+  // entry[5] = real traction unit. Entry [3] is only the electric-roof render flag: false for the WDM-3A / WP steam locos, true for the MEMU motor car.
+  function cplIsMU() { const e = cplConsist[0]; return !e || !e[5]; }
+  function cplTagTraction() {
+    const spec = TRAINS[currentTrainId] || {};
+    const D = !spec.plan && STOCK && STOCK.catalog && STOCK.catalog.predefined && STOCK.catalog.predefined[currentTrainId];
+    const last = cplConsist.length - 1;
+    cplConsist = cplConsist.map((c, i) => {
+      const e = c.slice(0, 5); while (e.length < 5) e.push(false);
+      e[5] = D ? (!D.unit && ((i === 0 && !!D.loco) || (i === last && i > 0 && !!D.rearLoco))) : !!c[3];
+      return e;
+    });
+  }
+  function cplFreight() { return !!(TRAINS[currentTrainId] && TRAINS[currentTrainId].freight); }
+  function cplPlayerExt() {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < centers.length; i++) { const c = sPos + trainDir * centers[i], h = cplLen(i) / 2; if (c - h < lo) lo = c - h; if (c + h > hi) hi = c + h; }
+    return { lo, hi };
+  }
+  function cplOffAt(s) { return laneTrans ? laneOffsetAt(laneTrans, s) : playerSideOff; }
+  function cplExtR(R) { const e = CPLG.extent(R.cs, R.items.map(it => it.entry[0])); R.lo = e.lo; R.hi = e.hi; return R; }
+  function cplRakeMass(R) { return CPLG.consistMass(R.items.map(it => it.entry), cplFreight()); }
+  function cplRakeLabel(R) {
+    const n = R.items.length, fr = R.items.every(it => it.tok.indexOf('sp:wagon') === 0) || (cplFreight() && R.kind !== 'stabled');
+    if (R.kind === 'stabled') return `Stabled rake · ${n} ${CPL_KIND_LBL[R.sk] || 'coaches'}`;
+    return `Your detached rake · ${n} ${fr ? (n === 1 ? 'wagon' : 'wagons') : (n === 1 ? 'coach' : 'coaches')}`;
+  }
+  function cplPlaceRake(R) {
+    R.vehicles.forEach((v, j) => {
+      const vs = clamp(R.cs[j], 10, TRACK_LEN - 10);
+      getPointRight(vs, _cpP, _cpT, _cpR);
+      v.position.set(_cpP.x + _cpR.x * R.off, RIDE_Y, _cpP.z + _cpR.z * R.off);
+      v.rotation.set(0, Math.atan2(_cpT.x, _cpT.z) + (R.dir < 0 ? Math.PI : 0), 0);
+    });
+    cplExtR(R);
+  }
+  // which station track (if any) the rake stands on
+  function cplLocate(R) {
+    const mid = (R.lo + R.hi) / 2, st = stationZoneAt(mid, 0);
+    R.st = null; R.no = 0;
+    if (!st || !st.yard) return R;
+    const no = trackNoAt(st, R.off), Y = st.yard;
+    if (no > 0 && R.lo > st.s - Y.Emax + 15 && R.hi < st.s + Y.Emax - 15) { R.st = st; R.no = no; }
+    return R;
+  }
+  function cplRakeOnTrack(st, no) { return !!(CPLS && CPLS.rakes.some(R => R.st === st && R.no === no)); }
+  function cplDropToken(R) {
+    if (!R.st || !R.token) return;
+    const Y = R.st.yard;
+    if (Y.occ[R.no] === R.token) Y.occ[R.no] = (playerYard && playerYard.st === R.st && playerYard.no === R.no) ? PLAYER_TOKEN : null;
+  }
+  function cplTokens() {
+    for (const R of CPLS.rakes) {
+      if (!R.st) continue;
+      const Y = R.st.yard;
+      if (R.kind === 'detached') R.token.label = cplRakeLabel(R) + ` on track ${R.no}`;
+      if (Y.occ[R.no] == null) Y.occ[R.no] = R.token;
+    }
+  }
+  // main-line rakes are obstacles for the AI ("keep clear of any train ahead on the same track")
+  function cplPushMovers(arr) {
+    if (!CPLS) return;
+    for (const R of CPLS.rakes) if (!R.st) arr.push({ who: R.token, head: R.hi, tail: R.lo, off: R.off, div: false, claims: [], parked: false });
+  }
+
+  // ---- stabled rakes of the big yards become couplable "spare coaches" ------------------------------------------------
+  function cplAdoptParked() {
+    if (!CPLS) return;
+    CPLS.rakes = CPLS.rakes.filter(R => R.kind !== 'stabled');
+    CPLS.pg = parkedGroup;
+    parkedRakes.forEach(pr => {
+      if (!pr.cars || !pr.cars.length) return;
+      const key = 'pk' + pr.st.idx + '_' + pr.no, sk = pr.kind || 'icf';
+      const R = { id: key, key, kind: 'stabled', sk, vehicles: pr.cars.map(c => c.mesh), cs: pr.cars.map(c => c.s), off: pr.off, dir: 1,
+        items: pr.cars.map((c, i) => ({ tok: `sp:${sk}:${key}:${i}`, entry: [16.5, CPL_TEX[sk](), null, false, false], cap: CPL_SEATS[sk] || 0, capT: sk === 'wagon' ? 58 : 0, coach: null })),
+        cargoT: 0, token: pr.token, pr, st: null, no: 0 };
+      R.vehicles.forEach(v => { v.userData.cplHb = true; });
+      pr.token.cplRake = R;
+      cplExtR(R); cplLocate(R);
+      if (!R.st) { R.st = pr.st; R.no = pr.no; }
+      CPLS.rakes.push(R);
+    });
+  }
+  function cplUncull(mesh) { for (let i = distCull.length - 1; i >= 0; i--) if (distCull[i].obj === mesh) distCull.splice(i, 1); mesh.visible = true; }
+  function cplRemoveStabled(key) {
+    const R = CPLS.rakes.find(x => x.kind === 'stabled' && x.key === key);
+    if (!R) return false;
+    R.vehicles.forEach(v => { cplUncull(v); if (v.parent) v.parent.remove(v); });
+    cplDropToken(R);
+    CPLS.rakes = CPLS.rakes.filter(x => x !== R);
+    if (!CPLS.stabledGone.includes(key)) CPLS.stabledGone.push(key);
+    CPLS.stabledDirty = true;
+    return true;
+  }
+  function cplMakeSpare(sk, tok) {
+    const tex = CPL_TEX[sk] ? CPL_TEX[sk]() : coachSide;
+    const mesh = buildVehicle(16.5, tex, null, false, false, false, false);
+    mesh.userData.cplTok = tok; mesh.userData.cplHb = true;
+    return { mesh, entry: [16.5, tex, null, false, false], cap: CPL_SEATS[sk] || 0, capT: sk === 'wagon' ? 58 : 0 };
+  }
+
+  // ---- run lifecycle -----------------------------------------------------------------------------------------------
+  // buildPlayerTrain() → a fresh run: detached rakes vanish, stabled yards are restored
+  function cplResetRun() {
+    if (!CPLS) return;
+    cplClosePanel();
+    CPLS.rakes.filter(R => R.kind === 'detached').forEach(R => { cplDropToken(R); R.vehicles.forEach(v => { if (v.parent) v.parent.remove(v); }); });
+    const dirty = CPLS.stabledDirty || CPLS.rakes.some(R => R.kind === 'stabled' && R.vehicles.length !== (R.pr && R.pr.cars ? R.pr.cars.length : 0));
+    const keep = { mode: CPLS.mode };
+    CPLS.rakes = CPLS.rakes.filter(R => R.kind === 'stabled');
+    if (dirty && typeof buildParkedRakes === 'function' && parkedGroup) { try { buildParkedRakes(); } catch (e) { console.warn('[shunt] stabled reset', e); } }
+    const fresh = cplNewState();
+    fresh.mode = keep.mode;
+    fresh.rakes = CPLS.rakes; fresh.pg = dirty ? null : CPLS.pg;
+    CPLS = fresh;
+    cplRR = null; cplJolt = 0; cplNoPower = false; cplDrag = 0; cplPowerMul = 1; cplBrakeMul = 1;
+  }
+  // after buildPlayerTrain() filled vehicles/centers/cplConsist
+  function cplTrainBuilt() {
+    if (!CPLS) return;
+    cplTagTraction();
+    CPLS.baseCenters = centers.slice();
+    CPLS.m0 = CPLG.consistMass(cplConsist, cplFreight());
+    CPLS.dirty = true;
+  }
+  function cplRecalc() {
+    CPLS.dirty = false;
+    const fr = cplFreight();
+    CPLS.mNow = CPLG.consistMass(cplConsist, fr);
+    let braked = 0, hb = 0;
+    vehicles.forEach((v, i) => { if (!v.userData.cplBpCut) braked += CPLG.vehicleMass(cplConsist[i] || [16.5], fr); if (v.userData.cplHb) hb++; });
+    CPLS.braked = braked; CPLS.hbOn = hb; CPLS.bpOk = !vehicles.some(v => v.userData.cplBpCut);
+    cplPowerMul = CPLG.powerMul(CPLS.m0, CPLS.mNow);
+    cplBrakeMul = CPLS.bpOk ? 1 : CPLG.brakeMul(braked, CPLS.mNow);
+    cplDrag = CPLG.handBrakeDrag(hb);
+  }
+  function cplReseatInterior() {
+    if (interiorCoachIdx >= 0 && vehicles[interiorCoachIdx] && (vehicles[interiorCoachIdx].userData.interior || _intrPending)) return;
+    const i = vehicles.findIndex(v => v.userData.interior);
+    interiorCoachIdx = i;
+  }
+  function cplAfterChange(why) {
+    CPLS.dirty = true; cplRecalc();
+    try { if (PAXV && PAX && PAX.trainId) PAXV.wire(PAX); paxSyncInterior(); } catch (e) { /* visuals optional */ }
+    try { updateCabDeskUI(); } catch (e) { /* desk not built */ }
+    CPLS.panelKey = '';
+    jHook('objective', { key: 'shunt.' + why });
+  }
+
+  // ---- uncoupling --------------------------------------------------------------------------------------------------
+  function cplBaseBlock() {
+    if (!CPLS) return 'Shunting is unavailable';
+    if (cplIsMU()) return 'Fixed-formation trainset — it cannot be split';
+    if (cplRR) return 'Run-round in progress';
+    if (autoPilot && autoPilot.on) return 'Autopilot is driving — take over first';
+    if (Math.abs(speed) > CPLG.CFG.standMs) return 'Stop the train first';
+    if (laneTrans) return 'Standing on the points — move clear of the turnout first';
+    return '';
+  }
+  function cplCutBlock() {
+    const b = cplBaseBlock(); if (b) return b;
+    if (vehicles.length < 2) return 'Light engine — nothing to uncouple';
+    if (PAX && PAX.trainId && PAX.busy) return 'Passengers are boarding — wait for “Boarding complete”';
+    return '';
+  }
+  function cplUncouple(g, quiet) {
+    const why = cplCutBlock();
+    if (why) { if (!quiet) msg('🔗 ' + why, 2600); return false; }
+    const sp = CPLG.splitAt(centers, g);
+    if (!sp || !sp.cut.length) { if (!quiet) msg('🔗 Pick a gap in the train first', 2200); return false; }
+    let paxOut = null;
+    try { if (PAX && PAX.trainId) paxOut = PAX.detachVehicles(sp.cut, sp.remap); }
+    catch (e) { if (!quiet) msg('🔗 ' + (e && e.message === 'passenger exchange in progress' ? 'Passengers are boarding — wait for “Boarding complete”' : 'Cannot uncouple now'), 2600); return false; }
+    const auto = CPLS.mode === 'auto';
+    const items = sp.cut.map((i, k) => {
+      const c = paxOut && paxOut.coaches.find(x => x.idx === k);
+      return { tok: vehicles[i].userData.cplTok || ('o' + i), entry: cplConsist[i], cap: paxOut ? paxOut.caps[k] : 0, capT: paxOut ? paxOut.wagonT[k] : 0, coach: c || null };
+    });
+    const R = { id: 'r' + (++CPLS.seq), kind: 'detached', vehicles: sp.cut.map(i => vehicles[i]), items, cs: sp.cut.map(i => sPos + trainDir * centers[i]),
+      off: playerSideOff, dir: trainDir, cargoT: paxOut ? paxOut.cargoT : 0, token: { label: 'detached rake', parked: true, cplRake: null }, st: null, no: 0, warned: false, born: simTime };
+    R.token.cplRake = R;
+    R.vehicles.forEach(v => { if (auto) v.userData.cplHb = true; v.userData.cplBpCut = false; if (v.userData.interior) v.userData.interior.visible = false; });
+    // interior coach leaving the train
+    const wasIntr = interiorCoachIdx;
+    vehicles = sp.keep.map(i => vehicles[i]); centers = sp.keep.map(i => centers[i]); cplConsist = sp.keep.map(i => cplConsist[i]);
+    if (wasIntr >= 0) {
+      interiorCoachIdx = sp.remap[wasIntr];
+      if (interiorCoachIdx < 0) { _intrPending = false; if (camMode === 8) { camMode = 1; try { $('camLbl').textContent = `📷 ${CAM_NAMES[1] || 'Cab'}`; } catch (e) {} } }
+    }
+    cplPlaceRake(R); cplLocate(R);
+    CPLS.rakes.push(R);
+    cplTokens();
+    CPLS.sel = -1;
+    const unit = cplFreight() ? 'wagon' : 'coach', n = R.items.length;
+    msg(`🔗 Uncoupled ${n} ${unit}${n === 1 ? '' : 's'} — ${auto ? 'hand brake applied, brake pipe closed off' : 'apply the hand brake (✋) before you leave!'}`, 3600);
+    try { playClack(0.5); setTimeout(() => playClack(0.3), 160); playSqueal(0.4, 0.012); } catch (e) {}
+    cplAfterChange('uncouple');
+    return true;
+  }
+  function cplUncoupleLoco(quiet) {
+    const g = CPLG.locoCut(centers);
+    if (g == null) { if (!quiet) msg('🔗 Cars on both sides of the loco — uncouple one side at a time', 2800); return false; }
+    return cplUncouple(g, quiet);
+  }
+
+  // ---- coupling ----------------------------------------------------------------------------------------------------
+  function cplCouple(R, vClose, how) {
+    const G = CPLG.grade(vClose), fr = cplFreight();
+    const m1 = CPLS.mNow || CPLG.consistMass(cplConsist, fr), m2 = cplRakeMass(R);
+    const auto = CPLS.mode === 'auto';
+    // stabled rakes are low-detail merged clones: swap in full vehicles as they join the train
+    if (R.kind === 'stabled') {
+      R.vehicles = R.vehicles.map((v, j) => {
+        const sp = cplMakeSpare(R.sk, R.items[j].tok);
+        cplUncull(v); if (v.parent) v.parent.remove(v);
+        sp.mesh.position.copy(v.position); sp.mesh.rotation.copy(v.rotation);
+        return sp.mesh;
+      });
+      if (!CPLS.stabledGone.includes(R.key)) CPLS.stabledGone.push(R.key);
+      CPLS.stabledDirty = true;
+    }
+    cplDropToken(R);
+    CPLS.rakes = CPLS.rakes.filter(x => x !== R);
+    const base = vehicles.length, attach = [];
+    R.vehicles.forEach((v, j) => {
+      const it = R.items[j];
+      if (!v.parent) scene.add(v);
+      v.userData.cplTok = it.tok;
+      if (auto) v.userData.cplHb = false;
+      v.userData.cplBpCut = !auto;
+      vehicles.push(v); centers.push((R.cs[j] - sPos) * trainDir); cplConsist.push(it.entry);
+      let coach = it.coach;
+      if (!coach && it.tok.indexOf('sp:') === 0 && it.cap > 0 && !fr) coach = { code: 'SP' + (++CPLS.spSeq), stockId: null, role: 'general', cap: it.cap, n: 0, tx: null };
+      attach.push({ vi: base + j, cap: it.cap, capT: fr ? it.capT : 0, coach });
+    });
+    try { if (PAX && PAX.trainId) PAX.attachVehicles(attach, R.cargoT || 0); } catch (e) { console.warn('[shunt] pax attach', e); }
+    cplReseatInterior();
+    // physics: momentum shared with the rake, a jolt through the couplers
+    const sg = Math.sign(speed) || 0;
+    speed = sg * CPLG.inelastic(Math.abs(speed), m1, m2); prevSpeed = speed;
+    runIn = G.level === 'smooth' ? 0.2 : 0.55;
+    cplJolt = Math.max(cplJolt, G.jolt);
+    if (G.score > 0) score += G.score; else score = Math.max(0, score + G.score);
+    if (G.comfort) comfortScore = Math.max(20, comfortScore - G.comfort);
+    try { if (G.sat && PAX && PAX.trainId && !PAX.freight) PAX.adjust(-G.sat, 'coupling jolt'); } catch (e) {}
+    if (G.level === 'crash') { try { triggerEmg('kavach', `Your train hit a standing rake at ${Math.round(G.kmh)} km/h. Couple at 5 km/h or less.`); } catch (e) {} }
+    CPLS.run.couplings++; cplLifeAdd('couplings');
+    if (G.level === 'smooth') { CPLS.run.smooth++; cplLifeAdd('smooth'); } else if (G.level !== 'firm') CPLS.run.hard++;
+    CPLS.lastGrade = G;
+    if (auto) { CPLS.bpCharge = CPLG.CFG.bpChargeSec; brakePipeBar = Math.min(brakePipeBar, 3.4); }
+    const n = R.items.length, unit = fr ? 'wagon' : 'coach';
+    const tail = auto ? ' · brake pipe coupled, hand brakes off — brake test…' : ' · manual brakes: connect the brake pipe and release the hand brakes';
+    msg(`${G.icon} ${G.t} at ${G.kmh} km/h — ${n} ${unit}${n === 1 ? '' : 's'} attached${G.score < 0 ? ` (${G.score})` : ''}${tail}`, 4200);
+    try {
+      const v0 = G.level === 'smooth' ? 0.45 : G.level === 'firm' ? 0.7 : 1;
+      playClack(v0); setTimeout(() => playClack(v0 * 0.7), 120); if (G.level === 'hard' || G.level === 'crash') { setTimeout(() => playClack(1), 60); playSqueal(0.6, 0.02); }
+    } catch (e) {}
+    try { if (navigator.vibrate && save.vibration !== false && G.level !== 'smooth') navigator.vibrate(G.level === 'firm' ? 40 : 120); } catch (e) {}
+    CPLS.ease = null;
+    cplAfterChange('couple');
+    return G;
+  }
+  // nearest rake on the player's track in direction sd (+1 = increasing s) → { R, gap } (gap between the bodies minus the coupler gap)
+  function cplNearestOnTrack(sd, ext) {
+    ext = ext || cplPlayerExt();
+    let best = null, bg = Infinity;
+    for (const R of CPLS.rakes) {
+      const endS = sd > 0 ? ext.hi : ext.lo;
+      if (Math.abs(R.off - cplOffAt(endS)) > 1.2) continue;
+      const gap = sd > 0 ? R.lo - ext.hi - CPL_GAP : ext.lo - R.hi - CPL_GAP;
+      if (gap < -6) continue;
+      if (gap < bg) { bg = gap; best = R; }
+    }
+    return best ? { R: best, gap: bg, sd } : null;
+  }
+  // called every physics step right after sPos advanced
+  function cplContact(dt) {
+    if (!CPLS || !CPLS.rakes.length || cplRR) { if (CPLS) CPLS.near = null; return; }
+    const vS = trainDir * speed;
+    const ext = cplPlayerExt();
+    if (Math.abs(vS) < 0.05) {   // at a stand / creeping: report the closest rake either side (for the desk button / ease-up)
+      const a = cplNearestOnTrack(1, ext), b = cplNearestOnTrack(-1, ext);
+      const N0 = CPLS.near = a && b ? (a.gap < b.gap ? a : b) : (a || b);
+      if (N0 && N0.gap < 0) { sPos += N0.sd * N0.gap; speed = 0; }   // creep into the buffers: stop, never couple
+      return;
+    }
+    const sd = vS > 0 ? 1 : -1, N = cplNearestOnTrack(sd, ext);
+    CPLS.near = N;
+    if (!N) { CPLS.kvWarned = false; return; }
+    const v = Math.abs(speed);
+    // Kavach-lite: closing on a standing rake too fast → brake down to shunting speed (the driver can still hit it hard)
+    if (N.gap > 0 && N.gap < 260 && v * 3.6 > CPLG.CFG.kavachKmh) {
+      const need = v * v / (2 * 0.8) + 18;
+      if (N.gap < need) {
+        throttleNotch = 0; brakeNotch = Math.max(brakeNotch, 4);
+        if (!CPLS.kvWarned) { CPLS.kvWarned = true; msg(`🛡 Kavach: standing rake ${Math.round(N.gap)} m ahead on this track — braking to shunting speed`, 3600); try { playClack(0.3); } catch (e) {} }
+      }
+    } else if (N.gap > 300) CPLS.kvWarned = false;
+    if (N.gap <= 0) {
+      sPos += sd * N.gap;   // back to exactly the coupled spacing
+      // a real buffer contact needs closing motion: a freshly cut rake sits at gap 0 and standing creep must not
+      // re-couple it — creeping into the buffers just stops the train
+      if (v > 0.05) cplCouple(N.R, v, 'drive');
+      else speed = 0;
+    }
+  }
+  // stopped a few metres short: close up at walking pace and couple
+  function cplEaseTarget() {
+    if (!CPLS || cplRR || Math.abs(speed) > CPLG.CFG.standMs || laneTrans || cplIsMU()) return null;
+    const N = CPLS.near;
+    return N && N.gap > 0 && N.gap <= CPLG.CFG.easeUpM ? N : null;
+  }
+  function cplEase(quiet) {
+    const N = cplEaseTarget();
+    if (!N) { if (!quiet) msg('🔗 Stop within ' + CPLG.CFG.easeUpM + ' m of a rake on this track to ease up and couple', 2600); return false; }
+    if (emgBrake) { if (!quiet) msg('🚨 Release the emergency brake first', 2200); return false; }
+    CPLS.ease = { sd: N.sd, t: 0 };
+    throttleNotch = 0; brakeNotch = 0; assistPct = 0;
+    msg('🔗 Easing up to the rake…', 1800);
+    return true;
+  }
+
+  // ---- brakes (manual mode) ----------------------------------------------------------------------------------------
+  function cplConnectBp() {
+    if (!vehicles.some(v => v.userData.cplBpCut)) { msg('🔧 Brake pipe already connected', 1800); return; }
+    if (Math.abs(speed) > CPLG.CFG.standMs) { msg('🔧 Stop the train to connect the brake pipe', 2200); return; }
+    vehicles.forEach(v => { v.userData.cplBpCut = false; });
+    CPLS.bpCharge = CPLG.CFG.bpChargeSec; brakePipeBar = Math.min(brakePipeBar, 3.4);
+    msg('🔧 Brake pipe hoses coupled, angle cocks open — charging…', 2600);
+    try { playSqueal(0.8, 0.01); } catch (e) {}
+    cplAfterChange('bp');
+  }
+  function cplHbPlayer(on) {
+    vehicles.forEach((v, i) => { if (i > 0 || on === false) v.userData.cplHb = !!on && i > 0; });
+    msg(on ? '✋ Hand brakes applied on the train' : '✋ Hand brakes released', 2000);
+    cplAfterChange('hb');
+  }
+  function cplHbRake(id, on) {
+    const R = CPLS.rakes.find(x => x.id === id); if (!R) return;
+    const v = on == null ? !R.vehicles.some(m => m.userData.cplHb) : !!on;
+    R.vehicles.forEach(m => { m.userData.cplHb = v; });
+    R.warned = false;
+    msg(v ? '✋ Rake secured — hand brakes ON' : '✋ Rake hand brakes released', 1800);
+    try { playClack(0.25); } catch (e) {}
+    CPLS.panelKey = '';
+  }
+  function cplSetMode(m) {
+    CPLS.mode = m === 'manual' ? 'manual' : 'auto';
+    if (CPLS.mode === 'auto') { const cut = vehicles.some(v => v.userData.cplBpCut); vehicles.forEach(v => { v.userData.cplBpCut = false; v.userData.cplHb = false; }); if (cut) CPLS.bpCharge = CPLG.CFG.bpChargeSec; }
+    msg(CPLS.mode === 'auto' ? '🔧 Brakes: AUTO — brake pipe and hand brakes are handled for you' : '🔧 Brakes: MANUAL — connect the brake pipe and work the hand brakes yourself', 3200);
+    cplAfterChange('mode');
+  }
+
+  // ---- run-round ---------------------------------------------------------------------------------------------------
+  function cplRRPlan() {
+    const b = cplBaseBlock(); if (b) return { why: b };
+    if (vehicles.length !== 1) return { why: 'Uncouple the loco from its train first' };
+    if (!playerYard) return { why: 'Run-rounds need a station track with a free parallel track' };
+    const N = CPLS.near;
+    if (!N || N.gap > 30) return { why: 'No rake standing next to the loco' };
+    const st = playerYard.st, Y = st.yard, no2 = CPLG.pickRunRoundTrack(Y.offs, Y.occ, playerYard.no);
+    if (!no2) return { why: `No free parallel track at ${st.en}` };
+    const R = N.R, u = N.sd, half = cplLen(0) / 2;
+    const sB = (u > 0 ? R.hi : R.lo) + u * (CPL_GAP + half + 10);
+    if (Math.abs(sB - st.s) > Y.Emax - 30 || sB < 60 || sB > TRACK_LEN - 60) return { why: 'No room for the loco beyond the far end of the rake' };
+    return { why: '', st, no: playerYard.no, no2, o1: playerSideOff, o2: Y.offs[no2 - 1], sA: sPos, sB, u, R };
+  }
+  function cplRunRound(quiet) {
+    const p = cplRRPlan();
+    if (p.why) { if (!quiet) msg('🔄 ' + p.why, 2800); return false; }
+    cplClosePanel();
+    cplRR = Object.assign(p, { ph: 0, t: 0, fade: 0, dist: Math.abs(p.sB - p.sA), tok: { label: 'run-round move', parked: true } });
+    throttleNotch = 0; brakeNotch = 0; assistPct = 0; speed = 0;
+    try { if (cruiseOn) disengageCruise('run-round'); } catch (e) {}
+    msg(`🔄 Running round via track ${p.no2}…`, 2400);
+    return true;
+  }
+  function cplRRStep(dt) {
+    const Q = cplRR, FADE = 0.45;
+    Q.t += dt; speed = 0; prevS = sPos;
+    if (Q.ph === 0) {
+      Q.fade = Math.min(1, Q.t / FADE);
+      if (Q.t >= FADE) {
+        const Y = Q.st.yard;
+        if (Y.occ[Q.no2] == null) Y.occ[Q.no2] = Q.tok;
+        trainDir = Q.u; playerSideOff = targetSideOff = Q.o2; laneTrans = null;
+        Q.ph = 1; Q.t = 0; Q.T = clamp(Q.dist / 28, 3.2, 6.5);
+      }
+    } else if (Q.ph === 1) {
+      Q.fade = Math.max(0, 1 - Q.t / FADE);
+      const k = clamp(Q.t / Q.T, 0, 1), e = k * k * (3 - 2 * k);
+      sPos = Q.sA + Q.u * Q.dist * e;
+      if (Q.t >= Q.T - FADE) Q.fade = Math.min(1, (Q.t - (Q.T - FADE)) / FADE);
+      if (Q.t >= Q.T) { Q.ph = 2; Q.t = 0; }
+    } else if (Q.ph === 2) {
+      const Y = Q.st.yard;
+      if (Y.occ[Q.no2] === Q.tok) Y.occ[Q.no2] = null;
+      sPos = Q.sB; prevS = sPos; playerSideOff = targetSideOff = Q.o1;
+      reverserDir = -1; throttleNotch = 0; brakeNotch = 0; Q.fade = 1;
+      const mins = (Q.dist / 4.5 + 150) / 60;
+      gameClock += mins; journeySec += mins * 60;
+      CPLS.run.runRounds++; cplLifeAdd('runRounds');
+      Q.ph = 3; Q.t = 0;
+    } else {
+      Q.fade = Math.max(0, 1 - Q.t / FADE);
+      if (Q.t >= FADE) {
+        cplRR = null;
+        msg('🔄 Run-round complete — reverser set to REV. Ease back onto the rake at ≤ 5 km/h to couple.', 5200);
+        try { updateCabDeskUI(); } catch (e) {}
+        CPLS.panelKey = '';
+        jHook('objective', { key: 'shunt.runround' });
+      }
+    }
+    lastPlacedLeadS = null;
+    return true;
+  }
+
+  // ---- per-step update (start of step) -----------------------------------------------------------------------------
+  function cplStep(dt) {
+    if (!CPLS) return false;
+    if (cplRR) return cplRRStep(dt);
+    if (CPLS.pg !== parkedGroup && parkedGroup) cplAdoptParked();
+    if (CPLS.dirty) cplRecalc();
+    if (CPLS.ease) {
+      CPLS.ease.t += dt;
+      if (CPLS.ease.t > 12 || emgBrake) CPLS.ease = null;
+      else { throttleNotch = 0; brakeNotch = 0; speed = trainDir * CPLS.ease.sd * 0.8; }
+    }
+    if (CPLS.bpCharge > 0) {
+      CPLS.bpCharge -= dt;
+      brakePipeBar = Math.min(brakePipeBar, 5 - 1.6 * Math.max(0, CPLS.bpCharge) / CPLG.CFG.bpChargeSec);
+      if (CPLS.bpCharge <= 0) { CPLS.bpCharge = 0; msg('✅ Brake test OK — brake pipe 5.0 bar. Ready to move.', 2600); }
+    }
+    cplNoPower = CPLS.bpCharge > 0;
+    if (cplJolt > 0) cplJolt = Math.max(0, cplJolt - dt * 0.5);
+    const v = Math.abs(speed);
+    CPLS.standT = v < CPLG.CFG.standMs ? CPLS.standT + dt : 0;
+    for (const k in CPLS.warnT) if (CPLS.warnT[k] > 0) CPLS.warnT[k] -= dt;
+    if (CPLS.hbOn && v > 1.5 && CPLS.warnT.hb <= 0) { CPLS.warnT.hb = 14; msg(`✋ Hand brake on ${CPLS.hbOn} vehicle${CPLS.hbOn > 1 ? 's' : ''} — the train is dragging! Release it in 🔗 SHUNT.`, 3600); score = Math.max(0, score - 5); }
+    if (!CPLS.bpOk && v > 3 && CPLS.warnT.bp <= 0) { CPLS.warnT.bp = 18; msg('⚠️ Brake pipe not connected behind the loco — only part of the train brakes!', 3600); }
+    if (cplMaxC() > 30 && v * 3.6 > 30 && CPLS.warnT.prop <= 0) { CPLS.warnT.prop = 20; msg('⚠️ Propelling: keep to 30 km/h with cars ahead of the loco', 3000); }
+    CPLS.slowT += dt;
+    if (CPLS.slowT >= 0.25) { cplSlow(CPLS.slowT); CPLS.slowT = 0; }
+    return false;
+  }
+  function cplSlow(dt) {
+    cplTokens();
+    for (const R of CPLS.rakes) {
+      if (R.kind !== 'detached') continue;
+      const d = Math.min(Math.abs(R.lo - sPos), Math.abs(R.hi - sPos));
+      if (CPLS.mode === 'manual' && !R.warned && d > 80 && !R.vehicles.some(m => m.userData.cplHb)) {
+        R.warned = true; score = Math.max(0, score - 15);
+        msg('⚠️ You left a rake without its hand brake on (−15). Secure rakes with ✋ in the shunting panel.', 4200);
+      }
+      if (!R.st && d > 4000) cplHaulAway(R);
+    }
+    cplJobsTick();
+  }
+  // a rake left on a running line far behind: control sends a pilot loco to stable it in the nearest free loop
+  function cplHaulAway(R) {
+    const mid = (R.lo + R.hi) / 2, len = R.hi - R.lo;
+    const cands = stations.filter(st => st.yard).sort((a, b) => Math.abs(a.s - mid) - Math.abs(b.s - mid));
+    for (const st of cands) {
+      const Y = st.yard;
+      for (let no = Y.n; no >= 1; no--) {
+        if (Y.occ[no] || mainOf(Y.offs[no - 1]) !== null || len > 2 * Y.P - 20) continue;
+        const sh = st.s - mid; R.cs = R.cs.map(c => c + sh); R.off = Y.offs[no - 1];
+        cplPlaceRake(R); cplLocate(R); if (!R.st) { R.st = st; R.no = no; }
+        cplTokens();
+        score = Math.max(0, score - 25);
+        msg(`📻 Control: your rake was blocking the line — a pilot loco stabled it at ${st.en}, track ${no} (−25).`, 5200);
+        CPLS.panelKey = '';
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ---- shunting jobs -----------------------------------------------------------------------------------------------
+  function cplJobCtx() {
+    const st = playerYard.st;
+    const term = !st.yard.endOk[trainDir] || st.idx === stations.length - 1 && trainDir > 0 || st.idx === 0 && trainDir < 0;
+    return { seed: (typeof jId === 'string' && jId) || currentTrainId, stIdx: st.idx, stName: st.en, term, dir: trainDir, cars: vehicles.length - 1, mu: cplIsMU(), freight: cplFreight(),
+      stabled: CPLS.rakes.filter(R => R.kind === 'stabled' && R.st === st).map(R => ({ key: R.key, no: R.no, n: R.items.length, kind: R.sk })), doneTypes: CPLS.jobs.done };
+  }
+  function cplJobFacts(job) {
+    const st = stations[job.st];
+    const left = !!st && (!playerYard || playerYard.st !== st) && Math.abs(sPos - st.s) > (st.yard ? st.yard.Emax : 400);
+    const slipAt = {}, spareFrom = {};
+    CPLS.rakes.forEach(R => { if (R.kind === 'detached' && R.st) slipAt[R.st.idx] = (slipAt[R.st.idx] || 0) + R.items.filter(it => it.tok[0] === 'o').length; });
+    vehicles.forEach(v => { const t = v.userData.cplTok || ''; if (t.indexOf('sp:') === 0) { const k = t.split(':')[2]; spareFrom[k] = (spareFrom[k] || 0) + 1; } });
+    return { left, dir: trainDir, locoLeads: cplMaxC() < 0.01, cars: vehicles.length, slipAt, spareFrom };
+  }
+  function cplJobProg(job) {
+    const f = cplJobFacts(job);
+    if (job.type === 'runround') return `Direction reversed: ${f.dir === -job.dir0 ? 'yes' : 'no'} · loco leads: ${f.locoLeads ? 'yes' : 'no'} · ${Math.min(f.cars, job.cars)}/${job.cars} vehicles · then depart`;
+    if (job.type === 'slip') return `Left here: ${Math.min((f.slipAt[job.st] || 0), job.n)}/${job.n} · then depart`;
+    return `In your train: ${Math.min((f.spareFrom[job.rake] || 0), job.n)}/${job.n} · then depart`;
+  }
+  function cplJobsTick() {
+    const J = CPLS.jobs;
+    if (J.active) {
+      const r = CPLG.evalJob(J.active, cplJobFacts(J.active));
+      if (r === 'done') {
+        const j = J.active, [c, x] = j.reward;
+        J.done.push(j.id); J.active = null; CPLS.run.jobs++; cplLifeAdd('jobs');
+        if (jOnce('shunt.' + j.id, c, x)) award(c, x, `🧰 Shunting job done: ${j.title}`);
+        else msg(`🧰 Shunting job done: ${j.title}`, 3600);
+        score += 50;
+        jHook('objective', { key: 'shunt.job' });
+        CPLS.panelKey = '';
+      } else if (r === 'failed') {
+        msg(`🧰 Job not completed: ${J.active.title} — you departed before finishing it.`, 4200);
+        J.done.push(J.active.id); J.active = null; CPLS.panelKey = '';
+      }
+      return;
+    }
+    if (playerYard && CPLS.standT > 2 && J.offeredAt !== playerYard.st.idx && !(PAX && PAX.busy) && activeMission === null) {
+      J.offeredAt = playerYard.st.idx;
+      J.offer = cplIsMU() ? [] : CPLG.offerJobs(cplJobCtx());
+      if (J.offer.length) { msg(`🧰 Shunting job${J.offer.length > 1 ? 's' : ''} available at ${playerYard.st.en} — tap 🔗 SHUNT`, 4200); CPLS.pulseT = 10; CPLS.panelKey = ''; }
+    }
+    if (J.offer.length && (!playerYard || playerYard.st.idx !== J.offeredAt)) { J.offer = []; CPLS.panelKey = ''; }
+  }
+  function cplTakeJob(id) {
+    const j = CPLS.jobs.offer.find(x => x.id === id);
+    if (!j) return false;
+    CPLS.jobs.active = j; CPLS.jobs.offer = [];
+    msg(`🧰 Job accepted: ${j.title}`, 3000);
+    CPLS.panelKey = '';
+    return true;
+  }
+
+  // ---- checkpoint ----------------------------------------------------------------------------------------------------
+  function cplSerialize() {
+    if (!CPLS) return null;
+    const own = vehicles.every((v, i) => v.userData.cplTok === 'o' + i);
+    const same = own && centers.length === CPLS.baseCenters.length && centers.every((c, i) => Math.abs(c - CPLS.baseCenters[i]) < 1e-6);
+    const anyRake = CPLS.rakes.some(R => R.kind === 'detached');
+    const flags = vehicles.some(v => v.userData.cplHb || v.userData.cplBpCut);
+    if (same && !anyRake && !CPLS.stabledGone.length && !flags && CPLS.mode === 'auto' && !CPLS.jobs.active && !CPLS.jobs.done.length && !CPLS.run.couplings) return null;
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+    return {
+      v: 1, mode: CPLS.mode, seq: CPLS.seq, spSeq: CPLS.spSeq,
+      player: vehicles.map((v, i) => v.userData.cplTok || 'o' + i), centers: centers.map(r3),
+      caps: vehicles.map((v, i) => PAX && PAX.trainId ? PAX.vehicleCaps[i] | 0 : 0), capT: vehicles.map((v, i) => PAX && PAX.trainId ? +(PAX.wagonCaps[i] || 0) : 0),
+      hb: vehicles.map((v, i) => v.userData.cplHb ? i : -1).filter(i => i >= 0), bpCut: vehicles.map((v, i) => v.userData.cplBpCut ? i : -1).filter(i => i >= 0),
+      rakes: CPLS.rakes.filter(R => R.kind === 'detached').map(R => ({ id: R.id, items: R.items.map(it => it.tok), cs: R.cs.map(r3), off: r3(R.off), dir: R.dir,
+        hb: R.vehicles.map((m, j) => m.userData.cplHb ? j : -1).filter(j => j >= 0), caps: R.items.map(it => it.cap | 0), capT: R.items.map(it => +it.capT || 0),
+        coaches: R.items.map((it, j) => it.coach ? Object.assign({ idx: j }, it.coach) : null).filter(Boolean), cargoT: R.cargoT | 0, warned: !!R.warned })),
+      stabledGone: CPLS.stabledGone.slice(),
+      jobs: { active: CPLS.jobs.active, done: CPLS.jobs.done.slice(), offeredAt: CPLS.jobs.offeredAt }, run: Object.assign({}, CPLS.run)
+    };
+  }
+  function cplRestore(S, P) {
+    if (!CPLS || !S) return;
+    const V = CPLG.validateState(S);
+    if (!V.ok) throw new Error('shunting state invalid: ' + V.errors[0]);
+    if (CPLS.pg !== parkedGroup && parkedGroup) cplAdoptParked();
+    const pool = new Map();
+    vehicles.forEach((v, i) => pool.set(v.userData.cplTok || 'o' + i, { mesh: v, entry: cplConsist[i] }));
+    (S.stabledGone || []).forEach(k => cplRemoveStabled(k));
+    const take = (tok) => {
+      if (tok[0] === 'o') { const x = pool.get(tok); if (!x) throw new Error('vehicle ' + tok + ' is not part of the rebuilt train'); pool.delete(tok); return x; }
+      const sk = tok.split(':')[1]; if (!CPL_TEX[sk]) throw new Error('unknown spare vehicle ' + tok);
+      const sp = cplMakeSpare(sk, tok); scene.add(sp.mesh); return sp;
+    };
+    const used = S.player.map(take);
+    const rk = S.rakes.map(r => ({ r, items: r.items.map(take) }));
+    if (pool.size) throw new Error(pool.size + ' vehicle(s) of the rebuilt train are missing from the shunting state');
+    if (!Array.isArray(S.caps) || S.caps.length !== used.length || !Array.isArray(S.capT) || S.capT.length !== used.length) throw new Error('shunting capacities do not match');
+    vehicles = used.map(x => x.mesh); centers = S.centers.slice(); cplConsist = used.map(x => x.entry);
+    vehicles.forEach((v, i) => { if (!v.parent) scene.add(v); v.userData.cplHb = S.hb.includes(i); v.userData.cplBpCut = S.bpCut.includes(i); });
+    if (PAX && PAX.trainId) PAX.reshape({ coaches: (P && P.coaches) || [], vehicleCaps: S.caps, wagonCaps: S.capT });
+    rk.forEach(({ r, items }) => {
+      const R = { id: r.id, kind: 'detached', vehicles: items.map(x => x.mesh), cs: r.cs.slice(), off: r.off, dir: r.dir, cargoT: r.cargoT | 0, warned: !!r.warned,
+        items: items.map((x, j) => ({ tok: r.items[j], entry: x.entry, cap: (r.caps || [])[j] | 0, capT: +(r.capT || [])[j] || 0, coach: null })),
+        token: { label: 'detached rake', parked: true, cplRake: null }, st: null, no: 0, born: simTime };
+      (r.coaches || []).forEach(c => { if (R.items[c.idx]) { const o = Object.assign({}, c); delete o.idx; R.items[c.idx].coach = o; } });
+      R.token.cplRake = R;
+      R.vehicles.forEach((m, j) => { if (!m.parent) scene.add(m); m.userData.cplHb = (r.hb || []).includes(j); m.userData.cplBpCut = false; if (m.userData.interior) m.userData.interior.visible = false; });
+      cplPlaceRake(R); cplLocate(R);
+      CPLS.rakes.push(R);
+    });
+    cplTokens();
+    CPLS.mode = S.mode === 'manual' ? 'manual' : 'auto';
+    CPLS.seq = S.seq | 0; CPLS.spSeq = S.spSeq | 0;
+    if (S.jobs) { CPLS.jobs.active = S.jobs.active || null; CPLS.jobs.done = (S.jobs.done || []).slice(0, 200); CPLS.jobs.offeredAt = S.jobs.offeredAt != null ? S.jobs.offeredAt : -1; }
+    if (S.run) Object.assign(CPLS.run, S.run);
+    if (interiorCoachIdx >= vehicles.length) interiorCoachIdx = -1;
+    const ii = vehicles.findIndex(v => v.userData.interior);
+    if (ii >= 0) interiorCoachIdx = ii;
+    CPLS.dirty = true; cplRecalc();
+  }
+
+  // ---- UI: desk button, panel, walk prompt, coupler marker, fade ---------------------------------------------------------
+  function cplBuildDom() {
+    if (!CPLS || $('cplBtn')) return;
+    const mk = (tag, id, cls) => { const e = document.createElement(tag); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); return e; };
+    const b = mk('button', 'cplBtn', 'hidden'); b.type = 'button'; b.setAttribute('aria-label', 'Shunting: couple and uncouple');
+    b.innerHTML = '<i>🔗</i><b>SHUNT</b><small></small>';
+    b.addEventListener('click', () => { try { ensureAudio(); } catch (e) {} cplTogglePanel(); });
+    const p = mk('div', 'cplPanel', 'glass hidden'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Shunting panel');
+    p.addEventListener('click', cplPanelClick);
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => p.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+    const w = mk('button', 'cplWalk', 'hidden'); w.type = 'button';
+    w.addEventListener('click', (e) => { e.stopPropagation(); cplWalkAct(); });
+    w.addEventListener('pointerdown', (e) => e.stopPropagation());
+    mk('div', 'cplFade');
+    window.addEventListener('keydown', (e) => {
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      if (e.code === 'Quote' && !e.repeat && running && !document.body.classList.contains('inMenu')) { e.preventDefault(); cplTogglePanel(); }
+      else if (e.code === 'Escape' && CPLS.panel) { cplClosePanel(); }
+    });
+  }
+  function cplTogglePanel(on) {
+    if (!CPLS) return;
+    const want = on === undefined ? !CPLS.panel : !!on;
+    if (want && (!running || document.body.classList.contains('inMenu'))) return;
+    CPLS.panel = want; CPLS.panelKey = '';
+    const p = $('cplPanel'); if (!p) return;
+    p.classList.toggle('hidden', !want);
+    document.body.classList.toggle('cplOpen', want);
+    if (want) { CPLS.pulseT = 0; cplRenderPanel(true); }
+  }
+  function cplClosePanel() { if (CPLS && CPLS.panel) cplTogglePanel(false); }
+  function cplVehKind(i) {
+    const e = cplConsist[i], t = vehicles[i] && vehicles[i].userData.cplTok || '';
+    if (e && e[5]) return 'loco';
+    if (t.indexOf('sp:') === 0) return t.indexOf('sp:wagon') === 0 ? 'wagon spare' : 'spare';
+    return cplFreight() ? 'wagon' : 'coach';
+  }
+  function cplVehCode(i, k) {
+    const e = cplConsist[i];
+    if (e && e[5]) return 'LOCO';
+    try { const c = PAX && PAX.trainId && PAX.coachForVehicle(i); if (c) return c.code; } catch (e2) {}
+    const t = vehicles[i] && vehicles[i].userData.cplTok || '';
+    if (t.indexOf('sp:') === 0) return t.indexOf('sp:wagon') === 0 ? 'W' : 'SP';
+    if (cplFreight()) return 'W' + k;
+    return i === vehicles.length - 1 || i === 1 ? 'SLR' : '#' + k;
+  }
+  function cplModel() {
+    const spec = TRAINS[currentTrainId] || {};
+    const v = Math.abs(speed) * 3.6;
+    const where = playerYard ? `Track ${playerYard.no} · ${playerYard.st.en}` : (() => { const st = stationZoneAt(sPos, 300); return st ? `Approaches of ${st.en}` : `Running line · km ${(sPos / 1000).toFixed(1)}`; })();
+    const m = { title: spec.name || '', mu: cplIsMU(), status: `${where} · ${v < 1 ? 'at a stand' : Math.round(v) + ' km/h'} · ${vehicles.length} vehicle${vehicles.length > 1 ? 's' : ''}` };
+    if (m.mu) return m;
+    const P = CPLG.physOrder(centers), G = CPLG.gaps(centers);
+    let ck = 0;
+    m.strip = P.map(i => { const kind = cplVehKind(i); if (kind !== 'loco') ck++; return { i, kind, code: cplVehCode(i, ck), hb: !!vehicles[i].userData.cplHb, title: (kind === 'loco' ? 'Locomotive' : kind) + (vehicles[i].userData.cplHb ? ' · hand brake ON' : '') }; });
+    m.dirLbl = '◀ FRONT';
+    if (CPLS.sel >= G.length) CPLS.sel = -1;
+    m.sel = CPLS.sel; m.gaps = G;
+    const unit = cplFreight() ? 'wagons' : 'vehicles';
+    if (m.sel >= 0) { const g = G[m.sel], a = m.strip[m.sel].code, b = m.strip[m.sel + 1].code; m.selTxt = `Cut between ${a} and ${b}: ${g.n} ${g.n === 1 ? 'vehicle stays' : unit + ' stay'} here (${g.side === 'rear' ? 'rear' : 'front'} part), the loco keeps ${vehicles.length - g.n}.`; }
+    else m.selTxt = vehicles.length > 1 ? 'Tap a gap (·) in the strip to choose where to cut.' : 'Light engine — drive onto a rake to couple, or use Run round.';
+    const cb = cplCutBlock(), rr = cplRRPlan();
+    m.can = { cut: !cb && m.sel >= 0, loco: !cb && CPLG.locoCut(centers) != null, rr: !rr.why, ease: !!cplEaseTarget() };
+    m.why = { cut: cb, loco: cb, rr: rr.why };
+    m.mode = CPLS.mode; m.bp = CPLS.bpOk; m.hbOn = CPLS.hbOn;
+    m.rakes = CPLS.rakes.map(R => ({ R, d: Math.min(Math.abs(R.lo - sPos), Math.abs(R.hi - sPos)) })).filter(x => x.d < 2000).sort((a, b) => a.d - b.d).slice(0, 5).map(({ R, d }) => {
+      const mid = (R.lo + R.hi) / 2, ahead = (mid - sPos) * trainDir > 0, same = Math.abs(R.off - playerSideOff) < 1.2;
+      return { id: R.id, label: cplRakeLabel(R), hb: R.vehicles.some(x => x.userData.cplHb),
+        where: `${Math.round(d)} m ${ahead ? 'ahead' : 'behind'}${R.st ? ` · track ${R.no} at ${R.st.en}` : ' · on the running line'}${same ? ' · your track' : ''}` };
+    });
+    const J = CPLS.jobs;
+    m.jobs = { offer: J.offer, active: J.active ? Object.assign({}, J.active, { prog: cplJobProg(J.active) }) : null,
+      hint: activeMission !== null ? 'Shunting jobs are offered in free drive and journeys.' : 'Stop at a station platform to see shunting jobs.' };
+    m.stats = cplLife();
+    return m;
+  }
+  function cplRenderPanel(force) {
+    const p = $('cplPanel'); if (!p || !CPLS.panel) return;
+    const m = cplModel();
+    const key = JSON.stringify(m, (k, v) => (k === 'R' || k === 'gaps' ? undefined : v));
+    if (!force && key === CPLS.panelKey) return;
+    CPLS.panelKey = key;
+    const strip = p.querySelector('.cpl-strip'), sl = strip ? strip.scrollLeft : 0, sc = p.scrollTop;
+    const det = p.querySelector('.cpl-tips'), open = det && det.open;
+    p.innerHTML = CPLG.renderPanel(m);
+    const s2 = p.querySelector('.cpl-strip'); if (s2) s2.scrollLeft = sl;
+    p.scrollTop = sc;
+    if (open) { const d2 = p.querySelector('.cpl-tips'); if (d2) d2.open = true; }
+  }
+  function cplPanelClick(e) {
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    const a = b.dataset.act;
+    try { ensureAudio(); } catch (e2) {}
+    if (a === 'close') cplClosePanel();
+    else if (a === 'sel') { const g = +b.dataset.g; CPLS.sel = CPLS.sel === g ? -1 : g; try { playClack(0.12); } catch (e2) {} }
+    else if (a === 'cut') cplUncouple(CPLS.sel);
+    else if (a === 'loco') cplUncoupleLoco();
+    else if (a === 'ease') { cplEase(); cplClosePanel(); }
+    else if (a === 'rr') cplRunRound();
+    else if (a === 'mode') cplSetMode(b.dataset.v);
+    else if (a === 'bp') cplConnectBp();
+    else if (a === 'hbrel') cplHbPlayer(false);
+    else if (a === 'hb') cplHbRake(b.dataset.r);
+    else if (a === 'jtake') cplTakeJob(b.dataset.j);
+    else if (a === 'jcancel') { if (CPLS.jobs.active) { msg('🧰 Job cancelled', 1800); CPLS.jobs.done.push(CPLS.jobs.active.id); CPLS.jobs.active = null; } }
+    CPLS.panelKey = '';
+    if (CPLS.panel) cplRenderPanel(true);
+  }
+  // couplers near the walker: joints of the player train, the gap to a rake, rake ends (hand brake)
+  function cplWorld(s, off, out) { getPointRight(clamp(s, 10, TRACK_LEN - 10), _cpP, _cpT, _cpR); return out.set(_cpP.x + _cpR.x * off, RIDE_Y + 0.95, _cpP.z + _cpR.z * off); }
+  const _cpW = new THREE.Vector3();
+  function cplWalkJoints(px, pz, reach) {
+    const out = [];
+    const P = CPLG.physOrder(centers);
+    for (let g = 0; g < P.length - 1; g++) {
+      const a = P[g], b = P[g + 1];
+      const s = sPos + trainDir * (centers[a] - cplLen(a) / 2 - CPL_GAP / 2);
+      cplWorld(s, cplOffAt(s), _cpW);
+      const d = Math.hypot(_cpW.x - px, _cpW.z - pz);
+      if (d < reach) out.push({ kind: 'cut', g, d, x: _cpW.x, y: _cpW.y, z: _cpW.z, lbl: `${cplVehCode(a, g)} | ${cplVehCode(b, g + 1)}` });
+    }
+    const ext = cplPlayerExt();
+    [1, -1].forEach(sd => {
+      const N = cplNearestOnTrack(sd, ext);
+      if (!N || N.gap > 12) return;
+      const s = sd > 0 ? ext.hi + N.gap / 2 + CPL_GAP / 2 : ext.lo - N.gap / 2 - CPL_GAP / 2;
+      cplWorld(s, cplOffAt(s), _cpW);
+      const d = Math.hypot(_cpW.x - px, _cpW.z - pz);
+      if (d < reach) out.push({ kind: 'ease', R: N.R, gap: N.gap, d, x: _cpW.x, y: _cpW.y, z: _cpW.z, lbl: cplRakeLabel(N.R) });
+    });
+    for (const R of CPLS.rakes) {
+      [R.lo, R.hi].forEach(s => {
+        cplWorld(s, R.off, _cpW);
+        const d = Math.hypot(_cpW.x - px, _cpW.z - pz);
+        if (d < reach) out.push({ kind: 'hb', R, d, x: _cpW.x, y: _cpW.y, z: _cpW.z, lbl: cplRakeLabel(R) });
+      });
+    }
+    return out.sort((a, b) => a.d - b.d);
+  }
+  let cplMarker = null;
+  function cplEnsureMarker() {
+    if (cplMarker) return cplMarker;
+    const g = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.95, depthTest: false }));
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+    ring.renderOrder = dot.renderOrder = 999;
+    g.add(ring); g.add(dot); g.visible = false; g.name = 'cplMarker';
+    scene.add(g);
+    cplMarker = g;
+    return g;
+  }
+  function cplWalkAct() {
+    const J = CPLS && CPLS.walkJ; if (!J) return;
+    if (J.kind === 'cut') cplUncouple(J.g);
+    else if (J.kind === 'ease') cplEase();
+    else if (J.kind === 'hb') cplHbRake(J.R.id);
+    CPLS.uiT = 0;
+  }
+  function cplFrame(rdt) {
+    if (!CPLS) return;
+    const fade = $('cplFade');
+    if (fade) { const f = cplRR ? cplRR.fade : 0; if (fade._f !== f) { fade._f = f; fade.style.opacity = String(f); fade.style.visibility = f > 0.001 ? 'visible' : 'hidden'; } }
+    if (cplMarker && cplMarker.visible) { cplMarker.rotation.y += rdt * 1.6; const k = 1 + Math.sin(simTime * 5) * 0.12; cplMarker.scale.set(k, k, k); }
+    CPLS.uiT -= rdt;
+    if (CPLS.uiT > 0) return;
+    CPLS.uiT = 0.16;
+    if (CPLS.pulseT > 0) CPLS.pulseT -= 0.16;
+    const B = document.body, inMenu = B.classList.contains('inMenu');
+    const FC = window.BR3D_FREECAM, walk = !!(FC && FC.active && FC.mode === 'walk' && camMode === 11);
+    const fcMove = B.classList.contains('fcMove');
+    // desk button
+    const btn = $('cplBtn');
+    if (btn) {
+      let show = running && !inMenu && !fcMove && !cplIsMU() && !(autoPilot && autoPilot.on) && !B.classList.contains('cineMode');
+      let state = 'stand', lbl = 'SHUNT', sub = '';
+      const N = CPLS.near, v = Math.abs(speed), kmh = v * 3.6;
+      if (show) {
+        if (cplRR) { state = 'rr'; lbl = 'RUN-ROUND'; sub = '…'; }
+        else if (N && N.gap < 160 && v >= CPLG.CFG.standMs) {
+          state = kmh <= CPLG.CFG.smoothKmh + 0.4 ? 'ok' : kmh <= CPLG.CFG.firmKmh ? 'warn' : 'bad';
+          lbl = N.gap < 1 ? 'CONTACT' : Math.max(0, Math.round(N.gap)) + ' m'; sub = `≤ 5 km/h · now ${Math.round(kmh)}`;
+        } else if (v < CPLG.CFG.standMs) {
+          const E = cplEaseTarget();
+          if (E) { state = 'ok'; lbl = 'COUPLE'; sub = Math.round(E.gap * 10) / 10 + ' m'; }
+          else sub = CPLS.jobs.active ? 'job' : (CPLS.jobs.offer.length ? 'job!' : (N && N.gap < 60 ? 'rake ' + Math.round(N.gap) + ' m' : ''));
+        } else if (CPLS.panel) { state = 'move'; sub = Math.round(kmh) + ' km/h'; }
+        else show = false;
+      }
+      btn.classList.toggle('hidden', !show);
+      const cls = 'cpl-' + state + (CPLS.pulseT > 0 ? ' pulse' : '');
+      if (btn._c !== cls) { btn._c = cls; btn.className = (show ? '' : 'hidden ') + cls; }
+      else if (!show) btn.className = 'hidden ' + cls;
+      const html = `<i>🔗</i><b>${lbl}</b><small>${sub}</small>`;
+      if (btn._h !== html) { btn._h = html; btn.innerHTML = html; }
+    }
+    if (CPLS.panel) { if (!running || inMenu) cplClosePanel(); else cplRenderPanel(false); }
+    // walk prompt + coupler marker
+    const w = $('cplWalk');
+    let J = null, near = null;
+    if (walk && running && !inMenu && !cplIsMU()) {
+      const cp = camera.position;
+      const list = cplWalkJoints(cp.x, cp.z, 30);
+      near = list[0] || null;
+      J = list.find(x => x.d <= CPLG.CFG.walkReach) || null;
+    }
+    CPLS.walkJ = J;
+    const mk = (near || J) ? cplEnsureMarker() : cplMarker;
+    if (mk) { const t = J || near; mk.visible = !!t; if (t) mk.position.set(t.x, t.y, t.z); }
+    if (w) {
+      let html = '', dis = false;
+      if (J) {
+        const stand = Math.abs(speed) < CPLG.CFG.standMs;
+        if (J.kind === 'cut') { const why = cplCutBlock(); dis = !!why; html = `<i>🔗</i><b>Uncouple here</b><small>${why ? CPLG.esc(why) : CPLG.esc(J.lbl)}</small>`; }
+        else if (J.kind === 'ease') { dis = !stand; html = `<i>🔗</i><b>Couple to rake</b><small>${stand ? (J.gap > CPLG.CFG.easeUpM ? 'move the train within ' + CPLG.CFG.easeUpM + ' m first' : 'gap ' + (Math.round(J.gap * 10) / 10) + ' m — eases up') : 'train moving'}</small>`; if (J.gap > CPLG.CFG.easeUpM) dis = true; }
+        else { const on = J.R.vehicles.some(x => x.userData.cplHb); html = `<i>✋</i><b>Hand brake ${on ? 'OFF' : 'ON'}</b><small>${CPLG.esc(J.lbl)}</small>`; }
+      } else if (walk && near && near.d < 30) html = `<i>🔗</i><b>Coupler ${Math.round(near.d)} m</b><small>walk to the yellow ring</small>`, dis = true;
+      w.classList.toggle('hidden', !html);
+      w.disabled = dis; w.classList.toggle('far', !J);
+      if (w._h !== html) { w._h = html; w.innerHTML = html; }
+    }
+  }
+  cplBuildDom();
+
+  // journey checkpoint hook (core/JourneyCheckpointManager.js registers BR3D_JOURNEY.onEvent)
+  function jHook(kind, info) { try { const J = window.BR3D_JOURNEY; if (J && typeof J.onEvent === 'function') J.onEvent(kind, info || null); } catch (e) { console.warn('[journey] hook failed', e); } }
+  function paxVehicles(trainId) {
+    const spec = TRAINS[trainId]; if (!spec) return [];
+    const plan = stockPlanFor(trainId, spec);
+    return spec.consist.map((c, i) => {
+      const p = plan && plan[i], d = p && PAX_STOCK.get(p.id);
+      if (d) return { stockId: d.id, kind: d.kind, role: d.role, code: d.code, seats: d.seats, loadT: d.loadT, roof: d.roof, traction: d.traction };
+      return { stockId: null, kind: c[3] ? 'loco' : (spec.freight ? 'wagon' : 'coach') };   // no stock data: fallback seats
+    });
+  }
+  function paxSetupRun() {
+    if (!PAX) return;
+    try {
+      const spec = TRAINS[currentTrainId];
+      const D = window.BR3D_U3_DATA.passengerDemand.missions || {};
+      const mM = activeMission !== null ? MISSIONS[activeMission] : null;
+      paxSeed = PAX_SEED_Q != null ? PAX_SEED_Q : ((Math.random() * 4294967296) >>> 0);
+      PAX.setup({ trainId: currentTrainId, freight: !!spec.freight, seed: paxSeed, runId: 'j' + paxSeed.toString(36), vehicles: paxVehicles(currentTrainId),
+        startMul: U7_START ? 0 : (mM && mM.type === 'pass' ? (D.pass && D.pass.startOccupancyMul) : 1),   // UPDATE-06: Full Duty rakes come out of the yard empty
+        cargoStartMul: mM && mM.type === 'cargo' ? (D.cargo && D.cargo.startLoadMul) : 1 });
+      if (PAXV) PAXV.wire(PAX);
+      paxSyncInterior();
+    } catch (e) { console.warn('[pax] setup failed', e); }
+    cabSetupRun();
+    jNewJourney();
+  }
+  function paxOccFor(vi) { try { if (!PAX || !PAX.trainId) return undefined; const c = PAX.coachForVehicle(vi); return c && c.cap ? c.n / c.cap : 0; } catch (e) { return undefined; } }
+  function paxSyncInterior() {
+    try {
+      if (!PAX || !PAXV || interiorCoachIdx < 0) return;
+      const v = vehicles[interiorCoachIdx], g = v && v.userData.interior;
+      if (g) PAXV.syncInterior(g, PAX.coachForVehicle(interiorCoachIdx));
+    } catch (e) { /* interior not built */ }
+  }
+  function paxMissionProgress(m) { if (!PAX) return 0; return m.type === 'cargo' ? PAX.totals.loaded : PAX.totals.boarded; }
+  function paxStationInfo(st) { return { id: String(st.id != null ? st.id : st.idx), term: !!st.term, cat: st.cat, p1: st.p1, bio: st.bio, en: st.en }; }
+  function paxArrive(st) {
+    const mM = activeMission !== null ? MISSIONS[activeMission] : null;
+    const endIdx = trainDir > 0 ? stations.length - 1 : 0;
+    const destIdx = (typeof freeDestIdx === 'number' && Math.sign(freeDestIdx - paxStartIdx) === trainDir) ? freeDestIdx : endIdx;
+    const origin = PAX.visitSeq === 0 && st.idx === paxStartIdx;
+    const terminus = !origin && (st.idx === destIdx || st.idx === endIdx);
+    const ok = PAX.arrive({ visitId: PAX.nextVisitId(st.id != null ? st.id : st.idx), stIdx: st.idx, station: paxStationInfo(st),
+      hour: (gameClock / 60) % 24, nowMin: gameClock, festival: !!IR_THEMES[save.theme].fest, origin, terminus,
+      mission: mM && (mM.type === 'pass' || mM.type === 'cargo') ? { type: mM.type, tgt: mM.tgt } : null });
+    if (ok) { doorsOpen = true; updateCabDeskUI(); jHook('arrival', { st: st.idx }); }
+    return ok;
+  }
+  function paxPay(s, st) {
+    if (!s || s.paid) return;
+    s.paid = true;
+    score += s.pts || 0;
+    const jFirst = jOnce('pay.' + (s.visitId || 'x'), 0, s.xp | 0);   // I17: career XP / stats once per visit, also across a resume
+    if (s.freight) {
+      if (s.complete) {
+        msg(`📦 ${st.en}: unloaded ${s.unloaded} t, loaded ${s.loaded} t — ${s.tonnage} / ${s.cap} t aboard. Depart when ready.`);
+        announce(`Freight loading complete at ${st.en}, ${st.stCode === 'JH' ? 'Jharkhand' : 'Bihar'}.`);
+      } else msg(`📦 Left ${st.en} early — ${s.left} t not loaded`, 3200);
+    } else {
+      if (jFirst) save.stats.boarding = (save.stats.boarding || 0) + (s.boarded || 0);   // real boardings (v4.5 counted platform walk animations)
+      if (s.complete) msg(`🚉 ${st.en}: ${s.boarded} boarded, ${s.alighted} alighted — ${s.count} / ${s.cap} aboard${s.leftOnPlatform ? ` · ${s.leftOnPlatform} could not fit` : ''}`);
+      else msg(`🚪 Left ${st.en} before the exchange finished — ${s.leftBehind} left behind${s.overcarried ? `, ${s.overcarried} carried past their stop` : ''}`, 3600);
+    }
+    if (s.xp > 0 && jFirst) { save.xp = (save.xp || 0) + s.xp; }
+  }
+  function paxUpdate(dt, stopped, st) {
+    const ev = PAX.update(dt, stopped);
+    for (const e of ev) {
+      if (e.type === 'complete') { paxPay(e.summary, st); departWindow = 14.0; jHook('boarded', { st: st.idx }); }
+    }
+    if (ev.length || (PAX.busy && stopped)) paxSyncInterior();
+  }
   let gameClock = 360;
   let delayMin = 0;
   let delayTimer = rand(45, 90);
@@ -8109,6 +10598,7 @@
   };
   let emgInfo = null;
   function triggerEmg(code, why) {
+    try { if (PAX && running && !PAX.freight) PAX.adjust(window.BR3D_U3_DATA.passengerDemand.satisfaction.emergencyBrake, 'emergency brake'); } catch (e) {}
     emgBrake = true; throttleNotch = 0; assistPct = 0;
     try { disengageCruise('emergency brake'); } catch (e) {}
     const r = EMG_REASONS[code] || { t: 'Emergency brake', fix: 'Wait for the train to stop, then tap “Release brake”.' };
@@ -8209,6 +10699,7 @@
   function msg(text, ms = 3200) {
     const el = $('toast');
     if (!el) return;
+    if (_liteOn && typeof text === 'string') text = text.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '');
     el.textContent = text;
     el.classList.add('show');
     if (toastTimeout) clearTimeout(toastTimeout);
@@ -8387,7 +10878,7 @@
     for (const jn of JUNCTIONS) {
       if (jn.dir !== trainDir) continue;
       if (playerYard && playerYard.st === jn.st) continue;
-      const rel = (yardAnchor(jn.st, m, jn.e) - sPos) * trainDir;
+      const rel = (yardAnchor(jn.st, m, jn.e) - cplHeadS()) * trainDir;
       if (rel > -2 && rel < bestRel) { bestRel = rel; best = jn; }
     }
     return best;
@@ -8399,6 +10890,7 @@
   function isDivergingNo(jn, no) { return Math.abs(jn.st.yard.offs[no - 1] - playerMain()) > 0.5; }
   function trackState(jn, no) {
     const o = jn.st.yard.occ[no];
+    if (o && o.cplRake && routeNext && routeNext.jn === jn && routeNext.no === no) return { free: true, by: o, callOn: true };   // UPDATE-05 calling-on
     if (o && o !== PLAYER_TOKEN) return { free: false, by: o };
     return { free: true, by: null };
   }
@@ -8432,6 +10924,7 @@
     if (!jn) { msg('🚫 No station ahead to route into.'); return false; }
     const Y = jn.st.yard;
     no = clamp(no | 0, 1, Y.n);
+    routeNext = { jn, no };   // UPDATE-05: an explicit request may call on into a rake's track
     const stt = trackState(jn, no);
     if (!stt.free) {
       msg(`🔒 Track ${no} at ${jn.st.en} is occupied by ${occLabel(stt.by)} — pick another track or wait at the signal.`, 3600);
@@ -8444,6 +10937,7 @@
       const div = isDivergingNo(jn, no);
       msg(`🎛 Track ${no} selected for ${jn.st.en}${div ? ` · points ≤ ${POINTS_KMH} km/h` : ' · straight through'}`, 3200);
       announce(`Track ${no} set for ${jn.st.en}.`);
+      if (stt.callOn) msg(`🟡 Calling-on: track ${no} at ${jn.st.en} holds a ${occLabel(stt.by)} — enter at caution and couple at ≤ 5 km/h`, 4600);
     }
     updateCabDeskUI();
     if (routePanelOn) renderRoutePanel();
@@ -8498,7 +10992,7 @@
   }
   function playerAspect(jn) {
     if (!(playerGrant && playerGrant.jn === jn)) return 'r';
-    return isDivergingNo(jn, playerGrant.no) ? 'y' : 'g';
+    return isDivergingNo(jn, playerGrant.no) || cplRakeOnTrack(jn.st, playerGrant.no) ? 'y' : 'g';
   }
   // which turnouts must lie reverse for a path from main m (end e) to offset o
   function throwFor(st, m, e, o, set) {
@@ -8518,7 +11012,7 @@
       const want = wantedTrack(jnP);
       if (playerGrant && (playerGrant.jn !== jnP || playerGrant.no !== want)) releasePlayerGrant();
       if (playerGrant) { const o = jnP.st.yard.occ[playerGrant.no]; if (o && o !== PLAYER_TOKEN) playerGrant = null; }
-      const toSig = (jnP.sigS - sPos) * trainDir;
+      const toSig = (jnP.sigS - cplHeadS()) * trainDir;
       if (!playerGrant && toSig < 1500) {
         const stt = trackState(jnP, want);
         const m = playerMain();
@@ -8542,7 +11036,7 @@
     }
     // 2b) Kavach target-distance braking: never let the player run a red signal
     if (jnP && jnP.aspect === 'r' && !kavachLock) {
-      const toSig = (jnP.sigS - sPos) * trainDir, v = Math.abs(speed);
+      const toSig = (jnP.sigS - cplHeadS()) * trainDir, v = Math.abs(speed);
       const need = v * v / (2 * 0.55) + v * 2 + 25;
       if (toSig > 0 && v > 0.8 && toSig < need) {
         if (!jnP._kv) { jnP._kv = true; msg(`🛡 Kavach: red signal for ${jnP.st.en} in ${Math.round(toSig)} m — braking.`, 3600); playClack(0.3); }
@@ -8591,7 +11085,7 @@
     }
     // 5) teach the system: open the track picker when a station approaches
     if (jnP && running && !routePanelOn && !jnP.autoShown) {
-      const rel = (jnP.sigS - sPos) * trainDir;
+      const rel = (jnP.sigS - cplHeadS()) * trainDir;
       if (rel < 1400 && rel > 60) {
         jnP.autoShown = true;
         toggleRoutePanel(true);
@@ -8614,7 +11108,8 @@
       if (jn.dir !== trainDir) continue;
       if (playerYard && playerYard.st === jn.st) continue;
       const sA = yardAnchor(jn.st, m, jn.e);
-      if (!((prevS - sA) * trainDir < 0 && (sPos - sA) * trainDir >= 0)) continue;
+      const _hc = trainDir * cplMaxC();   // UPDATE-05: the leading vehicle runs over the points first
+      if (!((prevS + _hc - sA) * trainDir < 0 && (sPos + _hc - sA) * trainDir >= 0)) continue;
       const st = jn.st, Y = st.yard;
       let no;
       if (playerGrant && playerGrant.jn === jn) no = playerGrant.no;
@@ -8664,7 +11159,7 @@
       const m2 = dirMain(d);
       if ((!laneTrans || !laneTrans.exit) && Math.abs(playerSideOff - o) < 0.3 && Math.abs(o - m2) > 0.5) {
         const ex = ladderExit(st, m2, d, o);
-        if ((prevS - ex.s0) * d < 0 && (sPos - ex.s0) * d >= 0) {
+        if ((prevS + d * cplMaxC() - ex.s0) * d < 0 && (sPos + d * cplMaxC() - ex.s0) * d >= 0) {
           ex.exit = true;
           if (laneTrans) { ex.prev = laneTrans; laneTrans.prev = null; }
           laneTrans = _tagPath(ex, st, m2, d, o);
@@ -8677,7 +11172,7 @@
     }
     // whole train beyond this end's outer points -> track released
     const tail = playerTailS();
-    const out = (e) => (Math.min((sPos - (st.s + e * Y.Emax)) * e, (tail - (st.s + e * Y.Emax)) * e)) > 0;
+    const out = (e) => (Math.min((cplHeadS() - (st.s + e * Y.Emax)) * e, (tail - (st.s + e * Y.Emax)) * e)) > 0;
     if (out(1) || out(-1)) {
       if (Y.occ[playerYard.no] === PLAYER_TOKEN) Y.occ[playerYard.no] = null;
       playerYard = null;
@@ -8696,9 +11191,10 @@
   function stopTol() { return STOP_TOL[gameDiff()]; }
   function trainExt() {
     const spec = TRAINS[currentTrainId];
-    const head = spec.consist[0][0] / 2, last = spec.consist[spec.consist.length - 1][0];
-    const tail = (centers.length ? -centers[centers.length - 1] : 0) + last / 2;
-    return { head, tail, len: head + tail };
+    if (!centers.length) { const h = spec.consist[0][0] / 2; return { head: h, tail: h, len: 2 * h }; }
+    let hi = -Infinity, lo = Infinity;   // UPDATE-05: real extremes of the live consist (vehicle 0 = loco at centre 0)
+    for (let i = 0; i < centers.length; i++) { const e = cplConsist[i] || spec.consist[i] || spec.consist[spec.consist.length - 1], h = e[0] / 2; if (centers[i] + h > hi) hi = centers[i] + h; if (centers[i] - h < lo) lo = centers[i] - h; }
+    return { head: hi, tail: -lo, len: hi - lo };
   }
   function playerTrackAt(st) {
     if (!st || !st.yard) return 1;
@@ -8800,8 +11296,9 @@
     let dTxt, mTxt, cls;
     if (S.inZone && stopped) {
       dTxt = '✅ Correctly positioned';
-      mTxt = boardedHere ? (spec.freight ? 'Loading complete — depart when ready' : 'Boarding complete — depart when ready')
-        : (spec.freight ? 'Wagon loading available' : 'Passenger boarding available');
+      const pTxt = PAX && PAX.visit ? window.BR3D_GAMEPLAY.PassengerVisuals.phaseText(PAX) : '';
+      mTxt = pTxt || (boardedHere ? (spec.freight ? 'Loading complete — depart when ready' : 'Boarding complete — depart when ready')
+        : (spec.freight ? 'Wagon loading available' : 'Passenger boarding available'));
       cls = 'ok';
     } else if (S.d >= 0) {
       dTxt = S.inZone ? `In zone · ${Math.round(S.d)} m to centre — stop now` : `Stop in ${S.d >= 100 ? Math.round(S.d / 10) * 10 : Math.round(S.d)} m`;
@@ -8819,11 +11316,12 @@
   }
 
   function resetRunState(startStIdx = 0, faceDir = 1) {
+    u7Kill();   // UPDATE-06: any new run ends a Full Duty
     sPos = clamp(stations[startStIdx].s, 55, TRACK_LEN - 55);
     prevS = sPos;
     speed = 0;
     trainDir = faceDir;
-    reverserDir = faceDir;
+    reverserDir = 1;   // UPDATE-05: relative to the cab
     playerLaneIdx = faceDir >= 0 ? 1 : 2;
     playerSideOff = dirMain(faceDir);
     targetSideOff = playerSideOff;
@@ -8841,7 +11339,7 @@
     energyKwh = 0;
     totalDist = 0;
     score = 0;
-    passengers = 0;
+    paxStartIdx = startStIdx; paxSetupRun();   // UPDATE-03 I14 (was: passengers = 0)
     // UPDATE-01: a new journey starts at the theme / custom time with a fresh
     // timetable (v4.3 forced 06:00 here and inherited the previous lateness)
     gameClock = save.startClock != null ? save.startClock : IR_THEMES[save.theme].clock;
@@ -8922,6 +11420,7 @@
     resetRunState(mFromIdx, dir);
     resetLevelRuntime();
     activeMission = idx;
+    paxSetupRun();   // UPDATE-03 I14: mission load profile (lighter start, boarded-based progress)
     // build speed-restricted zones
     (m.zones || []).forEach(z => {
       const s0 = lvlS(z.a), s1 = lvlS(z.b);
@@ -8947,15 +11446,17 @@
     resetRunState(freeOriginIdx, dir);
     resetLevelRuntime();
     activeMission = null;
+    paxSetupRun();
     closeAllMenus();
     running = true;
     const origSt = stations[freeOriginIdx];
     const destSt = stations[freeDestIdx];
-    msg(`🚂 Free Drive: ${origSt.en} (${origSt.stCode}) → ${destSt.en} (${destSt.stCode})`, 4000);
+    msg(`🚂 Free Drive: ${origSt.en} (${u6Code(origSt)}) → ${destSt.en} (${u6Code(destSt)})`, 4000);
     triggerStationPA(origSt, 'depart');
   }
 
   function finishMission(success, reasonText) {
+    jDone = true; jHook('complete');   // I17: a finished level is not resumable
     if (activeMission === null) return;
     running = false;
     const idx = activeMission;
@@ -9056,9 +11557,9 @@
       curProg = clamp(totalSpan - Math.abs(sPos - targetS), 0, totalSpan);
       maxProg = totalSpan;
     } else if (m.type === 'pass' || m.type === 'cargo') {
-      curProg = passengers;
+      curProg = paxMissionProgress(m);   // I14: boarded (pass) / loaded tonnes (cargo) this run, never the start load
       maxProg = m.tgt;
-      if (passengers >= m.tgt) { finishMission(true, ''); return; }
+      if (curProg >= m.tgt && !(PAX && PAX.busy)) { finishMission(true, ''); return; }
     } else if (m.type === 'dist') {
       curProg = mDist;
       maxProg = m.tgt;
@@ -9197,6 +11698,7 @@
     msg(`Ⓢ Cruise locked at ${cruiseKmh} km/h — throttle/brake keys trim the set point.`, 3800);
   }
   function step(dt) {
+    if (cplStep(dt)) return;   // UPDATE-05: run-round animation owns the step; ease-up / brake test / warnings
     const spec = TRAINS[currentTrainId];
     const MAXF = spec.max;
     const MAXR = spec.rev;
@@ -9258,13 +11760,18 @@
 
     const isElectric = !spec.diesel;
     const powerAvailable = isElectric ? pantoRaised : true;
-    const thrCmd = (powerAvailable && reverserDir !== 0 && !emgBrake && brakeNotch === 0 && throttleNotch > 0)
+    const thrCmd = (powerAvailable && reverserDir !== 0 && !emgBrake && brakeNotch === 0 && throttleNotch > 0 && !cplNoPower)
       ? (throttleNotch / 8)
       : 0;
     // Heavy traction: power builds over ~1.5-2.5 s per notch and fades when cut, like a real loco
     if (thrCmd > thrResp) thrResp = Math.min(thrCmd, thrResp + 0.72 * dt);
     else thrResp = Math.max(thrCmd, thrResp - 1.7 * dt);
-    const thrFactor = thrResp;
+    if (CAB) {   // I13 speed assist (hysteresis: cut 2 km/h over the PSR, restore under it)
+      const sa = CAB.speedAssist(Math.abs(speed) * 3.6, psrNowKmh(_hudNearD), cabSpeedCut);
+      if (sa.cut && !cabSpeedCut) { msg('🚦 Speed assist: traction cut — over the permitted speed', 2400); try { playChime(); } catch (e) {} }
+      cabSpeedCut = sa.cut; cabSpeedWarn = sa.warn;
+    }
+    const thrFactor = cabSpeedCut ? 0 : thrResp;
     // Air-brake lag: brake cylinders fill gradually (freight rakes slower), release even slower
     const brakeCmd = emgBrake ? 1 : brakeNotch / 5;
     if (brakeCmd > brakeApp) brakeApp = Math.min(brakeCmd, brakeApp + (emgBrake ? 0.8 : (spec.freight ? 0.22 : 0.4)) * dt);
@@ -9289,7 +11796,7 @@
     if (brakeApp > 0) {
       // Realistic train deceleration: full service ~1.0-1.3 m/s^2, emergency ~1.5. A 400 t
       // rake needs hundreds of metres to stop - plan ahead, exactly like real driving.
-      const decel = brakeApp * (emgBrake ? 1.55 : (spec.freight ? 0.9 : 1.22)) * wetGrip;
+      const decel = brakeApp * (emgBrake ? 1.55 : (spec.freight ? 0.9 : 1.22)) * wetGrip * cplBrakeMul;
       speed = curMag <= decel * dt ? 0 : speed - dirSign * decel * dt;
       if (pantoRaised && curMag > 3) {
         energyKwh = Math.max(0, energyKwh - 0.18 * brakeApp * dt);
@@ -9299,7 +11806,7 @@
         speed -= dirSign * 0.85 * dt;
       } else {
         const slipFactor = wheelSlip ? 0.35 : 1.0;
-        const power = ACCEL * 0.6 * thrFactor * wetGrip * slipFactor * (1 - curMag / (maxAllowed + 1.5)) + 0.03 * thrFactor;
+        const power = ACCEL * cplPowerMul * 0.6 * thrFactor * wetGrip * slipFactor * (1 - curMag / (maxAllowed + 1.5)) + 0.03 * thrFactor;
         speed += reverserDir * power * dt;
         energyKwh += 0.45 * thrFactor * dt;
       }
@@ -9314,6 +11821,7 @@
     if (!emgBrake && brakeNotch === 0) {
       speed -= trainDir * gradSlope * 9.81 * 0.35 * dt;
     }
+    if (cplDrag > 0) { const _hd = cplDrag * dt; speed = Math.abs(speed) <= _hd ? 0 : speed - Math.sign(speed) * _hd; }   // UPDATE-05 hand brakes on
     speed = clamp(speed, -MAXR, MAXF + 2);
 
     const jerk = Math.abs(speed - prevSpeed) / Math.max(0.01, dt);
@@ -9322,6 +11830,7 @@
     } else {
       comfortScore = Math.min(100, comfortScore + 0.4 * dt);
     }
+    if (PAX && running) PAX.tick(dt, { comfort: comfortScore, comfortBonus: paxComfortBonus });
 
     if (doorsOpen && Math.abs(speed) > 1.2) {
       doorsOpen = false;
@@ -9379,7 +11888,7 @@
       playerSideOff = laneOffsetAt(laneTrans, sPos);
       // stay in traverse mode until the REARMOST coach has cleared the points,
       // otherwise rear cars would snap across while the loco is already on the new track
-      const tailC = centers.length ? centers[centers.length - 1] : 0;
+      const tailC = cplMinC();
       const tailS = sPos + trainDir * (tailC - 9);
       if ((tailS - laneTrans.s1) * trainDir >= 0) { playerSideOff = laneTrans.to; laneTrans = null; }
     }
@@ -9413,10 +11922,12 @@
     sPos += trainDir * ds;
     totalDist += Math.abs(ds);
     mDist += Math.abs(ds);
+    cplContact(dt);   // UPDATE-05: automatic coupling on contact with a standing rake
     checkJunctionCrossing();
 
     // STAGE 2: leave the yard over the exit ladder; release the track behind the train
     updatePlayerYardExit();
+    u7Tick(dt);   // UPDATE-06 Full Duty
     mElapsed += dt;
 
     if (sPos <= 50 || sPos >= TRACK_LEN - 50) {
@@ -9427,9 +11938,12 @@
         const destName = `${endSt.en} (${endSt.stCode === 'JH' ? 'Jharkhand' : 'Bihar'})`;
         msg(`🏁 Journey complete! Welcome to ${destName}. Tap Reverse to head back.`, 6000);
         announce(`Journey complete. Welcome to ${destName}.`);
-        save.stats.journeys = (save.stats.journeys || 0) + 1;
-        save.stats.distKm = (save.stats.distKm || 0) + totalDist / 1000;
-        award(modeSession ? 120 : 60, 25, 'Journey complete');
+        if (jOnce('end.' + endSt.idx, modeSession ? 120 : 60, 25)) {
+          save.stats.journeys = (save.stats.journeys || 0) + 1;
+          save.stats.distKm = (save.stats.distKm || 0) + totalDist / 1000;
+          award(modeSession ? 120 : 60, 25, 'Journey complete');
+        }
+        if (!autoPilot.endless) { jDone = true; jHook('complete'); }
         unlockAch('first');
         evaluateAch();
       }
@@ -9492,10 +12006,10 @@
 
     if (nextD > 90 && nextD < 240 && !nextSt.announcedApproach) {
       nextSt.announcedApproach = true;
-      triggerStationPA(nextSt, 'approach');
+      if (!CAB || !CAB.caps.pax || CAB.state.announcements) triggerStationPA(nextSt, 'approach');   // I13 Auto PA
     } else if (nextD > 60 && nextD < 200 && Math.abs(speed) > 14 && passedWarnSt !== nextSt.idx) {
       passedWarnSt = nextSt.idx;
-      msg(`⚠️ Slow down — ${nextSt.en} (${nextSt.stCode}) ahead!`);
+      msg(`⚠️ Slow down — ${nextSt.en} (${u6Code(nextSt)}) ahead!`);
     }
 
     const _tolMiss = stopTol() + 45;
@@ -9503,7 +12017,7 @@
       const sMiss = stopTargetS(st, trainDir) + trainDir * _tolMiss;
       const prevRel = (prevS - sMiss) * trainDir;
       const curRel = (sPos - sMiss) * trainDir;
-      if (prevRel <= 0 && curRel > 0 && Math.abs(speed) > 3 && lastStVisited !== st.idx) {
+      if (prevRel <= 0 && curRel > 0 && Math.abs(speed) > 3 && lastStVisited !== st.idx && !u7NoMiss(st)) {
         lastStVisited = st.idx;
         // in multi-stop campaign levels only judged halts matter; free drive penalises every skip
         if (lvlChain) {
@@ -9521,9 +12035,16 @@
     });
 
     const SSa = updateStopState();
-    if (SSa && SSa.inZone) {
+    if (SSa && SSa.inZone && u7StopOk(SSa)) {   // UPDATE-06: held during Full Duty yard work
       const nearSt = SSa.st, nearD = Math.abs(SSa.d);
-      if (Math.abs(speed) < 0.4) {
+      const stoppedHere = Math.abs(speed) < 0.4;
+      // UPDATE-03 I14: Arrived → exiting → boarding → complete → ready; one exchange per visit id
+      if (PAX && stoppedHere && !(PAX.visit && PAX.visit.stIdx === nearSt.idx)) {
+        if (PAX.visit) PAX.leave();
+        paxArrive(nearSt);
+      }
+      if (PAX) paxUpdate(dt, stoppedHere, nearSt);
+      if (stoppedHere) {
         if (!boardedHere) {
           stopTimer += dt;
           if (stopTimer < 3.0) {
@@ -9533,7 +12054,7 @@
           } else {
             boardedHere = true;
             lastStVisited = nearSt.idx;
-            departWindow = 14.0;
+            departWindow = PAX ? (PAX.exchangeDone ? 14.0 : 0) : 14.0;   // I14: the departure window opens when the exchange completes
             doorsOpen = true;
             const hhA = String(Math.floor(gameClock / 60) % 24).padStart(2, '0');
             const mmA = String(Math.floor(gameClock % 60)).padStart(2, '0');
@@ -9545,6 +12066,7 @@
             if (REGIONAL_RUN && !regionalDone && (nearSt.id === regionalDestId || (nearSt.idx === stations.length - 1 && !regionalDestId))) {
               regionalDone = true;
               score += 300;
+              jDone = true; jHook('complete');   // I17: nothing left to resume
               const oSt = stations[0], dSt = nearSt;
               msg(`🎉 Regional journey complete: ${oSt.en} → ${dSt.en}! +300 pts · Pause → menu to plan another route`, 6500);
               announce(`Regional journey complete. Welcome to ${dSt.en}, ${dSt.stCode === 'JH' ? 'Jharkhand' : 'Bihar'}.`);
@@ -9557,6 +12079,7 @@
                 row.actual = ttNow();
                 delayMin = Math.max(0, Math.round(lateBy));
                 const tol = TT_MODES[TT.mode].tolMin;
+                if (PAX && !PAX.freight) { const SD = window.BR3D_U3_DATA.passengerDemand.satisfaction; PAX.adjust(lateBy <= tol ? SD.onTime : SD.late, 'punctuality'); }
                 if (lateBy <= tol) {
                   score += 100;
                   msg(lateBy < -1.5 ? `✅ Early at ${nearSt.en} (${Math.round(-lateBy)} min) — wait for departure time. +100 pts` : `✅ On time at ${nearSt.en}! +100 pts`);
@@ -9566,23 +12089,12 @@
               }
             }
 
-            const mM = activeMission !== null ? MISSIONS[activeMission] : null;
-            if (spec.freight) {
-              const tons = (mM && mM.type === 'cargo') ? Math.ceil(mM.tgt / 3) : randi(90, 220);
-              passengers += tons;
-              score += tons * 2;
-              msg(`📦 Loaded ${tons} tons at ${nearSt.en}! Depart when ready.`);
-              announce(`Freight loading complete at ${nearSt.en}, ${nearSt.stCode === 'JH' ? 'Jharkhand' : 'Bihar'}.`);
-            } else {
-              const alight = randi(0, Math.min(passengers, 25));
-              const festMul = IR_THEMES[save.theme].fest ? 1.5 : 1;
-              const hh24 = (gameClock / 60) % 24;
-              const rushMul = (hh24 > 7.5 && hh24 < 11) || (hh24 > 16.5 && hh24 < 20.5) ? 1.35 : (hh24 > 22.5 || hh24 < 5) ? 0.35 : 1;
-              const board = (mM && mM.type === 'pass') ? Math.ceil(mM.tgt / 4) + alight : Math.round(randi(6, 16) * festMul * rushMul);
-              passengers = clamp(passengers - alight + board, 0, Math.max(240, (mM && mM.type === 'pass') ? mM.tgt + 60 : 240));
-              score += board * 10 + alight * 5;
+            // I14: the passenger / cargo exchange itself runs in paxUpdate (gameplay/PassengerManager.js)
+            if (!spec.freight && (!CAB || CAB.state.announcements)) {
               triggerStationPA(nearSt, 'arrive');
+              if (PAX && CAB) PAX.adjust(window.BR3D_U3_DATA.cabControls.climate.announceBonus, 'announcements');   // informed passengers
             }
+            jemArrival = { idx: nearSt.idx, bio: nearSt.bio };
           }
         } else if (departWindow > 0) {
           departWindow -= dt;
@@ -9593,12 +12105,19 @@
         score += 50;
         msg('⏱ On-time departure bonus! +50 pts');
       }
+      if (PAX && PAX.visit) {   // left the platform: close the visit (left-behind / over-carried if early)
+        const st0 = stations[PAX.visit.stIdx] || { en: PAX.visit.stName };
+        paxPay(PAX.leave(), st0);
+        jHook('departed', { st: st0.idx });
+      }
       stopTimer = 0;
       boardedHere = false;
       departWindow = 0;
     }
 
     updateTrainAudio(dt);
+    try { cabFrame(dt, spec); } catch (e) { if (!cabFrame._err) { cabFrame._err = true; console.warn('[cab] frame failed', e); } }
+    if (running && jId && !jDone) { if (jPendingStart) { jPendingStart = false; jHook('start'); } else jHook('tick'); }
     checkMissionStep(dt);
 
     // hand-off to the per-frame HUD layer (throttled, change-detected)
@@ -9641,13 +12160,26 @@
     return null;
   }
   function ttPunctuality() {
+    const q = ttPunctuality0();
+    if (PAX && PAX.phase === 'departed' && q.code !== 'arr' && q.code !== 'exit' && q.code !== 'board' && q.code !== 'done' && q.code !== 'ready') {
+      q.base = q.code; q.code = 'dep'; q.text = `🚆 DEPARTED${PAX.departedSt ? ' ' + PAX.departedSt : ''}`;
+    }
+    return q;
+  }
+  function ttPunctuality0() {
     const out = { code: 'ok', text: '⏱ On time', row: null, st: null, eta: null, lateMin: 0 };
     // at a platform: ARRIVED → BOARDING → READY FOR DEPARTURE
     const here = stopState && stopState.st && stopState.inZone && Math.abs(speed) < 0.4 ? stopState.st : null;
-    if (here && (stopTimer > 0 || boardedHere)) {
+    const ph = PAX ? PAX.phase : null, fr = !!(PAX && PAX.freight);
+    if (here && (stopTimer > 0 || boardedHere || (PAX && PAX.visit))) {
       const row = TT.byIdx.get(here.idx);
       out.row = row && row.arr != null ? row : null; out.st = here;
-      if (!boardedHere) {
+      if (PAX && PAX.visit && !PAX.exchangeDone) {   // I14 exchange states
+        if (ph === 'exiting') { out.code = 'exit'; out.text = fr ? '📦 UNLOADING' : '🚶 PASSENGERS EXITING'; }
+        else if (ph === 'boarding') { out.code = 'board'; out.text = fr ? '📦 LOADING' : '🚶 PASSENGERS BOARDING'; }
+        else { out.code = 'arr'; out.text = '🟦 ARRIVED'; }
+      } else if (PAX && ph === 'complete') { out.code = 'done'; out.text = fr ? '✅ LOADING COMPLETE' : '✅ BOARDING COMPLETE'; }
+      else if (!PAX && !boardedHere) {
         if (stopTimer < 1.2) { out.code = 'arr'; out.text = '🟦 ARRIVED'; }
         else { out.code = 'board'; out.text = '🚶 BOARDING'; }
       } else {
@@ -9700,14 +12232,15 @@
     const nextSt = _hudNextSt || stations[0];
     const nextD = _hudNextD, nearD = _hudNearD;
 
-    _setTxt('nextStName', `${nextSt.en} (${nextSt.hi}) · ${nextSt.stCode}`);
+    _setTxt('nextStName', `${nextSt.en} (${nextSt.hi}) · ${u6Code(nextSt)}`);
     _setTxt('nextStDist', `${Math.round(nextD)} m`);
     updateStopMarker();
     updateStopPanel(spec);
     _setStyleW('routeProg', `${clamp((sPos / TRACK_LEN) * 100, 0, 100)}%`);
 
     _setTxt('hudScore', `⭐ ${score}`);
-    _setTxt('hudPass', spec.freight ? `📦 ${passengers} t` : `🧍 ${passengers}`);
+    if (PAX && PAX.trainId) { _setTxt('hudPass', window.BR3D_GAMEPLAY.PassengerVisuals.pillText(PAX)); if (PAXV) PAXV.render(); }
+    else _setTxt('hudPass', spec.freight ? '📦 0 t' : '🧍 0');
     _setTxt('hudDist', `🛤️ ${(totalDist / 1000).toFixed(1)} km`);
 
     _setTxt('zonePill', `📍 ${landscapeAt(sPos).name}`);
@@ -9727,8 +12260,9 @@
         if (rpH) { rpH.classList.remove('hidden'); rpH.classList.toggle('warn', !granted && !!jnH._wait); }
       } else if (rpH) rpH.classList.add('hidden');
     }
-    const psrKmh = playerInLoop() ? POINTS_KMH : (laneTrans ? POINTS_KMH : (nearD < 250 ? 75 : Math.round(MAXF * 3.6)));
-    _setTxt('psrPill', `🪧 PSR: ${psrKmh}`);
+    const psrKmh = psrNowKmh(nearD);
+    _setTxt('psrPill', `🪧 PSR: ${psrKmh}${cabSpeedWarn ? ' ⚠' : ''}`);
+    { const pp = document.getElementById('psrPill'); if (pp && pp.classList.contains('warn') !== cabSpeedWarn) pp.classList.toggle('warn', cabSpeedWarn); }
 
     const kmh = Math.round(Math.abs(speed) * 3.6);
     _setTxt('spdVal', speed < -0.2 ? `R${kmh}` : `${kmh}`);
@@ -9981,7 +12515,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     // speed shake: subtle high-frequency vibration that grows with speed.
     // UPDATE-01 (I05): scaled by the Camera vibration setting (0–100 %, default
     // 10 %; 100 % = the v4.3 amplitude) and fully off with Reduced motion.
-    const spdShake = spdRatio * spdRatio * 0.13 * camVib();
+    const spdShake = spdRatio * spdRatio * 0.13 * camVib() + (save.reducedMotion ? 0 : cplJolt * Math.min(1, cplJolt * 5));   // + UPDATE-05 coupling jolt
     camera.position.copy(camPos).add(_camShake.set(
       Math.sin(simTime * 43.0) * spdShake,
       Math.sin(simTime * 37.0) * spdShake * 0.6,
@@ -10280,7 +12814,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
       if (rel > -back - len && rel < ahead + len) drawTrain(pr.st.s + len / 2, 1, len, Y.offs[pr.no - 1], '#94a3b8');
     });
     // 7) the player: train body + heading arrow at the loco
-    const tlen = centers.length ? Math.abs(centers[centers.length - 1]) + 10 : 120;
+    const tlen = centers.length ? Math.max(Math.abs(cplMinC()), cplMaxC()) + 10 : 120;
     drawTrain(sNow, trainDir, tlen, playerSideOff, '#4ade80');
     getPointRight(sNow, _mmP, _mmT, _mmR);
     const hx = X(_mmP.x + _mmR.x * playerSideOff * k, _mmP.z + _mmR.z * playerSideOff * k), hy = Yc(_mmP.x + _mmR.x * playerSideOff * k, _mmP.z + _mmR.z * playerSideOff * k);
@@ -10374,7 +12908,8 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
 
     if (wiperOn && camMode === 1 && running) {
       $('wiperBlade').style.display = 'block';
-      const ang = Math.sin(simTime * 5.2) * 52;
+      cabWiperPh += (CAB ? cabWiperRate : 5.2) * dt;
+      const ang = Math.sin(cabWiperPh) * 52;
       $('wiperBlade').style.transform = `translateX(-50%) rotate(${ang}deg)`;
     } else {
       $('wiperBlade').style.display = 'none';
@@ -10846,6 +13381,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
         ? `Mission ${activeMission + 1}: ${MISSIONS[activeMission].t}`
         : `Free Drive · ${TRAINS[currentTrainId].name}`;
       showScreen('pauseMenu');
+      jHook('pause');
     } else if (!$('pauseMenu').classList.contains('hidden')) {
       closeAllMenus();
       running = true;
@@ -10859,7 +13395,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     if (activeMission !== null) startMission(activeMission);
     else startFreeDrive();
   });
-  onClick('btnPauseToMain', () => { running = false; showScreen('scrMain'); });
+  onClick('btnPauseToMain', () => { jHook('menu'); running = false; showScreen('scrMain'); });
 
   onClick('btnNextMis', () => {
     if (activeMission === null) return;
@@ -10872,19 +13408,21 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   onClick('btnResToMain', () => { activeMission = null; showScreen('scrMain'); });
 
   function toggleHeadlight() {
+    if (CAB) { CAB.cycle('extLights'); return; }   // I13: Off → Dim → Bright (Cab Tools · Lighting)
     headlightOn = !headlightOn;
     if (headlight) headlight.intensity = headlightOn ? 2.2 : 0;
     msg(headlightOn ? '💡 Headlight ON' : '💡 Headlight OFF');
   }
 
   function turnaroundTrain() {
+    if (cplRR) return;
     if (Math.abs(speed) > 1.5) {
       msg('⚠️ Stop train before turnaround!');
       return;
     }
     centers = centers.map(c => -c);
     trainDir = -trainDir;
-    reverserDir = trainDir;
+    reverserDir = 1;   // UPDATE-05: the reverser is relative to the cab — the new leading end drives FWD
     speed = 0;
     throttleNotch = 0;
     updateCabDeskUI();
@@ -10977,6 +13515,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     msg(sanderOn ? '⏳ Rail Sander ACTIVE (High Adhesion)' : '⏳ Rail Sander OFF');
   });
   onClick('tagWiper', () => {
+    if (CAB) { CAB.cycle('wipers'); return; }
     wiperOn = !wiperOn;
     updateCabDeskUI();
     msg(wiperOn ? '🧹 Cab Wipers ON' : '🧹 Cab Wipers OFF');
@@ -11018,7 +13557,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   });
   onClick('btnReset', resetToNearestStation);
   onClick('btnTurn', turnaroundTrain);
-  onClick('btnLight', toggleHeadlight);
+  if (!CAB) onClick('btnLight', toggleHeadlight);   // I13: the Lighting group's Headlights control (same #btnLight) is wired by the Cab Tools delegate
   onClick('btnFlasher', () => {
     flasherOn = !flasherOn;
     msg(flasherOn ? '🚨 Roof Amber Emergency Flasher ON' : '🚨 Roof Amber Emergency Flasher OFF');
@@ -11299,6 +13838,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   }
   onClick('btnCloseTools', () => setToolsOpen(false));
   onClick('sheetScrim', () => setToolsOpen(false));
+  try { liteInit(); } catch (e) { console.warn('[u7] clean HUD init failed', e); }
   ['btnSwitchTrk', 'btnAnnounceNow', 'btnWeather', 'btnTurn', 'btnReset'].forEach(id => {
     const el = $(id);
     if (el) el.addEventListener('click', () => setToolsOpen(false));
@@ -11409,11 +13949,12 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     const nightish = Math.max(envE.lights, tunnelDark);
     if (vehicles[0] && vehicles[0].userData.headGlows) {
       vehicles[0].userData.headGlows.forEach(g => { g.visible = headlightOn; });
-      vehicles[0].userData.beam.visible = headlightOn && nightish > 0.2 && camMode !== 1;
+      vehicles[0].userData.beam.visible = headlightOn && nightish > 0.2 && camMode !== 1 && (!CAB || CAB.state.extLights === 'bright');
     }
     beamMat.opacity = 0.11 * nightish;
     headGlowMat.opacity = 0.55 + 0.45 * nightish;
-    coachGlowMats.forEach(m => { m.emissiveIntensity = Math.max(currentWindowGlow, tunnelDark); });
+    { const paxOff = CAB && CAB.caps.pax && CAB.state.paxLights === 'off';
+      coachGlowMats.forEach(m => { m.emissiveIntensity = paxOff ? 0 : Math.max(currentWindowGlow, tunnelDark); }); }
 
     // water ripples
     waterNormal.offset.set(simTime * 0.012, simTime * 0.02);
@@ -11521,13 +14062,13 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   let _lastRendered = 0;
   let _dispHz = 60;                    // measured display refresh estimate
   const _dispDeltas = [];
-  let _mmAcc = 0, _hudAcc = 0, _panelAcc = 0, _shadowTick = 0;
+  let _mmAcc = 0, _hudAcc = 0, _panelAcc = 0, _shadowTick = 0, _paceNext = 0;
   let _aiVisibleCount = 0;
 
   function _effFpsTarget() {
     if (save.batterySaver) return 30;
     const t = save.fpsTarget;
-    if (!t || t === 'auto') return Math.min(60, _dispHz);
+    if (!t || t === 'auto') return Math.min(MOBILE_LITE ? 90 : 60, _dispHz);   // 4.9.0: 90 Hz phones run at 90 in Auto
     return t;
   }
 
@@ -11553,7 +14094,12 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     // optional frame limiter (FPS target below display rate)
     const tgt = _effFpsTarget();
     const minFrameMs = tgt > 0 && tgt < _dispHz ? 1000 / tgt : 0;
-    if (minFrameMs && !__dbgNoLimit && now - _lastRendered < minFrameMs - 0.75) return;
+    if (minFrameMs && !__dbgNoLimit) {
+      // 4.9.0: phase-locked pacing — render on the vsync closest to the ideal time (90 Hz + 60 target = 2 of every 3
+      // vsyncs = 60 fps; the old 'elapsed < interval' gate rendered every 2nd vsync = 45 fps, uneven on 60 Hz panels)
+      if (now + 0.4 * (1000 / Math.max(30, _dispHz)) < _paceNext) return;
+      _paceNext = Math.max(_paceNext + minFrameMs, now);
+    } else _paceNext = now;
     const renderDt = Math.min(Math.max((now - lastTime) / 1000, 0.0001), 0.1);   // SIMULATION delta (clamped for stability)
     lastTime = now;
     // UPDATE-03 I15: genuine, unclamped interval since the previous RENDERED frame (profiler only)
@@ -11574,12 +14120,13 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
       // UPDATE-01: AI advances by the simulated time of THIS frame (v4.3 always
       // passed one SIM_STEP per rendered frame: half speed at 30 fps, 1.5x at 90)
       if (steps > 0) updateAiTrains(steps * SIM_STEP, sPos);
-      updateTraffic(SIM_STEP);
-      if (ENV) ENV.update(SIM_STEP);
-      updateAmbience(SIM_STEP);
-      updateInteriors(SIM_STEP);
-      updateCrowds(SIM_STEP);
-      animateWorld(SIM_STEP);
+      const _fdt = Math.min(renderDt, 0.05);   // 4.9.0: decor on real frame time (was one SIM_STEP per frame: slow-motion at 30 fps)
+      updateTraffic(_fdt);
+      if (ENV) ENV.update(_fdt);
+      updateAmbience(_fdt);
+      _liteOdd = !_liteOdd; _liteAcc += _fdt;
+      if (!MOBILE_LITE || _liteOdd) { updateInteriors(_liteAcc); updateCrowds(_liteAcc); _liteAcc = 0; }
+      animateWorld(_fdt);
     } else {
       _visAlpha = 0;
       placeVehicles(sPos, simTime, 0);
@@ -11592,6 +14139,8 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     if (running) placeVehicles(sVis, simTime, clamp(Math.abs(speed) / TRAINS[currentTrainId].max, 0, 1), renderDt);
     placeAiMeshes(_freeFocusS != null ? _freeFocusS : sVis);   // UPDATE-02 Phase H: AI meshes near a far free camera
     updateCamera(renderDt, sVis);
+    cplFrame(renderDt);
+    u7Frame2();
     if (__shotCam) {
       const Q = __shotCam, P3 = new THREE.Vector3(), T3 = new THREE.Vector3(), R3 = new THREE.Vector3();
       getPointRight(Q.s, P3, T3, R3);
@@ -11604,17 +14153,20 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     updateAtmosphere(renderDt); // per-frame: distance-culling + horizon/sky follow the CAMERA (visual layer)
     updateAdaptive(renderDt);
     _hudAcc += renderDt;
-    if (_hudAcc >= 0.1) { _hudAcc = 0; updateHud(); }
+    if (_hudAcc >= 0.1) { _hudAcc = 0; updateHud(); if (_liteOn) liteHudTick(); }
     _mmAcc += renderDt;
     if (_mmAcc >= 0.1) {
       _mmAcc = 0;
-      drawRouteMinimap($('minimap'), sVis);
+      if (!_liteOn) drawRouteMinimap($('minimap'), sVis);   // 4.9.0: no minimap on the clean HUD (map is in Cab Tools)
       if (!$('bigMap').classList.contains('hidden')) drawMapCanvas($('bigMap'), true, sVis);
     }
     const _pfVis = performance.now() - _pf1;
 
     // ---- render submission ----
     const _pf2 = performance.now();
+    if (window.__u6View) { const V = window.__u6View, R = stationGroupReg.get(V.id);   // UPDATE-06 debug view
+      if (R && R.g.userData.u6) { const u = R.g.userData.u6, ax = (V.x != null ? V.x : u.xF), tgt = R.g.localToWorld(new THREE.Vector3(ax, V.ty || 6, V.tz || 0));
+        camera.position.copy(R.g.localToWorld(new THREE.Vector3(ax + (V.dx != null ? V.dx : 40), V.h || 14, V.dz || 0))); camera.lookAt(tgt); camera.updateMatrixWorld(); } }
     if (!__dbgNoRender) { if (PERF) PERF.gpuBegin(); renderer.render(scene, camera); if (PERF) PERF.gpuEnd(); }
     const _pfRen = performance.now() - _pf2;
     // UPDATE-03 I16: GPU upload estimate = render-time excess of a frame that made a finished chunk visible
@@ -11655,7 +14207,8 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     if (_ls && !_ls.classList.contains('done') && !_ls.dataset.closing) {
       const lp = chunkLoadProgress();
       const f = document.getElementById('lsFill');
-      if (f) f.style.width = (82 + 18 * lp.frac).toFixed(1) + '%';
+      _lsMaxW = Math.max(_lsMaxW, 82 + 18 * lp.frac);   // never moves backwards when the window gains an area
+      if (f) f.style.width = _lsMaxW.toFixed(1) + '%';
       let st = document.getElementById('lsStage');
       if (!st && f && f.parentNode) { st = document.createElement('div'); st.id = 'lsStage'; st.style.cssText = 'font-size:10.5px;color:#94a3b8;margin:4px 0 2px'; f.parentNode.insertAdjacentElement('afterend', st); }
       if (st) st.textContent = `Building scenery around the train: ${lp.done} / ${lp.n} areas · ${Math.round(lp.frac * 100)} %`;
@@ -11720,15 +14273,15 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     } else if (autoPilot.phase === 'dwell') {
       vT = 0;
       autoPilot.dwell -= dt;
-      if (autoPilot.dwell <= 0) {
+      if (autoPilot.dwell <= 0 && !(PAX && PAX.visit && !PAX.exchangeDone)) {
         doorsOpen = false;
         // endless mode: bounce at the terminus, count legs
         if (autoPilot.endless && (nextSt.idx === stations.length - 1 || nextSt.idx === 0)) {
           trainDir = -trainDir;
-          reverserDir = trainDir;
+          reverserDir = 1;   // UPDATE-05: relative to the cab
           autoPilot.legs++;
           save.stats.endlessLegs = autoPilot.legs;
-          award(80, 12, `Endless leg ${autoPilot.legs} complete`);
+          if (jOnce('leg.' + autoPilot.legs, 80, 12)) award(80, 12, `Endless leg ${autoPilot.legs} complete`);
           if (autoPilot.legs >= 3) unlockAch('endless');
         }
         autoPilot.phase = 'run';
@@ -12021,7 +14574,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   missionStopEvent = function (stIdx, distToCenter) {
     _origMissionStopEvent(stIdx, distToCenter);
     const st = stations[stIdx];
-    if (st) {
+    if (st && jOnce('halt.' + (PAX && PAX.visit ? PAX.visit.id : 'st' + stIdx), modeSession ? 15 : 0, modeSession ? 4 : 0)) {
       save.stats.stops = (save.stats.stops || 0) + 1;
       if (st.stCode === 'BR') save.stats.biharStops = (save.stats.biharStops || 0) + 1;
       else save.stats.jhStops = (save.stats.jhStops || 0) + 1;
@@ -12320,7 +14873,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
         let x, z, walk = 0;
         if (p.boarding) {
           p.t += p.speed * 2.2 * dt;
-          if (p.t >= 1) { p.t = 0; p.gone = randi(10, 26); save.stats.boarding = (save.stats.boarding || 0) + 1; }
+          if (p.t >= 1) { p.t = 0; p.gone = randi(10, 26); }   // I14: stats.boarding counts real boardings (paxPay)
           const edge = p.pf.x + (faceSd || 1) * (p.pf.w / 2 - 0.45);
           const lat = p.off + (edge - p.off) * Math.min(1, p.t * 1.4);
           getPointRight(p.st.s - p.z0, _tmpCrowdP, _tmpCrowdT, _tmpCrowdR);
@@ -12447,14 +15000,17 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     return rows.filter((v, i) => i === 0 || v - rows[i - 1] > 0.3);
   }
   // exact height of the fine-terrain vertex at row s / column xOff
-  function fineVertexY(s, x, z, xOff, hnPre) {
-    const y = fineVertexYDry(s, x, z, xOff, hnPre);
+  function fineVertexY(s, x, z, xOff, hnPre, relPre) {
+    const y = fineVertexYDry(s, x, z, xOff, hnPre, relPre);
     return ENV ? ENV.applyCarve(x, z, y) : y;
   }
-  function fineVertexYDry(s, x, z, xOff, hnPre) {
+  function fineVertexYDry(s, x, z, xOff, hnPre, relPre) {
     const d = Math.abs(xOff);
+    // Keep hillHeightBase's exact call pattern here: landscapeAt() returns shared
+    // colour scratch objects, so even a flat-height lookup participates in the
+    // legacy row-colour sequence checked by the byte-level parity gate.
     let inner = hillHeightBase(x, z, hnPre);
-    const rel = RELIEF.length ? reliefAt(s, -xOff) : 0;
+    const rel = relPre !== undefined ? relPre : (RELIEF.length ? reliefAt(s, -xOff) : 0);
     if (rel > 0) inner = Math.max(inner, rel - 0.06);
     if (d < 400) return inner;
     const t = clamp((d - 400) / (TERR_HALF_W - 400), 0, 1);
@@ -12489,7 +15045,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   function applyDegradeLevel(level) {
     const q = GFX_PRESETS[save.gfx];
     // L1 shadow map halved (only when shadows are on)
-    if (q.shadows) {
+    if (q.shadows && !MOBILE_LITE) {   // 4.9.0: mobile presets already size the map; re-allocating it mid-drive hitches
       const targetSmap = level >= 1 ? Math.max(512, (q.smap / (level >= 1 ? 2 : 1)) | 0) : q.smap;
       if (sunLight.shadow.mapSize.x !== targetSmap) {
         sunLight.shadow.mapSize.set(targetSmap, targetSmap);
@@ -12498,8 +15054,8 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     }
     // L2 internal render resolution −10% per extra level, floored at preset resMin
     const stepDown = Math.max(0, level - 1);
-    _resScale = Math.max(q.resMin || 0.5, 1 - 0.1 * stepDown);
-    applyRenderScale();
+    const _rsNew = Math.max(q.resMin || 0.5, 1 - 0.1 * stepDown);
+    if (_rsNew !== _resScale) { _resScale = _rsNew; applyRenderScale(); }   // 4.9.0: resize only on a real change
     // L3 weather particle density
     _eff.rainMul = level >= 3 ? 0.5 : 1;
     rainGeo.setDrawRange(0, Math.floor(_rainBaseCount * q.rainMul * _eff.rainMul * (save.batterySaver ? 0.7 : 1)));
@@ -12525,7 +15081,6 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
           applyDegradeLevel(_degrade);
           _adaptCd = 3;
           _recoverCd = 14;
-          msg(`⚙️ Perf: easing effects (level ${_degrade}) to hold ${_effFpsTarget()} fps`, 2600);
         } else if (_frameMsEma < budget * 0.75 && _degrade > 0 && _recoverCd <= 0) {
           _degrade--;
           applyDegradeLevel(_degrade);
@@ -12534,11 +15089,10 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
         }
       }
       // preset fallback only after the in-preset ladder is exhausted
-      if (_adaptCd <= 0 && _fpsEma < 24 && save.gfx > 0 && _degrade >= 7) {
+      if (_adaptCd <= 0 && _fpsEma < 24 && save.gfx > 0 && _degrade >= 7 && !MOBILE_LITE) {   // 4.9.0: no preset swap (shader recompile stall) on mobile
         applyGraphics(save.gfx - 1);
         _degrade = 0;
         _adaptCd = 30;
-        msg(`📈 Adaptive: switched to ${GFX_PRESETS[save.gfx].name} (avg ${Math.round(_fpsEma)} fps)`, 4000);
       }
     }
     _perfT -= dt;
@@ -12573,7 +15127,406 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
       grid.appendChild(card);
     });
   }
+  // =========================================================================
+  // UPDATE-06 (4.8.0) FULL DUTY — a complete turn of duty on a long route (≥ 8 stations)
+  //   1 couple    light engine out of the loco shed, couple to the empty rake standing in the coaching sidings
+  //   2 platform  change ends, draw the rake into the platform and stop; passengers board
+  //   3 journey   the normal run to the terminus (the stabling line there is routed for you)
+  //   4 alight    everyone gets off
+  //   5 stable    draw the empty rake into the stabling sidings, uncouple the loco
+  //   6 shed      light engine into the loco shed  →  duty complete
+  // Every step is judged from the real train state (coupling engine, stop zone, yard tracks). Each yard step
+  // has a ⏭ Skip (a fade puts the train in place; the step then pays nothing) so nobody is ever stuck.
+  // Built by tools/u6/p6_20_duty.py — do not edit game.js by hand.
+  // =========================================================================
+  var U7 = null, U7_START = false, U7_PEND = false;
+  var U7_STEPS = [
+    { id: 'couple', ico: '🔗', t: 'Couple to your rake' },
+    { id: 'platform', ico: '🚉', t: 'Draw the rake into the platform' },
+    { id: 'journey', ico: '🚆', t: 'Run the journey' },
+    { id: 'alight', ico: '🚶', t: 'Passengers alight' },
+    { id: 'stable', ico: '🅿️', t: 'Stable the empty rake' },
+    { id: 'shed', ico: '🏠', t: 'Light engine to the loco shed' }
+  ];
+  var U7_PAY = { couple: [40, 12], platform: [40, 12], stable: [60, 15], shed: [80, 20] };
+  function u7On() { return !!U7; }
+  function u7Phase() { return U7 ? U7.phase : ''; }
+  function u7Eligible() { return !!(stations.length >= 8 && stations[0].yard && stations[stations.length - 1].yard); }
+  // the line used for the rake: highest-numbered non-main platform track that is free, else any free platform track
+  function u7PickTrack(st) {
+    const Y = st.yard, nos = Y.offs.map((o, i) => i + 1);
+    const pf = (no) => !!platformFor(st, no);
+    const free = (no) => !Y.occ[no] || Y.occ[no] === PLAYER_TOKEN;
+    const loops = nos.filter(no => mainOf(Y.offs[no - 1]) === null);
+    return loops.filter(no => pf(no) && free(no)).pop() || nos.filter(no => pf(no) && free(no)).pop() || loops.pop() || Y.n;
+  }
+  // usable half-length of track `no` towards end e (+1 / -1), relative to st.s
+  function u7Clear(st, no, e) {
+    const Y = st.yard, off = Y.offs[no - 1];
+    let c = Y.Emax - 15;
+    if (Y.endOk[e]) { try { const ex = ladderExit(st, dirMain(e), e, off); c = Math.min(c, Math.abs(ex.s0 - st.s) - 8); } catch (err) {} }
+    c = Math.min(c, e > 0 ? TRACK_LEN - 62 - st.s : st.s - 62);
+    return Math.max(60, c);
+  }
+  function u7Reserved(st, no) { return !!(U7 && U7.dst === st && U7.Kd === no && U7.phase !== 'done'); }
+  function u7Kill() {
+    if (U7 && U7.grp) { U7.grp.forEach(g => { if (g.parent) g.parent.remove(g); }); }
+    U7 = null;
+    try { if (modeSession === 'duty') modeSession = null; } catch (e) { /* boot: modeSession not declared yet */ }
+    document.body.classList.remove('dutyYard', 'dutyOn');
+    const c = $('dutyCard'); if (c) c.classList.add('hidden');
+  }
+
+  // ---------------- visuals: loco shed, coaching-yard gantry, stabling board ----------------
+  var _u7Tex = {};
+  function u7SignMat(key, l1, l2, bg, fg) {
+    if (_u7Tex[key]) return _u7Tex[key];
+    const tex = makeTex(1024, 256, (ctx, w, h) => {
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = fg; ctx.lineWidth = 10; ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 84px "Noto Sans Devanagari", "Nirmala UI", sans-serif'; ctx.fillText(l1, w / 2, h * 0.34);
+      ctx.font = '900 78px Arial, sans-serif'; ctx.fillText(l2, w / 2, h * 0.72);
+    });
+    return (_u7Tex[key] = new THREE.MeshLambertMaterial({ map: tex, side: THREE.FrontSide }));
+  }
+  function u7Frame(s, off) {   // a group whose local x = lateral offset, z = along the track (+s)
+    const P = new THREE.Vector3(), T = new THREE.Vector3(), R = new THREE.Vector3();
+    getPointRight(clamp(s, 10, TRACK_LEN - 10), P, T, R);
+    const g = new THREE.Group();
+    g.position.set(P.x + R.x * off, 0, P.z + R.z * off);
+    g.rotation.y = Math.atan2(T.x, T.z);
+    g.userData.sx = (R.x * T.z - R.z * T.x) > 0 ? 1 : -1;   // local +x is the right-hand side (or its mirror)
+    g.userData.noMerge = true;
+    return g;
+  }
+  function u7Sign2(g, w, h, m, x, y, z) {   // readable from both directions (a single double-sided plane reads mirrored from behind)
+    [0, Math.PI].forEach((ry, k) => { const sg = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); sg.rotation.y = ry; sg.position.set(x * g.userData.sx, y, z + (k ? -0.03 : 0.03)); g.add(sg); });
+  }
+  function u7Box(g, w, h, d, m, x, y, z) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x * g.userData.sx, y, z); g.add(b); return b; }
+  function u7Gantry(s, off, mat, w) {
+    const g = u7Frame(s, off);
+    u7Box(g, 0.22, 6.4, 0.22, darkMat, -2.55, 3.2, 0); u7Box(g, 0.22, 6.4, 0.22, darkMat, 2.55, 3.2, 0);
+    u7Box(g, 5.4, 0.25, 0.25, darkMat, 0, 6.3, 0);
+    u7Sign2(g, w || 4.8, (w || 4.8) * 0.25, mat, 0, 5.5, 0);
+    scene.add(g); return g;
+  }
+  function u7Shed(st, s, off, d) {
+    const g = u7Frame(s, off), L = 40, code = u6Code(st);
+    const brick = new THREE.MeshLambertMaterial({ color: 0x8c3b2a }), roof = new THREE.MeshLambertMaterial({ color: 0x4b5563, side: THREE.DoubleSide });
+    for (let z = -L / 2; z <= L / 2 + 0.01; z += 8) { u7Box(g, 0.35, 6.0, 0.35, brick, -2.6, 3.0, z); u7Box(g, 0.35, 6.0, 0.35, brick, 2.6, 3.0, z); }
+    u7Box(g, 0.3, 0.5, L, brick, -2.6, 6.1, 0); u7Box(g, 0.3, 0.5, L, brick, 2.6, 6.1, 0);
+    [-1, 1].forEach(sd => { const r = new THREE.Mesh(new THREE.PlaneGeometry(3.4, L + 1), roof); r.rotation.x = -Math.PI / 2; r.rotation.y = sd * g.userData.sx * 0.42; r.position.set(sd * g.userData.sx * 1.55, 7.0, 0); g.add(r); });
+    u7Box(g, 0.25, 0.25, L + 1, darkMat, 0, 7.72, 0);
+    const sm = u7SignMat('shed:' + code, 'लोको शेड · ' + st.hi.replace(/\s*\(.*/, ''), 'LOCO SHED · ' + code, '#7f1d1d', '#fde68a');
+    [-1, 1].forEach(e => u7Sign2(g, 5.0, 1.25, sm, 0, 6.55, e * (L / 2 + 0.2)));
+    // pit lights + a stop board for the loco
+    const lit = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+    for (let z = -L / 2 + 4; z < L / 2; z += 6) u7Box(g, 0.5, 0.12, 0.5, lit, 0, 5.85, z);
+    u7Box(g, 0.1, 1.6, 0.1, darkMat, 2.25, 0.8, d * (L / 2 - 6));
+    const stp = u7SignMat('lstop', 'इंजन रोकें', 'LOCO STOP', '#facc15', '#111827');
+    u7Sign2(g, 1.3, 0.34, stp, 2.25, 1.75, d * (L / 2 - 6));
+    // fuel tank + sand tower on the outer side when there is room (no track within 9 m)
+    const Y = st.yard, outer = [1, -1].find(sd => !Y.offs.some(o => (o - off) * sd > 0.5 && Math.abs(o - off) < 9.5));
+    if (outer) {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 6, 14), new THREE.MeshLambertMaterial({ color: 0xe5e7eb }));
+      tank.rotation.x = Math.PI / 2; tank.position.set(outer * 6.8 * g.userData.sx, 1.9, -d * 8); g.add(tank);
+      u7Box(g, 2.2, 8, 2.2, new THREE.MeshLambertMaterial({ color: 0x9ca3af }), outer * 6.6, 4, d * 10);
+      u7Box(g, 6, 3.4, 9, brick, outer * 8.6, 1.7, d * 2);
+    }
+    scene.add(g); return g;
+  }
+
+  // ---------------- positions ----------------
+  function u7Layout(st, no, d) {
+    const off = st.yard.offs[no - 1];
+    return { off, cBack: u7Clear(st, no, -d), cFwd: u7Clear(st, no, d) };
+  }
+  function u7RakeOf() { return U7 && CPLS ? CPLS.rakes.find(R => R.id === U7.rakeId) || null : null; }
+  function u7Teleport(st, no, s, dir) {
+    if (trainDir !== dir) { const sp = speed; speed = 0; turnaroundTrain(); speed = sp; }
+    releasePlayerEverywhere();
+    const Y = st.yard;
+    if (!Y.occ[no]) Y.occ[no] = PLAYER_TOKEN;
+    playerYard = { st, no }; playerSideOff = Y.offs[no - 1]; targetSideOff = playerSideOff; laneTrans = null;
+    if (typeof s === 'function') s = s();   // targets that depend on the train's extents are computed after changing ends
+    sPos = clamp(s, 55, TRACK_LEN - 55); prevS = sPos; speed = 0; throttleNotch = 0; brakeNotch = 0; emgBrake = false;
+    placeVehicles(sPos); updateCabDeskUI();
+  }
+  function u7Fade(fn) {
+    let f = $('dutyFade');
+    if (!f) { f = document.createElement('div'); f.id = 'dutyFade'; document.body.appendChild(f); }
+    f.classList.add('on');
+    setTimeout(() => { try { fn(); } catch (e) { console.warn('[duty] skip', e); } setTimeout(() => f.classList.remove('on'), 120); }, 380);
+  }
+
+  // ---------------- start / resume ----------------
+  function startFullDuty() {
+    if (!u7Eligible()) { msg(`🛠 Full Duty needs a long route — plan one with 8 or more stations (this one has ${stations.length}).`, 5200); return; }
+    ensureAudio();
+    const tid = TRAINS[currentTrainId] && !TRAINS[currentTrainId].freight && TRAINS[currentTrainId].consist.length > 2 && TRAINS[currentTrainId].consist[0][5] ? currentTrainId : 'wap4';
+    if (tid !== currentTrainId) msg(`🛠 Full Duty uses a loco-hauled passenger train — taking the ${TRAINS[tid].name}.`, 4200);
+    currentTrainId = tid;
+    freeOriginIdx = 0; freeDestIdx = stations.length - 1;
+    buildPlayerTrain(currentTrainId);
+    U7_START = true;
+    try { resetRunState(0, 1); } finally { U7_START = false; }
+    resetLevelRuntime();
+    activeMission = null;
+    const o = stations[0], dst = stations[stations.length - 1], d = 1;
+    const Ko = u7PickTrack(o), Lo = u7Layout(o, Ko, d);
+    // the whole train stands at the back of the coaching sidings, then the loco is cut off and sent to the shed
+    const X = trainExt();
+    u7Teleport(o, Ko, o.s - d * (Lo.cBack - 4) + d * X.tail, d);
+    const before = CPLS ? CPLS.rakes.length : 0;
+    if (!cplUncoupleLoco(true) || !CPLS || CPLS.rakes.length === before) { msg('🛠 Full Duty could not prepare the rake — starting a normal journey instead.', 4200); closeAllMenus(); running = true; return; }
+    const R = CPLS.rakes[CPLS.rakes.length - 1];
+    const rakeEnd = d > 0 ? R.hi : R.lo;
+    let shedS = o.s + d * (Lo.cFwd - 22);
+    if ((shedS - rakeEnd) * d < 70) shedS = rakeEnd + d * 70;
+    u7Teleport(o, Ko, shedS, -d);   // light engine, cab facing the rake
+    const Kd = u7PickTrack(dst), Ld = u7Layout(dst, Kd, d);
+    const shedD = dst.s + d * (Ld.cFwd - 22);
+    U7 = { phase: 'couple', o: 0, dIdx: dst.idx, org: o, dst, d, Ko, Kd, offO: Lo.off, offD: Ld.off, shedO: shedS, shedD,
+      stableS: shedD - d * 70, rakeId: R.id, grp: [], paid: {}, skipped: {}, t0: simTime, routed: false, hudT: 0, alightT: 0, coupleGrade: '' };
+    u7BuildWorld();
+    closeAllMenus();
+    running = true;
+    modeTag('duty');
+    camMode = 0; tracksideSet = false; try { $('camLbl').textContent = `📷 ${CAM_NAMES[0]}`; } catch (e) {}
+    document.body.classList.add('dutyOn');
+    u7Hud(true);
+    msg(`🛠 Full Duty · ${o.en} → ${dst.en}: your loco is in the shed on Track ${Ko}. Drive to the rake and couple at ≤ 5 km/h.`, 6500);
+    announce(`Full duty. Loco ${TRAINS[currentTrainId].name} in the shed at ${o.en}. Couple to your rake on track ${Ko}.`);
+  }
+  function u7BuildWorld() {
+    const U = U7, o = U.org, dst = U.dst, d = U.d;
+    if (U.phase === 'couple' || U.phase === 'platform') {
+      U.grp.push(u7Shed(o, U.shedO, U.offO, d));
+      const R = u7RakeOf();
+      if (R) U.grp.push(u7Gantry((d > 0 ? R.lo : R.hi) + d * 30, U.offO, u7SignMat('cy:' + u6Code(o), 'कोचिंग यार्ड', 'COACHING YARD · ' + u6Code(o), '#1e3a8a', '#ffffff')));
+    }
+    U.grp.push(u7Shed(dst, U.shedD, U.offD, d));
+    U.grp.push(u7Gantry(U.stableS + d * 12, U.offD, u7SignMat('st', 'रेक यहाँ रोकें', 'STABLE RAKE HERE', '#facc15', '#111827')));
+    U.grp.push(u7Gantry(dst.s - d * u7Clear(dst, U.Kd, -d) * 0.55, U.offD, u7SignMat('sl:' + u6Code(dst), 'स्टेबलिंग लाइन ' + U.Kd, 'STABLING LINE ' + U.Kd + ' · ' + u6Code(dst), '#14532d', '#ffffff')));
+  }
+  // a Full Duty journey resumed from its checkpoint: the yard work at the origin is done, the terminus part is rebuilt
+  function u7Resume() {
+    U7_PEND = false;
+    if (!u7Eligible()) return;
+    const dst = stations[stations.length - 1], d = 1, Kd = u7PickTrack(dst), Ld = u7Layout(dst, Kd, d), shedD = dst.s + d * (Ld.cFwd - 22);
+    U7 = { phase: 'journey', o: 0, dIdx: dst.idx, org: stations[0], dst, d, Ko: 0, Kd, offO: 0, offD: Ld.off, shedO: 0, shedD, stableS: shedD - d * 70,
+      rakeId: null, grp: [], paid: { couple: 1, platform: 1 }, skipped: {}, t0: simTime, routed: false, hudT: 0, alightT: 0, coupleGrade: '', resumed: true };
+    u7BuildWorld();
+    modeSession = 'duty';
+    document.body.classList.add('dutyOn');
+    msg(`🛠 Full Duty resumed — run to ${dst.en}, then stable the rake and shed the loco.`, 4200);
+  }
+
+  // ---------------- gates used by the game loop ----------------
+  function u7StopOk(SS) {   // may the normal stop / boarding logic run for this stop?
+    if (!U7) return true;
+    const p = U7.phase;
+    if (p === 'couple') return false;
+    if (p === 'platform') return SS.st.idx === U7.o && trainDir === U7.d && vehicles.length > 1;
+    if (p === 'journey' || p === 'alight') return true;
+    return SS.st.idx !== U7.dIdx;
+  }
+  function u7NoMiss(st) { return !!U7 && (st.idx === U7.o || st.idx === U7.dIdx) && U7.phase !== 'journey'; }
+  function u7NoCapture() { return !!U7 && U7.phase !== 'journey'; }
+
+  // ---------------- per-step state machine ----------------
+  function u7Pay(id) {
+    if (U7.paid[id]) return;
+    U7.paid[id] = 1;
+    if (U7.skipped[id] || !U7_PAY[id]) return;
+    const P = U7_PAY[id];
+    score += P[0];
+    award(P[0], P[1], 'Full Duty · ' + U7_STEPS.find(s => s.id === id).t);
+  }
+  function u7Go(ph, note) {
+    U7.phase = ph; U7.hudT = 0;
+    if (note) msg(note, 4600);
+    try { playChime(); } catch (e) {}
+    u7Hud(true);
+  }
+  function u7Tick(dt) {
+    if (U7_PEND && running) u7Resume();
+    if (!U7 || !running) return;
+    const U = U7, d = U.d;
+    if (U.easeT != null) {   // finish a skipped coupling with the coupling engine's own ease-up (contact → couple)
+      U.easeT -= dt;
+      if (U.easeT <= 0) { U.easeT = null; if (!cplEase(true)) { const R = u7RakeOf(); if (R) { try { cplCouple(R, 0.3, 'skip'); } catch (e) { console.warn('[duty] couple', e); } } } }
+    }
+    if (U.phase === 'couple') {
+      if (vehicles.length > 1 && !u7RakeOf()) {
+        u7Pay('couple');
+        u7Go('platform', `🔗 Coupled! Now tap 🔄 Change ends, then draw the rake into the platform at ${U.org.en}.`);
+      }
+    } else if (U.phase === 'platform') {
+      if (vehicles.length < 2) { U.phase = 'couple'; }
+      else if (boardedHere && lastStVisited === U.o && trainDir === d) {
+        u7Pay('platform');
+        TT.start = Math.floor(gameClock);   // the timetable starts when the rake is on the platform
+        TT.rows.forEach(r => { r.actual = null; });
+        u7Go('journey', `🚉 On the platform at ${U.org.en} — passengers are boarding. Depart when ready for ${U.dst.en}.`);
+        try { triggerStationPA(U.org, 'depart'); } catch (e) {}
+      }
+    } else if (U.phase === 'journey') {
+      const jn = nextJunctionAhead();
+      if (jn && jn.st.idx === U.dIdx && trainDir === d && !U.routed && (jn.sigS - sPos) * d < 3500) {
+        U.routed = true;
+        if (!(routeNext && routeNext.jn === jn && routeNext.no === U.Kd)) requestRoute(U.Kd);
+        msg(`🛠 Full Duty: Track ${U.Kd} at ${U.dst.en} is your stabling line — the route is set.`, 4800);
+      }
+      if (boardedHere && lastStVisited === U.dIdx) { U.alightT = 0; u7Go('alight', `🏁 Arrived at ${U.dst.en}. Passengers are alighting…`); }
+    } else if (U.phase === 'alight') {
+      U.alightT += dt;
+      const done = !PAX || !PAX.visit || PAX.exchangeDone || (!PAX.busy && U.alightT > 4) || U.alightT > 40;
+      if (done) {
+        const onLine = playerYard && playerYard.st === U.dst && playerYard.no === U.Kd;
+        u7Go('stable', onLine ? `🅿️ Empty rake: draw forward to the STABLE RAKE HERE board, stop and uncouple the loco.`
+          : `🅿️ You are on Track ${playerYard ? playerYard.no : '?'} — the stabling line is Track ${U.Kd}. Shunt across or use ⏭ Skip.`);
+      }
+    } else if (U.phase === 'stable') {
+      const R = CPLS ? CPLS.rakes.find(x => x.kind === 'detached' && x.st === U.dst && x.no === U.Kd) : null;
+      if (vehicles.length === 1 && R && (((R.lo + R.hi) / 2 - U.dst.s) * d > 20)) {
+        u7Pay('stable');
+        u7Go('shed', `✅ Rake stabled. Take the light engine into the loco shed at the end of Track ${U.Kd}.`);
+      }
+    } else if (U.phase === 'shed') {
+      if (vehicles.length === 1 && playerYard && playerYard.st === U.dst && playerYard.no === U.Kd && Math.abs(sPos - U.shedD) <= 12 && Math.abs(speed) < 0.3) {
+        u7Pay('shed');
+        u7Finish();
+      }
+    }
+    U.hudT -= dt;
+    if (U.hudT <= 0) { U.hudT = 0.25; u7Hud(false); }
+  }
+  function u7Finish() {
+    const U = U7;
+    U.phase = 'done';
+    const clean = U7_STEPS.filter(s => U7_PAY[s.id] && !U.skipped[s.id]).length, mins = Math.round((simTime - U.t0) / 60);
+    const coins = 150 + 40 * clean, xp = 50 + 10 * clean;
+    score += 200;
+    save.stats.duties = (save.stats.duties || 0) + 1;
+    award(coins, xp, 'Full Duty complete');
+    jDone = true; try { jHook('complete'); } catch (e) {}
+    try { playChime(); setTimeout(playChime, 400); } catch (e) {}
+    announce(`Full duty complete at ${U.dst.en}. Loco on shed. Well done, driver.`);
+    U.summary = `${clean}/4 yard steps done without skipping · ${mins} min · +${coins} 🪙 +${xp} XP`;
+    msg(`🏆 Full Duty complete! ${U.summary}`, 8000);
+    u7Hud(true);
+  }
+
+  // ---------------- skip (fade + place) ----------------
+  function u7Skip() {
+    if (!U7) return;
+    const U = U7, d = U.d, ph = U.phase;
+    if (!['couple', 'platform', 'stable', 'shed'].includes(ph)) return;
+    if (Math.abs(speed) > 1.5) { msg('⏭ Stop the train first, then skip.', 2200); return; }
+    U.skipped[ph] = 1;
+    u7Fade(() => {
+      if (ph === 'couple') {
+        const R = u7RakeOf(); if (!R) return;
+        const end = d > 0 ? R.hi : R.lo;
+        u7Teleport(U.org, U.Ko, end + d * (trainExt().head + 1.6), -d);
+        U.easeT = 0.15;
+      } else if (ph === 'platform') {
+        if (vehicles.length < 2) return;
+        u7Teleport(U.org, U.Ko, () => stopTargetS(U.org, d), d);
+      } else if (ph === 'stable') {
+        if (vehicles.length > 1) {
+          if (PAX && PAX.busy) { msg('⏭ Wait for “Alighting complete” first.', 2400); U.skipped[ph] = 0; return; }
+          u7Teleport(U.dst, U.Kd, U.stableS, d);
+          cplUncoupleLoco(true);
+        }
+      } else if (ph === 'shed') {
+        if (vehicles.length > 1) return;
+        u7Teleport(U.dst, U.Kd, U.shedD, d);
+      }
+      msg('⏭ Step skipped — no reward for this one.', 2600);
+    });
+  }
+  function u7Frame2() { /* reserved: per-frame duty effects */ }
+
+  // ---------------- HUD card ----------------
+  function u7Dom() {
+    let c = $('dutyCard');
+    if (c) return c;
+    c = document.createElement('div');
+    c.id = 'dutyCard'; c.className = 'glass hidden';
+    c.innerHTML = '<div id="dcHead"></div><div id="dcObj"></div><div id="dcProg"></div><div id="dcBtns"><button id="dcAct" class="dc-btn hidden"></button><button id="dcSkip" class="dc-btn dc-skip">⏭ Skip</button></div>';
+    document.body.appendChild(c);
+    c.querySelector('#dcAct').addEventListener('click', (e) => { e.stopPropagation(); u7Action(); });
+    c.querySelector('#dcSkip').addEventListener('click', (e) => { e.stopPropagation(); u7Skip(); });
+    return c;
+  }
+  function u7Action() {
+    if (!U7) return;
+    const a = U7.act;
+    if (a === 'turn') turnaroundTrain();
+    else if (a === 'uncouple') cplUncoupleLoco(false);
+    else if (a === 'menu') { running = false; u7Kill(); try { showScreen('scrMain'); } catch (e) {} }
+    u7Hud(true);
+  }
+  function u7Hud(force) {
+    const c = u7Dom();
+    if (!U7) { c.classList.add('hidden'); return; }
+    const U = U7, d = U.d, ph = U.phase, k = U7_STEPS.findIndex(s => s.id === ph);
+    const yard = ph !== 'journey';
+    document.body.classList.toggle('dutyYard', yard && ph !== 'alight');
+    c.classList.toggle('hidden', ph === 'journey' && !force && (simTime - U.t0) > 0 && !(boardedHere && lastStVisited === U.o));
+    let obj = '', prog = '', act = '', skip = ['couple', 'platform', 'stable', 'shed'].includes(ph);
+    const stopped = Math.abs(speed) < 0.4, kmh = Math.round(Math.abs(speed) * 3.6);
+    if (ph === 'couple') {
+      const R = u7RakeOf(), end = R ? (d > 0 ? R.hi : R.lo) : sPos, gap = Math.max(0, Math.abs(sPos - end) - trainExt().head);
+      obj = `Drive the light engine to your rake on Track ${U.Ko} and touch it at ≤ 5 km/h.`;
+      prog = `Rake ${gap >= 100 ? Math.round(gap / 10) * 10 : Math.round(gap)} m ahead · ${kmh} km/h` + (gap < 120 && kmh > 5 ? ' · ⚠️ slow down' : '');
+    } else if (ph === 'platform') {
+      if (trainDir !== d) { obj = `Coupled. Change ends so the loco leads towards ${U.dst.en}.`; act = stopped ? 'turn' : ''; prog = stopped ? 'Tap 🔄 Change ends' : 'Stop first'; }
+      else {
+        const S = stopState && stopState.st && stopState.st.idx === U.o ? stopState : null;
+        obj = `Draw the rake into the platform at ${U.org.en} and stop with it centred.`;
+        prog = S ? (S.inZone && stopped ? '✅ In position — boarding starts…' : `Stop in ${Math.max(0, Math.round(S.d))} m (±${S.tol} m)`) : 'Head for the platform';
+      }
+    } else if (ph === 'journey') {
+      obj = `Passengers are boarding. Depart for ${U.dst.en} (${stations.length - 1} stops on the way).`;
+      prog = `Track ${U.Kd} at ${U.dst.en} will be routed for you`;
+    } else if (ph === 'alight') {
+      obj = `All change at ${U.dst.en} — passengers are getting off.`;
+      prog = PAX && PAX.visit ? window.BR3D_GAMEPLAY.PassengerVisuals.phaseText(PAX) || 'Alighting…' : 'Alighting…';
+    } else if (ph === 'stable') {
+      const onLine = playerYard && playerYard.st === U.dst && playerYard.no === U.Kd;
+      if (vehicles.length > 1) {
+        const dd = (U.stableS - sPos) * d;
+        obj = onLine ? `Draw the empty rake forward to the STABLE RAKE HERE board, stop, then uncouple the loco.` : `The stabling line is Track ${U.Kd}. Shunt across, or ⏭ Skip.`;
+        prog = onLine ? (Math.abs(dd) <= 25 ? (stopped ? '✅ Stopped at the board — uncouple the loco' : 'At the board — stop') : (dd > 0 ? `Board in ${Math.round(dd)} m` : `${Math.round(-dd)} m past the board — fine, stop when you can`)) : '';
+        act = onLine && stopped && dd <= 40 && (((sPos - U.dst.s) * d) > 60) ? 'uncouple' : '';
+      } else {
+        obj = 'Loco uncoupled — the rake must stand on the stabling line, past the platform middle.';
+        prog = 'Ease back and couple (🔗 SHUNT), move it on, or ⏭ Skip';
+      }
+    } else if (ph === 'shed') {
+      const dd = (U.shedD - sPos) * d;
+      obj = `Light engine into the loco shed at the end of Track ${U.Kd} and stop at the LOCO STOP board.`;
+      prog = Math.abs(dd) <= 12 ? (stopped ? 'In the shed ✅' : 'In the shed — stop') : (dd > 0 ? `Shed in ${Math.round(dd)} m` : `Overran by ${Math.round(-dd)} m — reverse`);
+      if (dd < -12 && stopped && trainDir === d) act = 'turn';
+    } else if (ph === 'done') {
+      obj = '🏆 Duty complete — loco on shed, rake stabled.';
+      prog = U.summary || ''; act = 'menu'; skip = false;
+    }
+    U.act = act;
+    const head = ph === 'done' ? '🛠 FULL DUTY · COMPLETE' : `🛠 FULL DUTY · ${k + 1}/6 · ${U7_STEPS[k].ico} ${U7_STEPS[k].t}`;
+    _setTxt('dcHead', head); _setTxt('dcObj', obj); _setTxt('dcProg', prog);
+    const ab = c.querySelector('#dcAct'), sb = c.querySelector('#dcSkip');
+    ab.classList.toggle('hidden', !act);
+    if (act) ab.textContent = act === 'turn' ? '🔄 Change ends' : act === 'uncouple' ? '✂ Uncouple loco' : '🏠 Menu';
+    sb.classList.toggle('hidden', !skip);
+  }
+
   const MODES = [
+    { ico: '🛠️', name: 'Full Duty', desc: 'Shed → couple → platform → journey → stable rake → shed (8+ stations)', fn: startFullDuty },   // UPDATE-06: first card
     { ico: '🕐', name: 'Timetable Run', desc: '3 judged halts, punctuality scored', fn: startTimetableRun },
     { ico: '📦', name: 'Freight Contract', desc: 'WAG-9 heavy haul with 900 t aboard', fn: startFreightContract },
     { ico: '🪟', name: 'Passenger Tour', desc: 'Ride as passenger, auto-driven', fn: startPassengerTour },
@@ -12794,7 +15747,37 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   var __synthNow = 0;
   var __shotCam = null;
   const _crM = new THREE.Matrix4(), _crV = new THREE.Vector3();
+  if (/(^#|&)resume=1(&|$)/.test(location.hash)) {   // I17: the page was reloaded onto the saved journey's route
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + jRouteHash()); } catch (e) {}
+    setTimeout(() => { const J = window.BR3D_JOURNEY; if (!J) return; const r = J.resume({ quarantine: true }); if (!r.ok) msg('⚠️ The saved journey could not be resumed on this route.', 4200); }, 400);
+  }
   window.__dbg = {
+    lite: () => ({ on: _liteOn, mobile: !!MOBILE_LITE, lowMem: !!LOW_MEM, preset: GFX_PRESETS[save.gfx].name, gfx: save.gfx, pr: +renderer.getPixelRatio().toFixed(3),
+      smap: sunLight.shadow.mapSize.x, soft: renderer.shadowMap.type === THREE.PCFSoftShadowMap, fpsTarget: _effFpsTarget(),
+      far: aiTrains.map(a => (a.farMeshes[0] && a.farMeshes[0].userData.aiFar) ? 'stock' : 'legacy'), farStock: _aiFarStock, farLegacy: _aiFarLegacy, farTpl: _aiFarTpl.size }),
+    aiLodMatch: () => aiTrains.map(a => {
+      const ok = aiBuildNear(a);
+      const mats = (o) => { const u = new Set(); o.traverse(c => { const m = c.material; if ((c.isMesh || c.isSprite) && m && !Array.isArray(m) && (m.map || c.isSprite)) u.add((m.map ? m.map.uuid : m.uuid)); }); return u; };
+      const size = (o) => { const b = new THREE.Box3().setFromObject(o); return [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z].map(v => Math.round(v * 10) / 10); };
+      let same = ok && a.nearMeshes.length === a.farMeshes.length, maxD = 0, draws = [0, 0];
+      if (same) a.farMeshes.forEach((f, i) => {
+        const n = a.nearMeshes[i], fm = mats(f), nm = mats(n);
+        if (fm.size !== nm.size || [...fm].some(x => !nm.has(x))) same = false;
+        const pf = f.position.clone(), rf = f.rotation.y, pn = n.position.clone(), rn = n.rotation.y;
+        f.position.set(0, 0, 0); f.rotation.y = 0; n.position.set(0, 0, 0); n.rotation.y = 0;
+        const sf = size(f), sn = size(n); f.position.copy(pf); f.rotation.y = rf; n.position.copy(pn); n.rotation.y = rn;
+        maxD = Math.max(maxD, ...sf.map((v, k) => Math.abs(v - sn[k])));
+        f.traverse(c => { if (c.isMesh) draws[0]++; }); n.traverse(c => { if (c.isMesh) draws[1]++; });
+      });
+      return { label: a.label, near: !!ok, same, maxSizeDiff: +maxD.toFixed(2), farDraws: draws[0], nearDraws: draws[1], far: !!(a.farMeshes[0] && a.farMeshes[0].userData.aiFar) };
+    }),
+    litePeek: (v) => litePeek(v), paceProbe: (hz, tgt, n) => { let next = 0, r = 0; const fm = 1000 / tgt; for (let k = 0; k < n; k++) { const now = k * 1000 / hz; if (now + 0.4 * (1000 / hz) < next) continue; next = Math.max(next + fm, now); r++; } return r * hz / n; },
+    curve: { stats: () => CV_STATS.map(c => Object.assign({}, c)), clear: () => cvPlatformClearance() },
+    duty: { start: () => startFullDuty(), skip: () => u7Skip(), act: () => u7Action(), eligible: () => u7Eligible(),
+      tgt: () => U7 ? stopTargetS(U7.phase === 'platform' ? U7.org : U7.dst, U7.d) : 0,
+      warpDest: () => { if (!U7) return false; U7.phase = 'journey'; u7Teleport(U7.dst, U7.Kd, () => stopTargetS(U7.dst, U7.d), U7.d); boardedHere = false; stopTimer = 0; lastStVisited = U7.dIdx - 1; return true; },
+      state: () => U7 && { phase: U7.phase, Ko: U7.Ko, Kd: U7.Kd, shedO: U7.shedO, shedD: U7.shedD, stableS: U7.stableS, o: U7.org.s, dst: U7.dst.s, rake: (() => { const R = u7RakeOf(); return R ? { lo: R.lo, hi: R.hi, no: R.no } : null; })(),
+        paid: Object.assign({}, U7.paid), skipped: Object.assign({}, U7.skipped), act: U7.act, cars: vehicles.length, trainDir, yard: playerYard ? playerYard.no : 0, session: modeSession } },
     // ---- UPDATE-01 deterministic test hooks ----
     hold(v) { __dbgHold = !!v; __dbgNoLimit = !!v; if (v) { __synthNow = performance.now(); lastTime = __synthNow; _lastRendered = 0; _acc = 0; } else { lastTime = performance.now(); _acc = 0; __dbgNoRender = false; } },
     tick(ms, n, render) {
@@ -12822,6 +15805,45 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
     get regionalDone() { return regionalDone; }, get score() { return score; },
     get running() { return running; },
     get currentTrainId() { return currentTrainId; },   // UPDATE-03 test hook
+    cpl: {   // UPDATE-05 test hooks
+      get on() { return !!CPLS; },
+      state: () => CPLS ? ({ n: vehicles.length, toks: vehicles.map(v => v.userData.cplTok), centers: centers.map(c => Math.round(c * 1000) / 1000), ext: trainExt(),
+        rakes: CPLS.rakes.map(R => ({ id: R.id, kind: R.kind, n: R.items.length, lo: Math.round(R.lo * 100) / 100, hi: Math.round(R.hi * 100) / 100, off: R.off, dir: R.dir,
+          hb: R.vehicles.some(m => m.userData.cplHb), st: R.st ? R.st.idx : -1, no: R.no, toks: R.items.map(it => it.tok), occ: R.st ? (R.st.yard.occ[R.no] === R.token ? 'rake' : R.st.yard.occ[R.no] === PLAYER_TOKEN ? 'player' : (R.st.yard.occ[R.no] ? 'other' : 'free')) : null })),
+        mode: CPLS.mode, bpOk: CPLS.bpOk, hbOn: CPLS.hbOn, bpCharge: CPLS.bpCharge, near: CPLS.near ? { id: CPLS.near.R.id, gap: Math.round(CPLS.near.gap * 100) / 100, sd: CPLS.near.sd } : null,
+        powerMul: cplPowerMul, brakeMul: cplBrakeMul, drag: cplDrag, noPower: cplNoPower, jolt: cplJolt, rr: cplRR ? cplRR.ph : -1, ease: !!CPLS.ease,
+        jobs: { offer: CPLS.jobs.offer.map(j => j.id), active: CPLS.jobs.active && CPLS.jobs.active.id, done: CPLS.jobs.done.slice() }, run: Object.assign({}, CPLS.run),
+        lastGrade: CPLS.lastGrade && CPLS.lastGrade.level, stabledGone: CPLS.stabledGone.slice(), interior: interiorCoachIdx,
+        pax: PAX && PAX.trainId ? { coaches: PAX.coaches.map(c => c.code + '@' + c.vi), cap: PAX.passengerCapacity, count: PAX.passengerCount, caps: PAX.vehicleCaps.slice(), cargo: [PAX.cargo.t, PAX.cargo.cap], busy: PAX.busy, inv: PAX.invariants() } : null,
+        sPos, speed, trainDir, reverserDir, sideOff: playerSideOff, yard: playerYard ? [playerYard.st.idx, playerYard.no] : null, score, comfort: comfortScore, panel: CPLS.panel }) : null,
+      gaps: () => CPLG.gaps(centers).map(g => ({ g: g.g, n: g.n, side: g.side })),
+      why: () => cplCutBlock(), uncouple: (g) => cplUncouple(g, true), uncoupleLoco: () => cplUncoupleLoco(true), ease: () => cplEase(true), runRound: () => cplRunRound(true),
+      rrPlan: () => { const p = cplRRPlan(); return { why: p.why, no2: p.no2, sB: p.sB, u: p.u }; },
+      mode: (m) => cplSetMode(m), bp: () => cplConnectBp(), hbPlayer: (on) => cplHbPlayer(on), hbRake: (id, on) => cplHbRake(id, on),
+      panel: (on) => cplTogglePanel(on), panelHtml: () => ($('cplPanel') || {}).innerHTML || '', sel: (g) => { CPLS.sel = g; CPLS.panelKey = ''; },
+      takeJob: (id) => cplTakeJob(id), offer: () => { CPLS.jobs.offeredAt = -1; CPLS.standT = 5; cplJobsTick(); return CPLS.jobs.offer.map(j => Object.assign({}, j)); },
+      walk: () => CPLS.walkJ ? { kind: CPLS.walkJ.kind, d: Math.round(CPLS.walkJ.d * 100) / 100, lbl: CPLS.walkJ.lbl, x: CPLS.walkJ.x, z: CPLS.walkJ.z } : null, walkAct: () => cplWalkAct(),
+      joints: () => CPLG.physOrder(centers).slice(0, -1).map((a, g) => { const s = sPos + trainDir * (centers[a] - cplLen(a) / 2 - CPL_GAP / 2); const w = cplWorld(s, cplOffAt(s), new THREE.Vector3()); return { g, x: w.x, y: w.y, z: w.z }; }),
+      rakeEnds: (id) => { const R = CPLS.rakes.find(x => x.id === id); if (!R) return null; const a = cplWorld(R.lo, R.off, new THREE.Vector3()), b = cplWorld(R.hi, R.off, new THREE.Vector3()); return { lo: { x: a.x, z: a.z }, hi: { x: b.x, z: b.z } }; },
+      serialize: () => cplSerialize(), haulAway: (id) => { const R = CPLS.rakes.find(x => x.id === id); return R ? cplHaulAway(R) : false; },
+      frame: () => { CPLS.uiT = 0; cplFrame(0.016); }
+    },
+    stS: (id) => { const st = stations.find(x => x.id === id); return st ? st.s : null; },
+    journey: { capture: (r) => jCapture(r || 'test'), resume: (cp) => jResume(cp), get id() { return jId; }, get done() { return jDone; },
+      ledger: () => Object.keys(save.eventRewards || {}).filter(k => k.startsWith('jl:')), refreshCard: () => jRefreshCard(),
+      state: () => ({ sPos, speed, trainDir, gameClock, journeySec, score, energyKwh, totalDist, throttleNotch, brakeNotch, thrResp, brakeApp, brakePipeBar, playerSideOff,
+        yard: playerYard ? [playerYard.st.idx, playerYard.no] : null, lastStVisited, boardedHere, stopTimer, departWindow, doorsOpen, modeSession, activeMission,
+        chain: lvlChain ? { idx: lvlChain.idx, n: lvlChain.stops.length } : null, xp: save.xp, coins: save.coins, stops: save.stats.stops, boarding: save.stats.boarding,
+        tt: TT.rows.map(r => [r.idx, r.actual != null ? +r.actual.toFixed(3) : null]).join(','), creditSec: TT.creditSec, delayMin,
+        pax: PAX && PAX.trainId ? { count: PAX.passengerCount, sat: +PAX.satisfaction.toFixed(3), visit: PAX.visit ? [PAX.visit.id, PAX.visit.phase] : null, seq: PAX.visitSeq, tons: PAX.cargoTonnage } : null,
+        ev: JEM ? { t: +JEM.t.toFixed(2), active: JEM.active && JEM.active.id, hist: JEM.history.length } : null, cab: CAB ? CAB.snapshot() : null, camMode, running }) },
+    get cab() { return CAB; }, get jem() { return JEM; }, get ja() { return JA; }, get jemCtx() { return jemLastCtx; },
+    cabInfo: () => ({ climate: cabClimate, cut: cabSpeedCut, warn: cabSpeedWarn, wiperRate: cabWiperRate, wiperOn, headlightOn, headI: headlight ? headlight.intensity : null,
+      beam: !!(vehicles[0] && vehicles[0].userData.beam && vehicles[0].userData.beam.visible), glow: currentWindowGlow, energy: energyKwh, radio: cabRadio.log.slice(-5),
+      psr: psrNowKmh(_hudNearD), comfortBonus: paxComfortBonus, glowMat: coachGlowMats[0] ? coachGlowMats[0].emissiveIntensity : null,
+      shell: cabShell ? (() => { let em = 0, dash = null; cabShell.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material)) return; const m = o.material; if (m.isMeshBasicMaterial && m.map) { if (dash == null) dash = m.color.r; } else if (m.emissive) em += m.emissive.r + m.emissive.g + m.emissive.b; }); return { em: +em.toFixed(3), dash }; })() : null,
+      intr: (() => { const v = vehicles[interiorCoachIdx], I = v && v.userData.interior; if (!I) return null; let lp = null; I.traverse(o => { if (lp == null && o.isMesh && !o.isInstancedMesh && o.material && o.material.isMeshBasicMaterial && !o.material.map && !o.material.transparent) lp = o.material.color.r; }); return { fanRot: I.userData.fanRot, fanSpeed: I.userData.fanSpeed, lightPanel: lp }; })(), sheet: [...document.querySelectorAll('#cabSysSecs .cab-sys')].map(s => ({ g: s.dataset.group, c: [...s.querySelectorAll('.cab-ctl')].map(b => b.dataset.ctl) })) }),
+    get pax() { return PAX; }, get paxSeed() { return paxSeed; }, get activeMission() { return activeMission; }, paxSync: () => paxSyncInterior(), get departWindow() { return departWindow; },
     get stopTimer() { return stopTimer; }, get boardedHere() { return boardedHere; },
     get trainDir() { return trainDir; }, get emgBrake() { return emgBrake; },
     get thr() { return { notch: throttleNotch, brake: brakeNotch, thrF: thrResp, rev: reverserDir, doors: doorsOpen, ap: autoPilot.on ? autoPilot.phase : null, cam: camMode, panto: pantoRaised }; },
@@ -13058,7 +16080,7 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
         checkJunctionCrossing();
         if (laneTrans) {
           playerSideOff = laneOffsetAt(laneTrans, sPos);
-          const tailS = sPos + trainDir * ((centers.length ? centers[centers.length - 1] : 0) - 9);
+          const tailS = sPos + trainDir * (cplMinC() - 9);
           if ((tailS - laneTrans.s1) * trainDir >= 0) { playerSideOff = laneTrans.to; laneTrans = null; }
         }
         updatePlayerYardExit();
@@ -13305,7 +16327,12 @@ Tgt ${tgt === null ? (ac === 'assist' ? 'coast' : '—') : tgt} · Cur ${kmh} km
   };
 
   // Regional journeys (Mode B) launch straight into the cab; legacy shows the main menu (Mode A)
-  if (REGIONAL_RUN) {
+  const _jKeep = !!(window.BR3D_JOURNEY && window.BR3D_JOURNEY.peek()) || /(^#|&)resume=1(&|$)/.test(location.hash);
+  if (REGIONAL_RUN && _jKeep) {
+    try { updateMenuModeButtons(); } catch (e) {}
+    jRefreshCard();
+    if (!/(^#|&)resume=1(&|$)/.test(location.hash)) msg('⏯ You have a saved journey — Resume it, or press DRIVE for a new one', 5000);
+  } else if (REGIONAL_RUN) {
     freeOriginIdx = 0;
     freeDestIdx = stations.length - 1;
     buildPlayerTrain(currentTrainId);

@@ -26,6 +26,9 @@ check('Capacitor uses an isolated generated webDir', config.webDir === 'www');
 check('mixed content disabled', config.android.allowMixedContent === false);
 check('Node engine matches Capacitor 8 CLI', pkg.engines.node.includes('22'));
 check('Capacitor core and Android versions match', pkg.dependencies['@capacitor/core'] === pkg.dependencies['@capacitor/android']);
+check('4.9.0 game package imported', pkg.version === '4.9.0' && /VERSION\s*=\s*'4\.9\.0'/.test(read('core/Engine.js', WEB)));
+const gradle = read('android/app/build.gradle');
+check('Android update version is 1.1.0 (versionCode 2)', /versionCode\s+2\b/.test(gradle) && /versionName\s+"1\.1\.0"/.test(gradle));
 
 const html = read('index.html', WEB);
 check('no Cloudflare Rocket Loader markup', !/cdn-cgi|rocket-loader|type="[0-9a-f]+-(?:text\/javascript|module)"/i.test(html));
@@ -69,6 +72,14 @@ check('native WebView skips redundant service-worker cache', /isNativePlatform\(
 check('native bridge is web-precached too', sw.includes("'./core/native-android.js'"));
 
 const precache = sw.match(/const PRECACHE\s*=\s*\[([\s\S]*?)\];/)[1];
+const precacheSet = new Set([...precache.matchAll(/'(\.\/[^']*)'/g)].map(m => m[1]));
+for (const src of scriptOrder) check(`offline shell precaches script: ${src}`, precacheSet.has(src));
+for (const match of html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="(\.\/[^"]+)"/g)) {
+  check(`offline shell precaches stylesheet: ${match[1]}`, precacheSet.has(match[1]));
+}
+check('Lite HUD disables backdrop compositing on glass layers', /body\.hud-lite \.glass[\s\S]{0,220}backdrop-filter:\s*none\s*!important/.test(read('css/hud-lite.css', WEB)));
+check('coarse-pointer rule covers glass HUD panels', /@media \(pointer: coarse\)[\s\S]{0,180}\.glass,[\s\S]{0,260}backdrop-filter:\s*none\s*!important/.test(read('css/main.css', WEB)));
+check('native Android forces Lite detection', /const IS_TOUCH = NATIVE_ANDROID \|\|/.test(read('core/legacy/game.js', WEB)));
 for (const match of precache.matchAll(/'(\.\/[^']*)'/g)) {
   const rel = match[1].slice(2);
   if (rel) check(`offline asset bundled: ${rel}`, exists(rel));
@@ -96,7 +107,7 @@ const activity = read('android/app/src/main/java/com/bharatweb92/bharatrail3d/Ma
 check('native edge-to-edge and cutout handling present', /setDecorFitsSystemWindows/.test(activity) && /LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES/.test(activity));
 check('screen stays awake during play', /FLAG_KEEP_SCREEN_ON/.test(activity));
 
-for (const forbidden of ['node_modules', 'docs', 'tests', 'tools', 'android', 'core/legacy/game.v4.bak.js']) {
+for (const forbidden of ['node_modules', 'docs', 'tests', 'tools', 'android', 'dropbox', 'core/legacy/game.v4.bak.js']) {
   check(`excluded from APK web bundle: ${forbidden}`, !exists(forbidden));
 }
 

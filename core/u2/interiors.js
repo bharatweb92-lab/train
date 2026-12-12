@@ -317,10 +317,15 @@
       const rnd = rngFor(opts.seed || 1);
       const occ = opts.occupancy != null ? opts.occupancy : 0.62;
       const eyes = []; Object.keys(T.views).forEach(k => { const v = T.views[k]; eyes.push([v.p[0], v.p[2]], [-v.p[0], v.p[2]]); });
-      const pick = T.seats.filter(st => rnd() < occ && !eyes.some(e => Math.abs(e[0] - st.x) < 0.36 && Math.abs(e[1] - st.z) < 0.5));
-      if (pick.length) {
-        const body = new THREE.InstancedMesh(_pBody, _pMat, pick.length), head = new THREE.InstancedMesh(_pHead, _pMat, pick.length), hair = new THREE.InstancedMesh(_pHair, _pMat, pick.length);
-        pick.forEach((s, i) => {
+      // UPDATE-03 I14: instances are built ONCE for every seat a passenger may use (seeded order, camera-eye seats
+      // excluded); the visible crowd is the first round(occupancy × eligible) instances — a pooled count change, so the
+      // live passenger load can move the crowd without creating or disposing meshes.
+      const elig = T.seats.filter(st => !eyes.some(e => Math.abs(e[0] - st.x) < 0.36 && Math.abs(e[1] - st.z) < 0.5));
+      for (let i = elig.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = elig[i]; elig[i] = elig[j]; elig[j] = t; }
+      const occCount = (f) => Math.max(0, Math.min(elig.length, Math.round(elig.length * Math.max(0, Math.min(1, f)))));
+      if (elig.length) {
+        const body = new THREE.InstancedMesh(_pBody, _pMat, elig.length), head = new THREE.InstancedMesh(_pHead, _pMat, elig.length), hair = new THREE.InstancedMesh(_pHair, _pMat, elig.length);
+        elig.forEach((s, i) => {
           const ry = s.face === 0 ? (s.side > 0 ? Math.PI / 2 : -Math.PI / 2) : (s.face > 0 ? 0 : Math.PI);
           const sc = 0.9 + rnd() * 0.16;
           _o.position.set(s.x + (rnd() - 0.5) * 0.06, s.h, s.z); _o.rotation.set(0, ry + (rnd() - 0.5) * 0.3, 0); _o.scale.set(sc, sc, sc); _o.updateMatrix();
@@ -330,8 +335,16 @@
         });
         body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = hair.instanceMatrix.needsUpdate = true;
         body.frustumCulled = head.frustumCulled = hair.frustumCulled = false;
-        g.add(body, head, hair); g.userData.passengers = pick.length;
-      } else g.userData.passengers = 0;
+        g.add(body, head, hair); g.userData.crowd = [body, head, hair];
+      }
+      g.userData.crowdPool = elig.length;
+      g.userData.setOccupancy = (f) => {
+        const n = occCount(f);
+        (g.userData.crowd || []).forEach(m => { m.count = n; m.visible = n > 0; });
+        g.userData.passengers = n; g.userData.occupancy = f;
+        return n;
+      };
+      g.userData.setOccupancy(occ);
       if (T.fans.length) {
         const fm = new THREE.InstancedMesh(_fanGeo, lam(0x3a3f45, 0.25), T.fans.length);
         T.fans.forEach((f, i) => { _o.position.set(f.x, f.y, f.z); _o.rotation.set(0, 0, 0); _o.scale.set(1, 1, 1); _o.updateMatrix(); fm.setMatrixAt(i, _o.matrix); });
@@ -340,7 +353,7 @@
       g.userData.views = T.views; g.userData.layout = T.layout; g.userData.seats = T.seats.length; g.userData.interior = true;
       g.userData.update = (dt) => {
         const fm = g.userData.fanMesh; if (!fm) return;
-        g.userData.fanRot += dt * 11;
+        g.userData.fanRot += dt * 11 * (g.userData.fanSpeed != null ? g.userData.fanSpeed : 1);   // UPDATE-03 I13: coach fan control
         g.userData.fanPos.forEach((f, i) => { _o.position.set(f.x, f.y, f.z); _o.rotation.set(0, g.userData.fanRot + i, 0); _o.scale.set(1, 1, 1); _o.updateMatrix(); fm.setMatrixAt(i, _o.matrix); });
         fm.instanceMatrix.needsUpdate = true;
       };

@@ -93,12 +93,14 @@
       }
       return BANK - (BANK - y) * e;
     }
+    const _riverQ = { r: 0, t: 0, e: 0 };   // callers read immediately; avoids one object per terrain vertex near water
     function riverR(F, x, z) {      // distance to the channel centreline (+ t) or null outside its length
       const dx = x - F.cx, dz = z - F.cz;
       const t = dx * F.ax + dz * F.az;
       if (t < -F.Ln || t > F.Lp) return null;
       const ra = dx * F.nx + dz * F.nz, m = meander(F, t), mp = meanderD(F, t);
-      return { r: Math.abs(ra - m) / Math.sqrt(1 + mp * mp), t, e: ss((t >= 0 ? F.Lp - t : F.Ln + t) / F.taper) };
+      _riverQ.r = Math.abs(ra - m) / Math.sqrt(1 + mp * mp); _riverQ.t = t; _riverQ.e = ss((t >= 0 ? F.Lp - t : F.Ln + t) / F.taper);
+      return _riverQ;
     }
     function pondRn(F, x, z) {
       const dx = x - F.x, dz = z - F.z, d = Math.hypot(dx, dz);
@@ -722,10 +724,17 @@
         if (due && due()) yield 'valley';
       }
       const idx = [];
-      for (let i = 0; i < nR - 1; i++) for (let j = 0; j < nC - 1; j++) { const a = i * nC + j, b = a + 1, c = a + nC, d = c + 1; idx.push(a, b, c, b, d, c); }
+      for (let i = 0; i < nR - 1; i++) {
+        for (let j = 0; j < nC - 1; j++) { const a = i * nC + j, b = a + 1, c = a + nC, d = c + 1; idx.push(a, b, c, b, d, c); }
+        if (due && due()) yield 'valley-index';
+      }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(colA, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-      g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+      g.setIndex(idx);
+      if (due) yield 'valley-index';
+      g.computeVertexNormals();
+      if (due) yield 'valley-normals';
+      g.computeBoundingSphere();
       // winding check: normals must face up
       const nA = g.attributes.normal; let up = 0; for (let k = 0; k < nA.count; k += 97) up += nA.getY(k);
       if (up < 0) { for (let k = 0; k < idx.length; k += 3) { const tmp = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = tmp; } g.setIndex(idx); g.computeVertexNormals(); }

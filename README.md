@@ -16,18 +16,134 @@ python3 -m http.server 8090        # then open http://localhost:8090/
 
 Deploy targets: Vercel / Netlify / GitHub Pages / nginx — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Android APK
+## Offline Android app
 
-A complete offline **Capacitor Android app** is included (`com.bharatweb92.bharatrail3d`, Android 7+ / target API 36). It preserves the mobile UI and adds immersive driving, notch/gesture-bar safe areas, hardware Back navigation, native save-backup/screenshot sharing, launcher icons, and a branded splash screen. It requests **zero Android permissions**.
+The 4.9.0 game is also packaged with Capacitor 8 as **Bharat Rail 3D 1.1.0** (`com.bharatweb92.bharatrail3d`, `versionCode 2`). All game code, data, Three.js, and audio ship inside the APK; it requests zero Android permissions and needs no CDN or server. Native Back navigation, immersive driving, safe areas, save/screenshot sharing, and lifecycle handling are integrated without replacing the game UI. See [docs/ANDROID-PACKAGING.md](docs/ANDROID-PACKAGING.md) for build, update, signing, and device-testing instructions.
 
-```bash
-# Requirements: Node.js 22+, JDK 21, Android SDK 36
-npm ci
-npm run android:apk
-# APK: android/app/build/outputs/apk/debug/app-debug.apk
-```
+## What's new in 4.9.0 (mobile performance + clean HUD)
 
-GitHub Actions can also run all tests and produce the APK artifact automatically (`.github/workflows/android.yml`). See **[docs/ANDROID-PACKAGING.md](docs/ANDROID-PACKAGING.md)** for CI downloads, Android Studio, syncing changes, and signed Play Store APK/AAB builds.
+Tuned for 2–4 GB Android phones, with the Redmi Note 5 Pro (Snapdragon 636 / Adreno 509, 1080p) as the reference.
+
+**Performance (touch devices)**
+- Every preset now caps the render resolution. A 1080p phone reports a 2.75× pixel ratio; Ultra used to render at 2.5×, which is 4.6× the pixels of the new 1.17–1.3× cap. Ultra Low no longer drops to a blurry 0.55×; it starts at 0.72–0.8×.
+- Shadow maps are at most 2048 px (1024 on phones reporting ≤ 2 GB). Phones use the cheaper hard-edged PCF shadow filter and refresh shadows at 30 Hz.
+- Tree density and AI-train budgets are lighter on phones.
+- Frame pacing locks to the screen refresh. On a 90 Hz screen with a 60 fps target the game now runs at 60 fps; the old limiter gave 45 fps and uneven frames. On phones, Auto runs at the display rate up to 90.
+- The adaptive quality system works silently: no "Perf: easing effects" toasts, and no shadow-map or canvas reallocation unless something actually changed. On phones it never switches presets mid-drive, which used to cause a shader-recompile freeze.
+- Road traffic, weather and the environment run on real frame time. Crowds and coach interiors update at half rate on phones. The minimap is no longer redrawn 10× a second.
+- **Android 1.1.0 integration audit:** touch, Lite, and native Android glass HUD panels no longer run backdrop blur over the moving WebGL canvas, and native Android always engages mobile Lite even if a WebView reports a fine pointer. Desktop glass visuals are unchanged.
+
+**Clean HUD (touch devices)**
+- While driving, the screen shows only the view, the speed (with a speed-limit roundel), the brake and throttle levers, the signal, EMG and icon buttons.
+- Station bar, clock, mission, stop card, guidance and duty card are behind the round **(i)** button, top-left. The button shows the stop distance when you approach a platform, and an amber dot when there is new guidance.
+- The map is in **Cab Tools → Map**, on all devices. The minimap has been removed from the phone screen.
+- Removed: the "ASSISTED · Thr · Tgt · Cur" line, the camera and train labels, button and lever captions, and emoji at the start of toasts. Toasts are one slim line at the top.
+- Desktop keeps the full HUD. `?lite=1` / `?lite=0` force either layout.
+
+**AI trains no longer change model**
+- Distant AI trains were drawn with old textured boxes. Around 600 m the game swapped in the detailed model, so an oncoming BOXN freight "turned into a coal train".
+- The distant model is now a baked copy of the detailed one: same liveries, same size, about 2–3 draw calls per vehicle.
+
+## What's new in 4.8.1 (platforms follow curved track)
+
+**Fixed: trains running through platforms at stations on curves.** Rails, ballast and wires were always swept along the curved route. The station scenery, though, was one rigid block lined up with the track direction at the station centre. On a curve, the 200–340 m platforms ran dead straight while the track bent away underneath them. At Barkakana the platform ends sat up to 16.6 m off the track, at Muri 13.5 m and at Patna 10.9 m. Tracks ran *under* platforms at Tatanagar, Patna, Patliputra, Hajipur and others. All 33 stations on the default route were affected.
+
+- Every station is now bent onto the real track curve as it is built (`tools/u6/curve_glue.js`, `cvBendStation`).
+  - Long pieces (platforms, yellow lines and copings, shelters, light pools, buildings) are sliced and every vertex is placed on the curve.
+  - Short pieces (boards, benches, poles, stalls, signals) move to their spot on the curve and turn with it.
+- Slices get shorter on sharp curves and longer on gentle ones, with a chord error of 3 cm at most.
+  - Cost: about 124k extra triangles in total across 33 stations (Patna, the busiest, gets 12.5k).
+  - Bottom faces lying on the ground are dropped.
+- Measured at 5,971 points: every platform face is now **1.59–1.61 m** from its track centre along its whole length. The design value is 1.62 m; the train is 1.45 m half-width.
+- New test: `tests/u6/curve-platforms.js`.
+  - `--nocurve` measures the old behaviour (33/33 stations clip).
+  - Before/after shots are in `docs/u6/shots/curve/`.
+
+## What's new in 4.8.0 (Full Duty mode + proper stations)
+
+- **🛠️ Full Duty** (Menu → Game Modes, routes with **8 or more stations**; normal journeys are unchanged). One complete turn of duty:
+  1. **Couple:** your loco starts in the **loco shed** at the open end of the line. The empty rake stands in the **coaching
+     yard** at the far end. Drive the light engine to it and touch it at ≤ 5 km/h (the 4.7.0 coupling engine: grades, brake test and Kavach guard all apply).
+  2. **Platform:** tap **🔄 Change ends** on the duty card, then draw the rake into the platform and stop in the zone. Passengers board.
+     The timetable starts now, not while you were in the shed.
+  3. **Journey:** the normal run. Near the terminus your **stabling line** is routed for you, and the AI keeps off it.
+  4. **Alight:** everyone gets off at the terminus.
+  5. **Stable:** draw the empty rake forward to the yellow **STABLE RAKE HERE** gantry and tap **✂ Uncouple loco**.
+  6. **Shed:** drive the light engine into the **loco shed** at the end of the line and stop at the LOCO STOP board.
+  - A **duty card** (where the stop-assist card sits) shows the step, live distances and one big button for the action you
+    need next. Every yard step has **⏭ Skip** (a fade puts the train in place; that step pays nothing), so nobody gets stuck.
+  - Rewards: 🪙 40 / 40 / 60 / 80 for the four yard steps, plus 🪙 150 + 40 per step done without skipping at the end
+    (+310 🪙 +90 XP for a clean duty). The journey keeps its usual stop, punctuality and passenger rewards.
+  - A duty journey is checkpointed like any other (from departure to arrival) and resumes as a duty. There are no checkpoints mid-yard.
+- **🚉 Stations rebuilt** so each one looks different and you can tell where you are:
+  - Big **yellow IR name boards** (Hindi · ENGLISH · state · **station code**) along every platform. There are bigger end boards
+    for the driver on approach and hanging boards under the PF-1 canopy.
+  - **All 139 stations have a station code:** 123 real IR codes (TATA, RNC, GAYA, PNBE, KIR, …) and 16 derived codes for small halts.
+    The code replaces the state code in the HUD, messages and chart.
+  - A **station building sized by class**: terminus 2-storey 76 m, junction 46 m, halt 24 m. There are **8 regional styles**
+    (modern city, red-brick coal belt, plateau stone, Mithila-painted, Santhal, cream halts, …) with domes and chhatris, clock towers and painted
+    gates, plus a facade name sign, a forecourt with autos and cars, and a flag and loco plinth at termini.
+  - A **sloped PF-1 canopy**, gabled island shelters and a covered foot-over-bridge.
+  - **Landmarks** behind 24 major stations: Golghar, Mahabodhi, stupas, mandirs and hill temples, a gurdwara, dargah and tomb,
+    fort gates, ruins, colliery headframes, cooling towers and refineries.
+  - Station identity data: `data/station-identity.json` (bundled into `core/u3/data.js`).
+- Tests: `tests/u6/duty-browser.js` (a full duty played in-game at 785×393 touch, skip path, checkpoints) and `tests/u6/stations-look.js`.
+  Build: `tools/u6/rebuild.sh`. Regression: `tools/u6/regress.sh all`. Report: [docs/u6/REPORT.md](docs/u6/REPORT.md).
+
+## What's new in 4.7.0 (coupling, uncoupling and shunting)
+
+- **🔗 SHUNT button** on the driving desk (beside the speedometer). It shows the distance to a rake and your closing speed
+  (green ≤ 5 km/h, amber ≤ 10, red faster) as you approach, reads **COUPLE** when you stop a few metres short, and pulses when a
+  shunting job is available. Tap it (or press **'**) for the **shunting panel**: a strip of your train (◀ front, i.e. your cab end, on the left) with
+  a ✂ gap to tap between every pair of vehicles, plus **Uncouple here**, **Uncouple loco**, **Ease up & couple** and **Run round**.
+- **Automatic coupling on contact**, realistic but forgiving: ≤ 5 km/h couples smoothly (+10); ≤ 10 km/h is firm; faster hits
+  still couple, but with a camera jolt, a score / comfort / passenger-satisfaction penalty and (above 20 km/h) the emergency brake.
+  Nothing ever derails or ends the run. A Kavach-style guard brakes you to shunting speed if you close on a standing rake above 25 km/h.
+- **Brakes:** in **Auto** (default) the brake pipe is coupled and hand brakes are handled for you; a 5 s brake test holds traction
+  after every coupling. In **Manual** you connect the pipe and release hand brakes yourself. Forget and the train drags or brakes weakly.
+- **Spare coaches:** the stabled rakes in big yards (tracks 9 / 10 at the terminals) are real. Pull out, tap **Reverse**, pick the
+  rake's track in the track picker (the signal shows a yellow **calling-on** aspect), propel in, couple, keep as many as you
+  like and leave with them. Detached coaches stay where you left them (hand brakes on, track occupied) until you collect them.
+- **Run round** at a terminus: uncouple the loco and it runs round its train on a free parallel track (a short fade), ending at
+  the far end with REV set; ease back to couple, then depart the other way.
+- **Walk mode:** walk up to a coupler (a yellow ring marks the nearest one), then tap the prompt to uncouple or couple, or set a rake's hand brake.
+- **Shunting jobs** at stations: *slip N coaches here*, *collect N spares from track X*, *run round* (when facing the dead end).
+  Each job has a coin and XP reward.
+- Passengers move with their coaches (seats and riders); uncoupling waits for "Boarding complete". The whole formation, and every
+  rake you left behind, is saved in the ⏯ journey checkpoint and comes back on resume.
+- **Fixed:** after **Reverse / Turnaround** (and on missions running towards a lower station) the reverser was left in REV, so the
+  throttle drove the train backwards. A new cab end now always starts in FWD.
+- Fixed-formation trainsets (**Vande Bharat** and **MEMU Local**) cannot be split; the panel says so. Every loco-hauled train can be
+  shunted, including the **WDM-3A diesel** and **WP heritage steam**. Amrit Bharat shows its push-pull locos at both ends.
+- Tests: `tests/u5/coupling-unit.js` (20 rule checks) and `tests/u5/coupling-browser.js` (in-game, 785×393 phone landscape, parts A–D).
+  Build: `tools/u5/rebuild.sh`. Report: [docs/u5/REPORT.md](docs/u5/REPORT.md).
+
+## What's new in 4.6.1 (mobile landscape HUD)
+
+- **Phone-landscape HUD rebuilt** (`css/mobile-hud.css`, applies to landscape screens ≤ 540 CSS px tall — every phone / APK WebView):
+  one 44 px top row (next station · distance · stats | clock | tools · pause), alerts on row 2 with the minimap
+  under the clock, a single left column (destination → stop assist → speed → Horn / View / Walk) and the
+  brake / throttle / signal desk on the right. No two panels overlap at 640×360 … 915×412 (was 3 overlaps).
+- **Fixed:** the empty glass box at the top-left corner (`#paxPanel` was visible before it was first opened);
+  the minimap covering the stop card; the free-camera toolbar covering the alert strip; clock text wrapping;
+  the track picker covering the Walk button; the save notice covering the top row.
+- **Walk / Fly on phones:** the driving desk, mission, stop, clock, minimap and alerts get out of the way;
+  the camera toolbar takes the top row (34 px buttons, was 28 px); a **floating joystick** — put the left thumb
+  anywhere in the lower-left and it re-centres under it — and the right thumb drags to look (both at once);
+  ▲ ▼ and a large **BOARD** button sit bottom-right. Mouse users keep drag-to-look everywhere.
+- Portrait phones: the 4-button row no longer slides under the levers; Walk gets the same thumb layout.
+- Tests: `tests/u4/mobile-hud.js` (16 checks), `tests/u4/ui-shots.js` (screenshot + overlap audit),
+  runner `tools/u4/regress.sh`; results in `docs/u4/results/`, before/after shots in `docs/u4/shots/`.
+
+## What's new in 4.6.0 (Update 03 of 8)
+
+- **Cab Tools:** headlights, cab/dashboard/coach lighting, wipers, fans and AC with a climate model, auto PA, speed assist, control radio and an info display. Only the controls your train really has are shown.
+- **Journey events:** optional objectives along the way with one-time rewards and an assistant card.
+- **Passengers and freight:** real seat capacities, seeded demand per station and time, staged exiting/boarding, satisfaction. Tap the 🧍 pill for a per-coach view.
+- **⏯ Resume journey:** the journey is checkpointed (start, stations, pause, every 30 s); the main menu offers to resume it after a reload.
+- **Smoother streaming:** scenery is built in small steps with worker threads; no more long freezes on teleports or reroutes.
+- **Honest profiler** (`?perf=1`) and a **hardened save system** (validation, repair, backup recovery, import preview).
+- Full report: [docs/UPDATE-03-REPORT.md](docs/UPDATE-03-REPORT.md).
 
 ## What's new in 4.5.0 (Update 02 of 8)
 
@@ -55,9 +171,6 @@ bharat-rail-3d/
   index.html                  App shell: legacy markup + external CSS + vendor/game/preboot scripts + module boot
   manifest.json               PWA manifest (standalone, icons, theme)
   service-worker.js           Versioned precache + runtime cache (offline launch)
-  capacitor.config.json       Native Android app configuration (generated webDir: www)
-  android/                    Capacitor Android project (API 24–36)
-  scripts/prepare-web.mjs     Validated runtime-only Android web bundle builder
   vercel.json / netlify.toml  Static-host configs
 
   css/
@@ -66,7 +179,6 @@ bharat-rail-3d/
 
   core/
     boot.js                   Entry point: wires engine, data, save tools, SW, BR3D facade
-    native-android.js         Native-only Back/fullscreen/safe-area/file-sharing bridge
     Engine.js                 Central lifecycle coordinator (init/load/pause/resume/dispose), capability detection, error bus
     EventBus.js               Pub/sub backbone (TOPICS registry)
     Config.js                 Data-driven content registry + structural validation (EXPECTED counts)
@@ -118,8 +230,7 @@ bharat-rail-3d/
 ## Testing
 
 ```bash
-npm ci && npx playwright install chromium              # dev only — the web game itself has zero dependencies
-npm run test:android                                   # Android bundle/permission/SDK checks
+npm i playwright && npx playwright install chromium   # dev only — the game itself has zero dependencies
 node tests/data-validate.js                            # no browser needed
 node tests/boot.test.js http://localhost:8090          # browser tests (default port 8000)
 node tests/save-compat.test.js http://localhost:8090
@@ -131,7 +242,7 @@ Latest results: data 26/26 · boot 12/12 · save 12/12 · offline 3/3 · streami
 
 ## Controls (unchanged from the shipped game)
 
-`Q` turnout · `C` cruise · `E` camera cycle (12 cameras) · Free camera: drag orbits, wheel/pinch zooms · Pause ☰ for menus. Touch controls on mobile.
+`Q` turnout · `C` cruise · `'` shunting panel · `T` Reverse (turnaround) · `F` / `V` reverser · `E` camera cycle (12 cameras) · Free camera: drag orbits, wheel/pinch zooms · Pause ☰ for menus. Touch controls on mobile.
 
 ## Migration roadmap (phases 4–9, preserved game as base)
 

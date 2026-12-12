@@ -1,0 +1,18 @@
+{ "from": "tatanagar", "to": "katihar", "save": { "selTrain": "wap4", "vibration": 0 },
+  "shots": [
+  { "name": "env-industrial-jamshedpur", "s": 3400, "cam": 0, "shot": { "s": 3400, "off": 160, "back": 260, "h": 70, "ls": 3600, "loff": -120, "ly": 0 } },
+  { "name": "env-forest", "s": 28400, "cam": 0, "shot": { "s": 28400, "off": 120, "back": 220, "h": 55, "ls": 28700, "loff": -60, "ly": 0 } },
+  { "name": "env-plateau-jharkhand", "s": 50000, "cam": 0, "shot": { "s": 50000, "off": 140, "back": 240, "h": 60, "ls": 50300, "loff": -60, "ly": 0 } },
+  { "name": "env-urban-patna", "s": 116500, "cam": 0, "shot": { "s": 116500, "off": 150, "back": 250, "h": 65, "ls": 116800, "loff": -80, "ly": 0 } },
+  { "name": "env-rural-bihar", "s": 150000, "cam": 0, "shot": { "s": 150000, "off": 150, "back": 250, "h": 55, "ls": 150300, "loff": -80, "ly": 0 } },
+  { "name": "env-agri-bihar", "s": 162000, "cam": 0, "shot": { "s": 162000, "off": -150, "back": 250, "h": 45, "ls": 162300, "loff": 80, "ly": 0 } },
+  { "name": "river-kharkai-girder", "s": 3200, "cam": 0, "shot": { "s": 3765, "off": 260, "back": 420, "h": 40, "ls": 3765, "loff": 0, "ly": 0 } },
+  { "name": "river-damodar-plateau", "s": 60000, "cam": 0, "shot": { "s": 60619, "off": 220, "back": 320, "h": 45, "ls": 60619, "loff": 0, "ly": 0 } },
+  { "name": "river-ganga-truss", "s": 130000, "cam": 0, "shot": { "s": 130573, "off": 300, "back": 380, "h": 45, "ls": 130573, "loff": 0, "ly": 0 } },
+  { "name": "river-ganga-chase", "s": 130380, "cam": 0 },
+  { "name": "river-kosi-major", "s": 205600, "cam": 0, "shot": { "s": 206268, "off": 520, "back": 700, "h": 80, "ls": 206268, "loff": 0, "ly": 0 } },
+  { "name": "stream-nala-slab", "s": 21000, "cam": 0, "shot": { "s": 21333, "off": 90, "back": 140, "h": 18, "ls": 21333, "loff": 0, "ly": 0 } },
+  { "name": "tunnel-portal", "s": 39600, "cam": 0, "shot": { "s": 39700, "off": 40, "back": 160, "h": 22, "ls": 40150, "loff": 0, "ly": 4 } },
+  { "name": "view-cab-river", "s": 130350, "cam": 1 },
+  { "name": "view-window", "s": 3000, "cam": 7 }
+  ] }

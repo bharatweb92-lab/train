@@ -1,0 +1,77 @@
+
+> bharat-rail-3d@4.4.0 test:u1:drive
+> node tests/u1/drive.js http://localhost:8000/bharat-rail-3d thr,vcd
+
+wap4 30 🚂 WAP-4 Express {"a50":{"pct":0.5,"tgt":59.4,"final":59.4,"mean40":59.4,"sd40":0.03,"maxV":61.4,"minV":0.3,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":95,"final":95.1,"mean40":94.9,"sd40":0.19,"maxV":96.7,"minV":59.7,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":35.6,"final":35.7,"mean40":35.7,"sd40":0.01,"maxV":94.9,"minV":32.9,"t95":51,"flips":0,"emg":false,"mode":"assist"},"coast":[35.7,26.5],"brake":0}
+PASS wap4@30 a50: target 59.4 mean 59.4 sd 0.03 flips 0 peak 61.4 t95 29s
+PASS wap4@30 a80: target 95 mean 94.9 sd 0.19 flips 0 peak 96.7 t95 29s
+PASS wap4@30 a30: target 35.6 mean 35.7 sd 0.01 flips 0 peak 94.9 t95 51s
+PASS wap4@30 zero throttle coasts 35.7→26.5
+PASS wap4@30 brake stops the train (0 km/h)
+wap4 60 🚂 WAP-4 Express {"a50":{"pct":0.5,"tgt":59.4,"final":59.4,"mean40":59.4,"sd40":0.04,"maxV":61.4,"minV":0.3,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":95,"final":95.1,"mean40":94.9,"sd40":0.19,"maxV":96.7,"minV":59.7,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":35.6,"final":35.7,"mean40":35.7,"sd40":0.01,"maxV":94.9,"minV":32.9,"t95":51,"flips":0,"emg":false,"mode":"assist"},"coast":[35.7,26.5],"brake":0}
+PASS wap4@60 a50: target 59.4 mean 59.4 sd 0.04 flips 0 peak 61.4 t95 29s
+PASS wap4@60 a80: target 95 mean 94.9 sd 0.19 flips 0 peak 96.7 t95 29s
+PASS wap4@60 a30: target 35.6 mean 35.7 sd 0.01 flips 0 peak 94.9 t95 51s
+PASS wap4@60 zero throttle coasts 35.7→26.5
+PASS wap4@60 brake stops the train (0 km/h)
+wap4 90 🚂 WAP-4 Express {"a50":{"pct":0.5,"tgt":59.4,"final":59.4,"mean40":59.4,"sd40":0.03,"maxV":61.4,"minV":0.3,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":95,"final":95.1,"mean40":94.9,"sd40":0.19,"maxV":96.7,"minV":59.7,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":35.6,"final":35.7,"mean40":35.7,"sd40":0.01,"maxV":94.9,"minV":32.9,"t95":51,"flips":0,"emg":false,"mode":"assist"},"coast":[35.7,26.5],"brake":0}
+PASS wap4@90 a50: target 59.4 mean 59.4 sd 0.03 flips 0 peak 61.4 t95 29s
+PASS wap4@90 a80: target 95 mean 94.9 sd 0.19 flips 0 peak 96.7 t95 29s
+PASS wap4@90 a30: target 35.6 mean 35.7 sd 0.01 flips 0 peak 94.9 t95 51s
+PASS wap4@90 zero throttle coasts 35.7→26.5
+PASS wap4@90 brake stops the train (0 km/h)
+wag9 30 📦 WAG-9 Freight {"a50":{"pct":0.5,"tgt":30.6,"final":30.6,"mean40":30.6,"sd40":0,"maxV":32.5,"minV":0.1,"t95":27,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":49,"final":49,"mean40":48.9,"sd40":0.02,"maxV":50.5,"minV":30.7,"t95":23,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":18.4,"final":18.4,"mean40":18.4,"sd40":0,"maxV":48.7,"minV":15.8,"t95":30,"flips":0,"emg":false,"mode":"assist"},"coast":[18.4,9.2],"brake":0}
+PASS wag9@30 a50: target 30.6 mean 30.6 sd 0 flips 0 peak 32.5 t95 27s
+PASS wag9@30 a80: target 49 mean 48.9 sd 0.02 flips 0 peak 50.5 t95 23s
+PASS wag9@30 a30: target 18.4 mean 18.4 sd 0 flips 0 peak 48.7 t95 30s
+PASS wag9@30 zero throttle coasts 18.4→9.2
+PASS wag9@30 brake stops the train (0 km/h)
+wag9 60 📦 WAG-9 Freight {"a50":{"pct":0.5,"tgt":30.6,"final":30.6,"mean40":30.6,"sd40":0,"maxV":32.5,"minV":0.1,"t95":27,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":49,"final":49,"mean40":48.9,"sd40":0.02,"maxV":50.5,"minV":30.7,"t95":23,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":18.4,"final":18.4,"mean40":18.4,"sd40":0,"maxV":48.7,"minV":15.8,"t95":30,"flips":0,"emg":false,"mode":"assist"},"coast":[18.4,9.2],"brake":0}
+PASS wag9@60 a50: target 30.6 mean 30.6 sd 0 flips 0 peak 32.5 t95 27s
+PASS wag9@60 a80: target 49 mean 48.9 sd 0.02 flips 0 peak 50.5 t95 23s
+PASS wag9@60 a30: target 18.4 mean 18.4 sd 0 flips 0 peak 48.7 t95 30s
+PASS wag9@60 zero throttle coasts 18.4→9.2
+PASS wag9@60 brake stops the train (0 km/h)
+wag9 90 📦 WAG-9 Freight {"a50":{"pct":0.5,"tgt":30.6,"final":30.6,"mean40":30.6,"sd40":0,"maxV":32.5,"minV":0.1,"t95":27,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":49,"final":49,"mean40":48.9,"sd40":0.02,"maxV":50.5,"minV":30.7,"t95":23,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":18.4,"final":18.4,"mean40":18.4,"sd40":0,"maxV":48.7,"minV":15.8,"t95":30,"flips":0,"emg":false,"mode":"assist"},"coast":[18.4,9.2],"brake":0}
+PASS wag9@90 a50: target 30.6 mean 30.6 sd 0 flips 0 peak 32.5 t95 27s
+PASS wag9@90 a80: target 49 mean 48.9 sd 0.02 flips 0 peak 50.5 t95 23s
+PASS wag9@90 a30: target 18.4 mean 18.4 sd 0 flips 0 peak 48.7 t95 30s
+PASS wag9@90 zero throttle coasts 18.4→9.2
+PASS wag9@90 brake stops the train (0 km/h)
+vande 60 🚄 Vande Bharat {"a50":{"pct":0.5,"tgt":81,"final":81.1,"mean40":81.1,"sd40":0.03,"maxV":83.1,"minV":0.6,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":129.6,"final":129.8,"mean40":129.5,"sd40":0.14,"maxV":131.4,"minV":81.3,"t95":29,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":48.6,"final":48.5,"mean40":48.6,"sd40":0.02,"maxV":129.4,"minV":47.1,"t95":68,"flips":0,"emg":false,"mode":"assist"},"coast":[48.5,36.8],"brake":0}
+PASS vande@60 a50: target 81 mean 81.1 sd 0.03 flips 0 peak 83.1 t95 29s
+PASS vande@60 a80: target 129.6 mean 129.5 sd 0.14 flips 0 peak 131.4 t95 29s
+PASS vande@60 a30: target 48.6 mean 48.6 sd 0.02 flips 0 peak 129.4 t95 68s
+PASS vande@60 zero throttle coasts 48.5→36.8
+PASS vande@60 brake stops the train (0 km/h)
+emu 60 🚃 MEMU Local {"a50":{"pct":0.5,"tgt":46.8,"final":46.7,"mean40":46.7,"sd40":0.01,"maxV":48.8,"minV":0.5,"t95":20,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":74.9,"final":74.8,"mean40":74.9,"sd40":0.1,"maxV":76.4,"minV":47,"t95":20,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":28.1,"final":28.1,"mean40":28.1,"sd40":0.01,"maxV":74.8,"minV":25.9,"t95":42,"flips":0,"emg":false,"mode":"assist"},"coast":[28.1,18.2],"brake":0}
+PASS emu@60 a50: target 46.8 mean 46.7 sd 0.01 flips 0 peak 48.8 t95 20s
+PASS emu@60 a80: target 74.9 mean 74.9 sd 0.1 flips 0 peak 76.4 t95 20s
+PASS emu@60 a30: target 28.1 mean 28.1 sd 0.01 flips 0 peak 74.8 t95 42s
+PASS emu@60 zero throttle coasts 28.1→18.2
+PASS emu@60 brake stops the train (0 km/h)
+wdm3a 60 🛢️ WDM-3A Diesel {"a50":{"pct":0.5,"tgt":54,"final":54,"mean40":53.9,"sd40":0.02,"maxV":55.9,"minV":0.3,"t95":28,"flips":0,"emg":false,"mode":"assist"},"a80":{"pct":0.8,"tgt":86.4,"final":86.4,"mean40":86.4,"sd40":0.05,"maxV":88,"minV":54.2,"t95":28,"flips":0,"emg":false,"mode":"assist"},"a30":{"pct":0.3,"tgt":32.4,"final":32.4,"mean40":32.4,"sd40":0.01,"maxV":86.4,"minV":30,"t95":47,"flips":0,"emg":false,"mode":"assist"},"coast":[32.4,24.1],"brake":0}
+PASS wdm3a@60 a50: target 54 mean 53.9 sd 0.02 flips 0 peak 55.9 t95 28s
+PASS wdm3a@60 a80: target 86.4 mean 86.4 sd 0.05 flips 0 peak 88 t95 28s
+PASS wdm3a@60 a30: target 32.4 mean 32.4 sd 0.01 flips 0 peak 86.4 t95 47s
+PASS wdm3a@60 zero throttle coasts 32.4→24.1
+PASS wdm3a@60 brake stops the train (0 km/h)
+manual {"v30":25.292964689055285,"v60":44.71746466145816,"v120":72.3904991279726,"mode":"manual","hud":"MANUAL · Thr 25%\nTgt — · Cur 72 km/h"}
+PASS manual mode keeps power-law acceleration 25.292964689055285/44.71746466145816/72.3904991279726 km/h
+casual {"ev":[],"firstPrompt":null,"emgAt":null,"why":null,"panel":null,"pill":null,"toastHelp":null}
+PASS Casual: no vigilance prompts in 400 s
+standard+activity {"ev":[],"firstPrompt":null,"emgAt":null,"why":null,"panel":null,"pill":null,"toastHelp":null}
+PASS Standard with ordinary driving inputs every 40 s: no emergency
+standard+ack {"ev":[["prompt",161.3],["prompt",269.9]],"firstPrompt":161.3,"emgAt":null,"why":null,"panel":null,"pill":"👁 VCD — TAP / Z · 15 s","toastHelp":null}
+PASS Standard: prompt after 161.3s, acknowledged, no emergency
+standard ignored {"ev":[["prompt",163.9],["emg",178.9]],"firstPrompt":163.9,"emgAt":178.9,"why":{"code":"vcd","t":"Vigilance check missed","why":"No response to the vigilance prompt within 15 s at 65 km/h."},"panel":{"hidden":false,"title":"🚨 Emergency brake — Vigilance check missed","why":"No response to the vigilance prompt within 15 s at 65 km/h.","fix":"Wait for the train to stop, then tap “Release brake”. Next time, tap the flashing VCD button (or press Z) before the countdown ends.","btn":"⏳ Stopping… 65 km/h","disabled":true},"pill":"👁 VCD — TAP / Z · 15 s","toastHelp":null,"thrWhileMoving":{"emg":true},"stoppedKmh":0,"btnAtStand":{"text":"✅ Release brake","disabled":false},"afterRecover":{"emg":false,"hidden":true,"brake":1}}
+PASS Standard ignored: emergency 178.9s = prompt 163.9s + 15 s window
+PASS reason panel shown: "🚨 Emergency brake — Vigilance check missed"
+PASS latched emergency cannot be cancelled with the throttle while moving
+PASS recovery at a stand: "✅ Release brake" → released
+advanced {"ev":[["prompt",71.6],["emg",81.6]],"firstPrompt":71.6,"emgAt":81.6,"why":{"code":"vcd","t":"Vigilance check missed","why":"No response to the vigilance prompt within 10 s at 65 km/h."},"panel":{"hidden":false,"title":"🚨 Emergency brake — Vigilance check missed","why":"No response to the vigilance prompt within 10 s at 65 km/h.","fix":"Wait for the train to stop, then tap “Release brake”. Next time, tap the flashing VCD button (or press Z) before the countdown ends.","btn":"⏳ Stopping… 65 km/h","disabled":true},"pill":"👁 VCD — TAP / Z · 10 s","toastHelp":null,"thrWhileMoving":{"emg":true},"stoppedKmh":0,"btnAtStand":{"text":"✅ Release brake","disabled":false},"afterRecover":{"emg":false,"hidden":true,"brake":1}}
+PASS Advanced: prompt 71.6s, 10 s window
+pause {"before":2,"duringTimer":2,"duringAlert":false,"emg":false}
+PASS paused: vigilance timer frozen, no prompt
+errors 0 []
+ALL PASS

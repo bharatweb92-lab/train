@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "note": "UPDATE-03 I14 passenger / cargo demand model. Hand-authored, fictional gameplay values (not ridership data). Capacity always comes from rolling-stock.json seats (coaches, MU cars) and wagon capacity below; locomotives, luggage, pantry and guard vans carry 0 passengers.",
+  "refCapacity": 1000,
+  "capacityExponent": 0.7,
+  "categories": {
+    "major":    { "board": 110, "alight": 0.42, "label": "Major terminus" },
+    "city":     { "board": 62,  "alight": 0.24, "label": "Junction" },
+    "rural":    { "board": 26,  "alight": 0.11, "label": "Station" },
+    "halt":     { "board": 9,   "alight": 0.05, "label": "Halt" }
+  },
+  "bio": { "city": 1.35, "steel": 1.25, "coal": 1.1, "east": 1.0, "farm": 0.95, "mithila": 1.0, "south": 0.95, "plateau": 0.9, "santhal": 0.85, "dry": 0.85, "forest": 0.75 },
+  "hours": [
+    { "from": 0,    "to": 5,    "mul": 0.35, "label": "night" },
+    { "from": 5,    "to": 7.5,  "mul": 0.8,  "label": "early" },
+    { "from": 7.5,  "to": 11,   "mul": 1.35, "label": "morning rush" },
+    { "from": 11,   "to": 16.5, "mul": 1.0,  "label": "day" },
+    { "from": 16.5, "to": 20.5, "mul": 1.35, "label": "evening rush" },
+    { "from": 20.5, "to": 22.5, "mul": 0.8,  "label": "evening" },
+    { "from": 22.5, "to": 24,   "mul": 0.35, "label": "night" }
+  ],
+  "festivalMul": 1.5,
+  "randomRange": [0.75, 1.25],
+  "service": {
+    "default": { "mul": 1.0 },
+    "commuter": { "mul": 1.45, "alightMul": 1.6, "trains": ["emu", "memu"], "note": "suburban EMU / MEMU: short hops, heavy turnover" },
+    "premium":  { "mul": 0.8,  "alightMul": 0.8, "trains": ["rajdhani", "shatabdi", "duronto", "tejas", "vande", "maharaja", "uday"], "note": "few, long-distance passengers per stop" }
+  },
+  "classWeights": {
+    "general": { "halt": 1.8, "rural": 1.5, "city": 1.1, "major": 1.0 },
+    "sleeper": { "halt": 0.9, "rural": 1.0, "city": 1.0, "major": 1.0 },
+    "chair":   { "halt": 0.9, "rural": 1.0, "city": 1.1, "major": 1.1 },
+    "dd":      { "halt": 1.0, "rural": 1.1, "city": 1.2, "major": 1.1 },
+    "ac3":     { "halt": 0.5, "rural": 0.7, "city": 1.0, "major": 1.2 },
+    "ac2":     { "halt": 0.4, "rural": 0.6, "city": 0.9, "major": 1.2 },
+    "ac1":     { "halt": 0.2, "rural": 0.4, "city": 0.8, "major": 1.3 }
+  },
+  "startOccupancy": { "min": 0.22, "max": 0.82, "generalBoost": 0.12, "acCut": 0.08 },
+  "regenGameMinutes": 30,
+  "exchange": {
+    "doorRatePaxPerSec": 1.1,
+    "doorsPerCoach": 2,
+    "arrivedSec": 1.2,
+    "minPhaseSec": 1.5,
+    "maxExitSec": 10,
+    "maxBoardSec": 12,
+    "completeSec": 1.5,
+    "departedSec": 4
+  },
+  "missions": {
+    "pass": { "demandMul": 1.6, "minShareOfTargetPerVisit": 0.25, "maxShareOfTargetPerVisit": 0.4, "startOccupancyMul": 0.3 },
+    "cargo": { "minShareOfTargetPerVisit": 0.25, "maxShareOfTargetPerVisit": 0.4, "startLoadMul": 0 },
+    "note": "Mission progress counts passengers BOARDED (or tonnes LOADED) during the run, never the occupancy carried in at the start. Mission platforms always have at least 25 % of the target waiting (the scenario crowd / freight yard) and one visit supplies at most 40 %, so a mission needs at least three stops. Mission trains start with a lighter load (30 % of the normal start occupancy, freight empty) so the boarded / loaded target always fits."
+  },
+  "freight": {
+    "wagonCapacityT": { "boxn": 58, "boxn_empty": 58, "bcn": 56, "blc": 40, "btpn": 54, "brn": 50 },
+    "fallbackWagonT": 55,
+    "startLoad": { "min": 0.0, "max": 0.4 },
+    "categories": { "major": { "load": 0.18, "unload": 0.3 }, "city": { "load": 0.14, "unload": 0.2 }, "rural": { "load": 0.09, "unload": 0.08 }, "halt": { "load": 0.04, "unload": 0.03 } },
+    "bio": { "coal": 1.8, "steel": 1.6, "dry": 1.1, "plateau": 1.1, "farm": 1.0, "east": 1.0, "south": 1.0, "mithila": 0.9, "santhal": 1.0, "forest": 1.2, "city": 0.8 },
+    "rateTPerSec": 25,
+    "maxLoadSec": 12
+  },
+  "satisfaction": {
+    "start": 80,
+    "comfortBelow": 85, "comfortDrainPerSec": 0.25,
+    "crowdAbove": 0.95, "crowdDrainPerSec": 0.05,
+    "recoverPerSec": 0.02, "recoverCap": 90,
+    "onTime": 2, "late": -4,
+    "leftBehindPerPctOfCapacity": -0.5, "overcarriedPerPctOfCapacity": -1.0,
+    "emergencyBrake": -4
+  },
+  "scoring": {
+    "boardPts": 2, "alightPts": 1, "satisfactionBase": 0.6, "satisfactionDiv": 250, "maxPerVisit": 400,
+    "xpPer20Boarded": 1, "maxXpPerVisit": 10, "freightPtsPerT": 0.6, "xpPer100T": 1,
+    "note": "v4.5 paid board×10 + alight×5 for a random 6-16 boarding; with real demand that would inflate scores 5-10×, so passenger points are rescaled and weighted by satisfaction."
+  },
+  "fallbackSeats": 72
+}

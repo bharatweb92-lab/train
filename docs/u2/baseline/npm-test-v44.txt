@@ -1,0 +1,25 @@
+PASS 9 mode cards render
+PASS profile renders 30 achievement chips
+PASS graph worker: 0 unreachable pairs — {"pairs":19182,"unreachable":0,"components":1,"maxEccentricity":40,"badEdges":0,"ms":15,"source":"worker"}
+PASS worker source used (not fallback) — "worker"
+PASS zero page errors
+ALL BOOT CHECKS PASS
+PASS v2 save upgraded to v3 additively — {"v":3,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS v2 stars preserved (16 starred missions) — 16
+PASS v2 gfx/theme preserved (same tier names) — {"v":3,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS economy granted to upgraded save — 450
+PASS no errors during upgrade
+PASS export returns valid JSON with v3
+PASS corrupt save quarantined + backup kept — {"booted":true,"backup":true,"fresh":3}
+PASS game recovers with fresh defaults — {"booted":true,"backup":true,"fresh":3}
+PASS no errors during recovery
+PASS valid import accepted — {"ok":true}
+PASS import survives reload (additive merge intact) — {"booted":true,"starsKept":3,"coins":1284}
+PASS invalid import rejected with reasons — {"ok":false,"problems":["theme out of range"]}
+ALL SAVE CHECKS PASS
+PASS service worker activates — {"active":true}
+PASS offline reload boots the game — {"dbg":true,"br3d":true,"run":false,"st":24,"fatalShown":false}
+PASS offline journey world generated — 24
+PASS no fatal overlay offline
+ALL OFFLINE CHECKS PASS
+PASS streaming: chunks 4-7, heap 104-104MB, 0 errors

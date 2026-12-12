@@ -1,0 +1,232 @@
+/* Bharat Rail 3D — UPDATE-04 mobile landscape HUD (phones held sideways).
+   Loaded after mobile-ui.css. Only applies to short landscape screens (phones / APK WebView, ≤ 540 CSS px tall).
+
+   Zones (no two HUD panels share a pixel):
+     ┌ top row ───────────────────────────────────────────── clock ─ tools ─ pause ┐
+     │ next station · distance · stats                                             │
+     ├ alerts (PSR, track, cruise …) ───────────────────────────────┐   minimap    │
+     │ mission / destination                                       │              │
+     │ stop assist                       (centre: 3D view, toasts, │              │
+     │                                    assistant card)          │  brake thr sig│
+     │ speed                                                       │   levers     │
+     └ horn · view · walk ──────────── (track picker) ─────────────┴──────── EMG ┘
+   Free camera: the toolbar replaces the top row; Walk / Fly hide the driving desk and give
+   the left thumb a floating joystick and the right thumb the look area + ▲ ▼ + BOARD. */
+
+#paxPanel.hidden { display: none !important; }          /* was an empty box at the top-left until first opened */
+#fcZone { display: none; }
+/* every screen size: driving alerts make no sense while walking / flying, and the camera toolbar sits where they were */
+body.fcMove #alertStrip { opacity: 0 !important; pointer-events: none !important; }
+#minimap { margin-top: 10px; }   /* clear of the clock card on tablets / desktop */
+:root {
+  --hT: max(6px, var(--sa-t));
+  --hL: calc(6px + var(--sa-l));
+  --hR: calc(6px + var(--sa-r));
+  --hB: max(6px, var(--sa-b));
+  --rowH: 44px;          /* top row height */
+  --clkW: 126px;         /* clock card */
+  --sysW: 94px;          /* tools + pause */
+  --map: 84px;           /* minimap */
+  --colW: 212px;         /* left column cards */
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  :root { --lev-h: 166px; --lev-w: 58px; }
+
+  /* ---------------- top row ---------------- */
+  #topbar {
+    top: var(--hT); left: var(--hL);
+    right: calc(var(--hR) + var(--sysW) + 6px + var(--clkW) + 6px);
+    height: var(--rowH); padding: 4px 10px 7px; gap: 8px; border-radius: 12px;
+    background: rgba(9, 16, 30, 0.86); border-color: rgba(255, 255, 255, 0.10);
+  }
+  #topbar .next-st { gap: 1px; position: static; }
+  #topbar .next-lbl { font-size: 8.5px; letter-spacing: .8px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #topbar .next-row { gap: 6px; }
+  #nextStName { font-size: 13px; line-height: 1.25; }
+  #nextStDist { font-size: 10.5px; padding: 1px 7px; }
+  #topbar .prog-track { position: absolute; left: 10px; right: 10px; bottom: 3px; width: auto; height: 3px; }
+  #topbar .stats-row { gap: 4px; }
+  #topbar .stat-pill { padding: 4px 7px; font-size: 11px; border-radius: 8px; line-height: 1.2; }
+
+  #sysBtns { top: var(--hT); right: var(--hR); gap: 6px; }
+  #sysBtns .sbtn { width: var(--rowH); height: var(--rowH); border-radius: 12px; }
+
+  #clockBox {
+    top: var(--hT); right: calc(var(--hR) + var(--sysW) + 6px);
+    width: var(--clkW); max-width: none; height: var(--rowH); padding: 3px 9px;
+    display: flex; flex-direction: column; justify-content: center; gap: 0; text-align: right; border-radius: 12px;
+    background: rgba(9, 16, 30, 0.86); border-color: rgba(255, 255, 255, 0.10);
+  }
+  #clkTime { font-size: 13px; line-height: 1.15; }
+  #clkStatus { font-size: 9.5px; line-height: 1.2; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #clkNext { display: block; font-size: 8.5px; line-height: 1.2; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------------- second row: alerts + minimap ---------------- */
+  #alertStrip {
+    top: calc(var(--hT) + var(--rowH) + 6px); left: var(--hL);
+    right: calc(var(--hR) + var(--map) + 8px); gap: 4px;
+  }
+  .al-pill { padding: 3px 8px; font-size: 10px; line-height: 1.35; }
+  #minimap {
+    top: calc(var(--hT) + var(--rowH) + 6px); right: var(--hR); left: auto; bottom: auto;
+    width: var(--map); height: var(--map); border-radius: 12px; margin-top: 0;
+  }
+
+  /* ---------------- left column ---------------- */
+  #missionBox {
+    top: calc(var(--hT) + var(--rowH) + 32px); left: var(--hL);
+    width: var(--colW); max-width: var(--colW); padding: 4px 9px 6px; border-radius: 10px;
+  }
+  #mTitle { font-size: 11px; line-height: 1.3; }
+  #missionBox #mDesc, #missionBox #mMeta { display: none; }
+  #missionBox .prog-track { height: 3px; margin-top: 2px; }
+  #stopPanel {
+    top: calc(var(--hT) + var(--rowH) + 68px); left: var(--hL);
+    width: var(--colW); max-width: var(--colW); padding: 4px 9px 5px;
+  }
+  #spHead { font-size: 10px; }
+  #spDist { font-size: 12.5px; margin: 0; }
+  #spMsg { font-size: 9px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------------- bottom-left: speed + buttons ---------------- */
+  .t-left { bottom: var(--hB); left: var(--hL); gap: 6px; }
+  .t-left .tbtn { height: 44px; min-width: 56px; padding: 2px 8px; font-size: 15px; border-radius: 12px; }
+  .t-left .tbtn small { font-size: 8.5px; }
+  #speedo {
+    bottom: calc(var(--hB) + 50px); left: var(--hL);
+    width: 120px; padding: 5px 9px 6px; border-radius: 12px;
+  }
+  #spdVal { font-size: 24px; }
+  #speedo .spd-bar { margin: 3px 0; height: 4px; }
+  #drvLine { font-size: 8.5px; max-width: none; margin-top: 1px; }
+
+  /* ---------------- right: drive desk ---------------- */
+  #drvCluster { right: var(--hR); bottom: var(--hB); gap: 6px; }
+  .lever, .sigbox { border-radius: 14px; }
+  .lv-lbl { font-size: 8.5px; letter-spacing: 1px; }
+  .lv-track { width: 28px; margin: 7px 0 5px; }
+  .lv-val { font-size: 12px; }
+  .sig-col { gap: 6px; }
+  .sig-head { gap: 4px; padding: 5px 6px; margin: 5px 0 4px; }
+  .lamp { width: 14px; height: 14px; }
+  .sig-d { font-size: 11.5px; }
+  .emg-btn { height: 36px; font-size: 11.5px; }
+
+  /* ---------------- centre overlays ---------------- */
+  #toast { top: auto; bottom: calc(var(--hB) + 112px); max-width: calc(100vw - 2 * (var(--colW) + 20px)); white-space: normal; font-size: 12px; padding: 6px 14px; line-height: 1.3; }
+  #assistCard { top: calc(var(--hT) + var(--rowH) + 32px) !important; max-width: calc(100vw - 2 * (var(--colW) + 18px)) !important; }
+  #emgPanel { top: calc(var(--hT) + var(--rowH) + 32px); width: min(340px, calc(100vw - 2 * (var(--colW) + 18px))); }
+  /* track picker: between the bottom-left buttons (≤ 4 × 56 px) and the levers, never over either */
+  #routePanel {
+    left: max(calc(var(--hL) + 4 * 56px + 3 * 6px + 10px), calc(50vw - 160px - 3 * var(--lev-w) / 2));
+    right: calc(var(--hR) + 3 * var(--lev-w) + 22px); bottom: var(--hB);
+    width: auto; max-width: 320px; padding: 7px 10px;
+  }
+  #rpClose { width: 36px !important; height: 36px !important; }
+  body:has(#moreDrawer:not(.hidden)) #routePanel { display: none; }
+  #paxPanel { max-height: calc(100vh - 70px) !important; }
+  /* one-off save notice: below the top row, not over the station bar / camera toolbar */
+  #saveNotice { top: calc(var(--hT) + var(--rowH) + 8px) !important; max-width: min(520px, calc(100vw - 2 * (var(--map) + 20px))) !important; }
+  #bigMap { width: min(340px, 86vh); height: min(340px, 86vh); }
+
+  /* narrow landscape phones (e.g. 640–720 px wide): drop the least useful chips */
+  @media (max-width: 720px) {
+    :root { --clkW: 112px; --colW: 190px; --map: 76px; }
+    #hudDist { display: none; }
+  }
+  @media (max-width: 760px) {
+    .t-left .tbtn { min-width: 50px; padding: 2px 5px; }
+    #routePanel { left: calc(var(--hL) + 4 * 50px + 3 * 6px + 8px); }
+    #fcBar .fc-seg span { display: none; }
+  }
+  @media (max-width: 640px) {
+    #hudScore { display: none; }
+  }
+  @media (max-height: 370px) {
+    :root { --lev-h: 150px; --rowH: 42px; }
+    #speedo { width: 112px; }
+    #spdVal { font-size: 22px; }
+  }
+
+}
+
+@media (orientation: landscape) and (max-height: 540px), (max-width: 560px) and (orientation: portrait) {
+  /* =================================================================
+     FREE CAMERA (Orbit / Fly / Walk)
+     ================================================================= */
+  /* the camera toolbar takes the top row; the next-station bar returns when you leave */
+  body.fcOn #topbar { opacity: 0 !important; pointer-events: none !important; visibility: hidden; }
+  #fcBar {
+    top: var(--hT); left: var(--hL); transform: none;
+    height: var(--rowH); min-width: 0; padding: 4px 5px; gap: 4px; border-radius: 12px;
+    max-width: calc(100vw - var(--hL) - var(--hR) - var(--sysW) - var(--clkW) - 18px);
+    background: rgba(9, 16, 30, 0.9); border-color: rgba(255, 255, 255, 0.12);
+  }
+  #fcBar button, #fcBar select { height: 34px; min-width: 34px; padding: 0 7px; font-size: 13px; border-radius: 9px; }
+  #fcBar .fc-seg span { display: inline; font-size: 11px; }
+  #fcSt { max-width: 104px; flex: 0 1 104px; }
+  #fcTgt { font-size: 11.5px; max-width: 150px; }
+  #fcHint {
+    top: calc(var(--hT) + var(--rowH) + 32px); left: 50%; transform: translateX(-50%);
+    max-width: calc(100vw - 2 * (var(--colW) + 18px)); font-size: 10.5px;
+  }
+
+  /* Walk + Fly: the driving desk is hidden, both thumbs belong to the camera */
+  body.fcMove #fcBar { max-width: calc(100vw - var(--hL) - var(--hR) - var(--sysW) - 12px); }
+  body.fcMove #clockBox, body.fcMove #alertStrip, body.fcMove #missionBox, body.fcMove #stopPanel,
+  body.fcMove #minimap, body.fcMove #speedo, body.fcMove #drvCluster, body.fcMove #routePanel,
+  body.fcMove #tHorn, body.fcMove #tCam, body.fcMove #tSeat, body.fcMove #kavachBar {
+    opacity: 0 !important; pointer-events: none !important; visibility: hidden !important;
+  }
+  body.fcMove #fcHint { top: calc(var(--hT) + var(--rowH) + 8px); left: var(--hL); transform: none; max-width: min(60vw, 460px); text-align: left; }
+  /* walk: the toolbar only needs the mode, pace, home and close */
+  body.fcWalk #fcPrev, body.fcWalk #fcNext, body.fcWalk #fcTgt, body.fcWalk #fcSt { display: none; }
+
+  /* left thumb: floating joystick (touch anywhere in the lower-left area; it re-centres under the thumb) */
+  body.fcMove.fcTouch #fcZone {
+    display: block; position: fixed; z-index: 11; left: 0; bottom: 0;
+    width: 44vw; height: calc(100vh - var(--hT) - var(--rowH) - 40px); touch-action: none;
+  }
+  #fcPad {
+    left: calc(var(--hL) + 26px); bottom: calc(var(--hB) + 20px); top: auto;
+    width: 124px; height: 124px;
+    background: radial-gradient(circle, rgba(15, 35, 70, 0.45) 0 52%, rgba(148, 197, 255, 0.16) 53% 100%);
+    border: 2px solid rgba(148, 197, 255, 0.4); transition: opacity .2s;
+  }
+  #fcPad.fc-float { transition: none; }
+  #fcStick { width: 52px; height: 52px; }
+  /* right thumb: ▲ ▼ beside BOARD, the rest of the right side is the look area */
+  #fcAlt { left: auto; right: var(--hR); bottom: var(--hB); gap: 8px; }
+  #fcAlt button { width: 52px; height: 48px; font-size: 18px; border-radius: 12px; }
+  body.fcMove #tWalk {
+    position: fixed; z-index: 13; right: calc(var(--hR) + 60px); bottom: var(--hB);
+    height: 52px; min-width: 88px; font-size: 18px;
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1205; border-color: #fcd34d;
+  }
+  body.fcMove #tWalk small { color: #1a1205; font-weight: 900; font-size: 10px; }
+
+  /* Orbit: driving continues, so the desk stays; the camera toolbar sits in the top row */
+  body.fcOrbit #fcHint { top: calc(var(--hT) + var(--rowH) + 32px); }
+}
+
+/* =================================================================
+   PORTRAIT phones (secondary): stop the 4-button row running under the levers,
+   keep toasts off the cards, and lay the free camera out for one-handed use.
+   ================================================================= */
+@media (max-width: 560px) and (orientation: portrait) {
+  .t-left { display: grid; grid-template-columns: repeat(2, 60px); gap: 6px; }
+  .t-left .tbtn { height: 44px; min-width: 60px; }
+  #speedo { bottom: calc(max(8px, var(--sa-b)) + 102px); }
+  #camLbl, #btnView, #trainLbl { display: none; }
+  #minimap { margin-top: 10px; }
+  #toast { top: 44%; }
+  #rpClose { width: 36px !important; height: 36px !important; }
+  #fcBar { left: var(--hL); right: auto; max-width: calc(100vw - var(--hL) - var(--hR) - var(--sysW) - 12px) !important; }
+  #fcHint, body.fcMove #fcHint { top: calc(var(--hT) + var(--rowH) + 8px); left: var(--hL); right: var(--hR); transform: none; max-width: none; text-align: left; }
+  body.fcMove .t-left { display: flex; }
+  body.fcMove #fcZone { width: 60vw; height: 50vh; }
+  #fcPad { left: calc(var(--hL) + 18px); bottom: calc(var(--hB) + 70px); }
+  body.fcMove #tWalk { right: calc(var(--hR) + 60px); }
+  #fcBar .fc-seg span { display: none; }
+}

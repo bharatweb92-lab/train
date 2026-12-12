@@ -9,7 +9,7 @@
  */
 import { TOPICS } from './EventBus.js';
 
-export const VERSION = '4.5.0';
+export const VERSION = '4.9.0';
 
 export class Engine {
   /**

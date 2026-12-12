@@ -1,0 +1,14 @@
+PASS wag9: train selected from save — wag9
+PASS wag9: I1 coach interior not built in chase view — built false pending false
+PASS wag9: I4 cab not built in chase view — cabPending true
+PASS wag9: I4 cab layout — cab.modern (expect cab.modern), meshes 19
+PASS wag9: I4 camera.near inside cab — 0.25
+PASS wag9: I4 camera at the driver eye — cam local (-0.64, 3.03, 7.43) vs eye y 3.05 z 7.43 → 0.02 m
+PASS wag9: I6 cab driver / assistant seats differ — 1.24 m
+PASS wag9: I5 cab data follows the train — 18 km/h thr 0 brk 0 | 68.4 km/h thr 0.75 brk 0 | 68.3 km/h thr 0 brk 0.6 · next "Adityapur (आदित्यपुर) · JH" 3400 m · sig g
+PASS wag9: I2 freight has no passenger interior — idx -1 built false
+PASS wag9: I2 freight cycleCamera skips Window / Interior — 6 → 9
+PASS wag9: I4 camera.near restored outside — 0.4
+INFO wag9: render ms / 3 ticks {"chase":15,"cab":13.5,"interior":null}
+PASS I8 no page errors / interior warnings — 0
+ALL INTERIOR CHECKS PASS

@@ -1,0 +1,6 @@
+PASS service worker activates — {"active":true}
+PASS offline reload boots the game — {"dbg":true,"br3d":true,"run":false,"st":24,"fatalShown":false}
+PASS offline journey world generated — 24
+PASS no fatal overlay offline
+
+ALL OFFLINE CHECKS PASS

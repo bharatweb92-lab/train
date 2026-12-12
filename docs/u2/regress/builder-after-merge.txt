@@ -1,0 +1,20 @@
+[30s] PASS B1 Train Shed shows "Build your own train" + the 15 predefined trains
+[45s] PASS B2 builder opens with a valid starter train and a live 3D preview — {"ok":true,"preview":true,"n":13}
+[46s] PASS B3 freight train built with the UI: WAG-9 + 18 BOXN + 2 tank wagons, valid — {"n":20,"len":335,"w":[]}
+[46s] PASS B4 reorder with ↑ works and selecting a row shows that vehicle in the preview — {"sel":18,"sel4":3,"key":"boxn|boxn_brown|false","order":["btpn","boxn","btpn"]}
+[46s] PASS B5 mixing coaches and wagons is refused: error shown, Save disabled — {"err":"⛔ Passenger coaches and freight wagons cannot run in one train⚠️ Train 353 m is longer than the 340 m platform — some co"}
+[47s] PASS B6 over-length / over-count train refused (limits from the catalogue) — ["Too many wagons (65 > 45)","Train too long (1048 m > 760 m)"]
+  restored 20 cars, ok true
+[53s] PASS B7 Save & select: train registered, selected and built (0 fallbacks) — {"reg":{"key":"c_xiqexv0tp","name":"Coal Special","max":17.2,"accel":1.41,"rev":4,"freight":true,"n":21,"lengthM":335},"cur":"c_xiqexv0tp","veh":21,"fb":0}
+[53s] PASS B8 derived physics on the predefined scale (freight: top ≤ 62 km/h, accel 1.0–1.6, freight flag) — {"key":"c_xiqexv0tp","name":"Coal Special","max":17.2,"accel":1.41,"rev":4,"freight":true,"n":21,"lengthM":335}
+[73s] PASS B9 custom train persists across reload and is still selected — {"cur":"c_xiqexv0tp","n":21}
+[80s] PASS B10 the custom train drives (accelerates under throttle, brakes to a stand, HUD name) — {"v10":13.427624133371852,"v40":46.39829998232131,"stop":0,"hud":"🛠️ Coal Special"}
+[86s] PASS B11 edit + save updates the stored train (no duplicate) and rebuilds the current train — {"liv":"wag9_red","n":1}
+[91s] PASS B12 leaving the builder disposes its preview renderer
+[118s] PASS B13 delete from the card removes it; selection falls back to a predefined train — {"saved":[],"registered":[],"problems":[],"current":"wap4"}
+[144s] PASS B14 corrupt custom trains are repaired/removed at boot; unknown selection falls back; names are escaped — {"saved":["img src=x onerror=alert(1)Ha"],"problems":["\"My train\" removed: Choose a locomotive; Add at least 1 coach or wagon","entry 2: not an object","entry 3: not an object"],"cur":"wap4"}
+[148s] PASS B15 phone portrait 390×844: no horizontal overflow, buttons ≥ 32 px — {"small":[],"over":[],"sw":390,"cw":390}
+[148s] PASS B16 phone landscape 844×390: no horizontal overflow — 0
+[149s] PASS B0 no page errors — []
+
+ALL BUILDER TESTS PASS

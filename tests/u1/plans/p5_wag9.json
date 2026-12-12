@@ -1,0 +1,104 @@
+{
+ "save": {
+  "selTrain": "wag9"
+ },
+ "shots": [
+  {
+   "eval": "JSON.stringify(__dbg.stopInfo())"
+  },
+  {
+   "name": "i02_platform_eye",
+   "settle": 90,
+   "shot": {
+    "s": 520,
+    "off": 7.5,
+    "h": 2.65,
+    "ls": 600,
+    "loff": 0.5,
+    "ly": 2.2
+   }
+  },
+  {
+   "name": "i02_side_perp",
+   "settle": 2,
+   "shot": {
+    "s": 470,
+    "off": 11,
+    "h": 2.65,
+    "ls": 470,
+    "loff": 0,
+    "ly": 2.0
+   }
+  },
+  {
+   "name": "i02_loco_wheels",
+   "settle": 2,
+   "shot": {
+    "s": 578,
+    "off": 3.4,
+    "h": 0.8,
+    "ls": 588,
+    "loff": 0,
+    "ly": 0.55
+   }
+  },
+  {
+   "name": "i02_coach_wheels",
+   "settle": 2,
+   "shot": {
+    "s": 548,
+    "off": 3.4,
+    "h": 0.8,
+    "ls": 558,
+    "loff": 0,
+    "ly": 0.55
+   }
+  },
+  {
+   "name": "i02_stop_board",
+   "settle": 2,
+   "shot": {
+    "s": 545,
+    "off": 7.0,
+    "h": 3.0,
+    "ls": 625,
+    "loff": 2.5,
+    "ly": 1.4
+   }
+  },
+  {
+   "name": "i02_crowd",
+   "settle": 2,
+   "shot": {
+    "s": 380,
+    "off": 9.0,
+    "h": 4.2,
+    "ls": 470,
+    "loff": 5,
+    "ly": 1.0
+   }
+  },
+  {
+   "name": "i02_top_rake",
+   "settle": 2,
+   "shot": {
+    "s": 445,
+    "off": 0,
+    "h": 330,
+    "ls": 447,
+    "loff": 0,
+    "ly": 0
+   }
+  },
+  {
+   "name": "i02_interior",
+   "cam": 8,
+   "settle": 60
+  },
+  {
+   "name": "i02_cab",
+   "cam": 1,
+   "settle": 60
+  }
+ ]
+}

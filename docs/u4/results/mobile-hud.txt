@@ -1,0 +1,17 @@
+PASS M1 passenger panel is not an empty box on screen at start — none
+PASS M2 drive HUD at 785×393: no panels overlap, nothing off-screen — {"n":12,"ids":["topbar","sysBtns","alertStrip","missionBox","clockBox","stopPanel","minimap","speedo","drvCluster","tHorn","tCam","tWalk"],"over":[],"off":[]}
+PASS M3 one top row: station bar, clock and buttons share a 44 px row; minimap under it; clock status on one line — {"topH":44,"sameRow":true,"mapBelowClock":true,"clkLines":11}
+PASS M4 Walk clears the driving desk: levers, speed, mission, stop card, clock, minimap, alerts hidden — {"mode":"walk","cls":"fcTouch fcOn fcMove fcWalk","shown":{"drvCluster":false,"speedo":false,"missionBox":false,"stopPanel":false,"clockBox":false,"minimap":false,"topbar":false,"alertStrip":false,"routePanel":false}}
+PASS M5 Walk controls: no overlaps, every button ≥ 34 px (BOARD ≥ 48 px) — {"over":[],"off":[],"small":[],"tgt":[{"id":"tWalk","w":88,"h":52},{"id":"fcOrbit","w":68,"h":34},{"id":"fcFly","w":54,"h":34},{"id":"fcWalk","w":66,"h":34},{"id":"fcSpd","w":46,"h":34},{"id":"fcHome","w":34,"h":34},{"id":"fcClose","w":34,"h":34},{"id":"fcUp","w":52,"h":48},{"id":"fcDn","w":52,"h":48}]}
+PASS M6 left thumb zone covers the lower-left; ≥ 75 % of the right half is clear look area — {"zone":{"x":172.6953125,"y":241.5,"w":345.390625,"h":303,"l":0,"t":90},"rightHalfFree":0.79}
+PASS M7 floating joystick: touching anywhere bottom-left re-centres the pad under the thumb and walks forward — {"padAt":[236,216],"touch":[236,216],"joy":{"x":0,"y":0.7741935483870968},"walked":2.15}
+PASS M8 releasing the thumb stops and returns the pad to its home spot — {"joy":{"x":0,"y":0},"home":[94,305],"back":[94,305]}
+PASS M9 two thumbs: walk with the left while the right turns the view — {"dYaw":0.495,"moved":1.3}
+PASS M10 Fly uses the same clean layout (desk hidden, joystick + ▲▼, no overlaps) — {"cls":"fcOn fcMove fcFly","over":[],"off":[]}
+PASS M11 BOARD returns to the cab and restores the driving HUD — {"cam":1,"cls":"","btn":"🚶WALK"}
+PASS M12 no page errors (landscape) — []
+PASS M13 640×360: drive and walk HUD without overlaps; walk joystick zone active — {"drive":[],"walk":[],"zone":true,"errs":[]}
+PASS M13 915×412: drive and walk HUD without overlaps; walk joystick zone active — {"drive":[],"walk":[],"zone":true,"errs":[]}
+PASS M13 390×844: drive and walk HUD without overlaps; walk joystick zone active — {"drive":[],"walk":[],"zone":true,"errs":[]}
+PASS M14 desktop 1280×720: phone layout not applied (no joystick zone, top bar unchanged) — {"zone":false,"topbarLeft":"8px","errs":[]}
+ALL U4-MOBILE-HUD CHECKS PASS

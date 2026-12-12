@@ -51,7 +51,7 @@ const BASE = process.argv[2] || 'http://localhost:8000';
   await page.click('#btnBackThemes'); await page.waitForTimeout(300);
   await page.click('#btnBackSettings'); await page.waitForTimeout(300);
   await page.click('#btnModes'); await page.waitForTimeout(500);
-  check('9 mode cards render', await page.evaluate(() => document.querySelectorAll('#modesGrid .mode-card').length) === 9);
+  check('10 mode cards render (4.8.0: + Full Duty)', await page.evaluate(() => document.querySelectorAll('#modesGrid .mode-card').length) === 10);
   await page.click('#btnBackModes'); await page.waitForTimeout(300);
   await page.click('#btnProfile'); await page.waitForTimeout(500);
   check('profile renders 30 achievement chips', await page.evaluate(() => document.querySelectorAll('#profBody .ach-chip').length) === 30);

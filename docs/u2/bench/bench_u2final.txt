@@ -1,0 +1,11 @@
+A Countryside baseline: fps 10 · p95 100ms · sim 2.83ms · vis 1.06ms · submit 5.52ms · draw 253 · tris 1609552 · chunks 6 · heap 73.1
+B Forest corridor: fps 10 · p95 100ms · sim 0.46ms · vis 0.63ms · submit 6.56ms · draw 888 · tris 463710 · chunks 3 · heap 64.8
+C Industrial region: fps 10 · p95 100ms · sim 0.66ms · vis 1.35ms · submit 8.31ms · draw 619 · tris 765114 · chunks 5 · heap 77.6
+D Large station (exterior): fps 10 · p95 100ms · sim 1.27ms · vis 2.08ms · submit 6.41ms · draw 473 · tris 753178 · chunks 4 · heap 73.1
+E Night journey: fps 10 · p95 100ms · sim 2.52ms · vis 1.48ms · submit 6.55ms · draw 256 · tris 1608838 · chunks 6 · heap 73.1
+F Heavy monsoon: fps 10 · p95 100ms · sim 2.12ms · vis 1.76ms · submit 6.44ms · draw 254 · tris 1608832 · chunks 6 · heap 73.1
+H Busy junction + AI: fps 10 · p95 100ms · sim 2.06ms · vis 1.86ms · submit 11.16ms · draw 756 · tris 1023756 · chunks 6 · heap 110.6
+I Passenger interior (cab): fps 10 · p95 100ms · sim 0.87ms · vis 1.85ms · submit 7.8ms · draw 578 · tris 739678 · chunks 4 · heap 73.1
+G streaming: chunkGen 93.8ms×13 · heap 110.6→110.6 · fps 10 · p95 100
+
+saved /tmp/pw/bench_u2final.json · errors: 0

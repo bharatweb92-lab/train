@@ -1,0 +1,6 @@
+{"shots":[
+ {"eval":"JSON.stringify(__dbg.corridors())"},
+ {"name":"i01_tata_oblique","s":300,"cam":0,"shot":{"s":1080,"off":26,"h":38,"ls":640,"loff":-6,"ly":0}},
+ {"name":"i01_tata_far","s":300,"cam":0,"shot":{"s":1500,"off":40,"h":70,"ls":800,"loff":0,"ly":0}},
+ {"name":"i01_tata_low","s":300,"cam":0,"shot":{"s":980,"off":-14,"h":9,"ls":700,"loff":-2,"ly":1}}
+]}

@@ -1,0 +1,14 @@
+PASS legacy game boots into regional journey — {"dbg":true,"run":true,"st":18,"br3d":true,"dataFiles":17,"dataKeys":["network","stationsJh","stationsBr","landscapes","trains","themes","missions","achievements","presets","saveSchema","regions","envProfiles","terrainRef","landmarks","sceneryAssets","rollingStock","aiServices"],"sw":true,"saveTools":true,"loadDone":true}
+PASS modular facade registered
+PASS all 10 v4.4 data files + 7 U2 files (environment + rolling stock + AI services) loaded (non-empty, by key) — {"count":17,"missing":[]}
+PASS service worker supported+registered — true
+PASS save tools injected into settings
+PASS loading screen completes
+PASS 15 theme cards render
+PASS 10 mode cards render (4.8.0: + Full Duty)
+PASS profile renders 30 achievement chips
+PASS graph worker: 0 unreachable pairs — {"pairs":19182,"unreachable":0,"components":1,"maxEccentricity":40,"badEdges":0,"ms":15,"source":"worker"}
+PASS worker source used (not fallback) — "worker"
+PASS zero page errors
+
+ALL BOOT CHECKS PASS

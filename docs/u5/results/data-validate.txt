@@ -1,0 +1,39 @@
+PASS 139 stations — got 139
+PASS unique station ids
+PASS 151 edges — got 151
+PASS edges reference valid ids
+PASS legacy corridor has 24 stations — got 24
+PASS stationIndexById entries are [id, index] pairs
+PASS Jharkhand 54 stations — got 54
+PASS Bihar 85 stations — got 85
+PASS state split sums to 139
+PASS 15 train rakes — wap4,vande,rajdhani,shatabdi,duronto,tejas,garibrath,humsafar,wag9,emu,wdm3a,steam,amrit,uday,maharaja
+PASS every train has consist + physics
+PASS freight flag consistent
+PASS 15 themes — got 15
+PASS themes have clock anchor + perf label
+PASS one default showcase theme exists
+PASS 10 chapters — got 10
+PASS 50 missions — got 50
+PASS mission worlds reference valid ids — 30 world stations
+PASS 30 achievements — got 30
+PASS achievement ids unique
+PASS 5 graphics presets
+PASS preset names ordered UltraLow→Ultra
+PASS save schema v4 (versioned: defaults + field rules + checkpoint rules)
+PASS schema carries economy+stats
+PASS environment data valid (profiles/regions/terrain/landmarks/assets) — 11 profiles, 10 regions, 14 landmark themes, 28 assets, 14 rivers
+PASS core/u2/data.js bundle mirrors data/*.json — run python3 tools/u2/bundle_data.py after editing env data
+PASS env data + modules precached for offline
+PASS rolling-stock catalogue valid — 7 locos, 16 coaches, 6 wagons, 30 liveries
+PASS stock validator rejects duplicate ids + hotlinked assets
+PASS rolling-stock bundled in core/u2/data.js
+PASS predefined WAP-4 consist validates (length matches v4.4 304 m) — [object Object]
+PASS stock modules + data precached
+PASS AI services / timetable rules valid (every AI service has an entry) — 8 services, 6 classes
+PASS services validator rejects corrupted data
+PASS ai-services bundled in core/u2/data.js
+PASS station chart modules + services data precached
+PASS service-worker cache version matches boot — [object Object]
+
+ALL DATA CHECKS PASS

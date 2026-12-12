@@ -1,0 +1,6 @@
+INFO compared {"v45":17,"v46":17,"common":17}
+PASS P1 every common chunk has the identical V4.5 fingerprint (terrain incl. portal band / index type / uv, water, vegetation, decor, bridges, tunnels) — ["adityapur~tatanagar=-2028173059/139627/199","adityapur~gamharia=-1077680966/95503/122","asanboni~gamharia=-1986173549/113819/164","asanboni~govindpur=-722146806/149017/212","chandil~salgajhari=-988713669/98702/121","govindpur~salgajhari=2071732008/40496/77","chandil~muri=1990656297/33002/52","barkakana~muri=37485497/54913/112","barkakana~patratu=-1636505266/85616/132","hazaribagh_town~ramgarh=875686825/62710/86","patratu~ramgarh=-308152068/106337/112","hazaribagh_town~koderma=1745703780/111467/136","koderma~paharpur=-938750581/65403/75","gaya~paharpur=1504721315/73878/108","gaya~jehanabad=-904503411/97955/221","jehanabad~punpun=2115166920/69755/85","patna~punpun=1732306904/95202/110"]
+PASS P2 no page errors in either build — {"v45":[],"v46":[]}
+INFO P3 coverage {"chunks":17,"meshes":2041,"verts":1481991,"indexTypes":{"index:Uint16Array":394,"non-indexed":1647}}
+PASS P3 every mesh of every common chunk is byte-identical to V4.5 (attributes, index type + bytes, uv, colour, normals, transforms, groups) — {"chunks":17,"meshes":2041}
+ALL U3-CHUNKS-V45-PARITY CHECKS PASS

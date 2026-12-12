@@ -10,6 +10,7 @@ on:
       - 'core/**'
       - 'css/**'
       - 'data/**'
+      - 'gameplay/**'
       - 'icons/**'
       - 'scripts/**'
       - 'tests/**'
@@ -33,7 +34,7 @@ jobs:
   test:
     name: Game and packaging tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -53,7 +54,7 @@ jobs:
       - name: Run static Android package checks
         run: npm run test:android
 
-      - name: Run browser regression suite
+      - name: Run browser, native Android, gameplay, streaming, and mobile performance suites
         run: |
           set -euo pipefail
           mkdir -p /tmp/br3d-site
@@ -110,10 +111,14 @@ jobs:
 
       - name: Stage APK and checksum
         run: |
+          set -euo pipefail
+          version_name="$(awk -F'"' '/versionName[[:space:]]+"/ { print $2; exit }' android/app/build.gradle)"
+          test -n "$version_name"
+          apk_name="Bharat-Rail-3D-${version_name}-debug.apk"
           mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/Bharat-Rail-3D-1.0.0-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "artifacts/${apk_name}"
           cd artifacts
-          sha256sum Bharat-Rail-3D-1.0.0-debug.apk > Bharat-Rail-3D-1.0.0-debug.apk.sha256
+          sha256sum "$apk_name" > "${apk_name}.sha256"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7

@@ -1,0 +1,25 @@
+{
+ "from": "tatanagar",
+ "to": "katihar",
+ "save": {
+  "selTrain": "vande",
+  "vibration": 0
+ },
+ "shots": [
+  {
+   "name": "vande-interior",
+   "s": 3000,
+   "cam": 8
+  },
+  {
+   "name": "vande-window",
+   "s": 3000,
+   "cam": 7
+  },
+  {
+   "name": "vande-cab",
+   "s": 3000,
+   "cam": 1
+  }
+ ]
+}

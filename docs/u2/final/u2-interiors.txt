@@ -1,0 +1,71 @@
+PASS wap4: train selected from save — wap4
+PASS wap4: I1 coach interior not built in chase view — built false pending true
+PASS wap4: I4 cab not built in chase view — cabPending true
+PASS wap4: I4 cab layout — cab.classic (expect cab.classic), meshes 19
+PASS wap4: I4 camera.near inside cab — 0.25
+PASS wap4: I4 camera at the driver eye — cam local (-0.63, 3.04, 7.43) vs eye y 3.05 z 7.43 → 0.01 m
+PASS wap4: I6 cab driver / assistant seats differ — 1.24 m
+PASS wap4: I5 cab data follows the train — 18 km/h thr 0 brk 0 | 71.9 km/h thr 0.75 brk 0 | 71.9 km/h thr 0 brk 0.6 · next "Adityapur (आदित्यपुर) · JH" 3384 m · sig g
+PASS wap4: I2 interior layout — icf_gs @2 → icf_general (expect icf_general)
+PASS wap4: I3 passengers seated — 37/56
+PASS wap4: I1 one build, one template — {"coachTemplates":1,"cabTemplates":1,"coachBuilds":1,"cabBuilds":1}
+PASS wap4: I4 camera.near inside coach — 0.25
+PASS wap4: I2 interior camera is inside the coach, behind the loco — loco-local z -42.7 m
+PASS wap4: I6 five inside views are distinct — min separation 0.47 m
+PASS wap4: I1 interior cached on re-entry — {"coachTemplates":1,"cabTemplates":1,"coachBuilds":1,"cabBuilds":1}
+PASS wap4: I4 interior hidden + near restored in chase — visible false near 0.4
+INFO wap4: render ms / 3 ticks {"chase":13.5,"cab":12.3,"interior":16.4}
+PASS I8 no page errors / interior warnings — 0
+ALL INTERIOR CHECKS PASS
+PASS vande: train selected from save — vande
+PASS vande: I1 coach interior not built in chase view — built false pending true
+PASS vande: I4 cab not built in chase view — cabPending true
+PASS vande: I4 cab layout — cab.mu (expect cab.mu), meshes 19
+PASS vande: I4 camera.near inside cab — 0.25
+PASS vande: I4 camera at the driver eye — cam local (-0.33, 2.71, 5.19) vs eye y 2.72 z 5.19 → 0.01 m
+PASS vande: I6 cab driver / assistant seats differ — 0.77 m
+PASS vande: I5 cab data follows the train — 18 km/h thr 0 brk 0 | 71.9 km/h thr 0.75 brk 0 | 71.9 km/h thr 0 brk 0.6 · next "Adityapur (आदित्यपुर) · JH" 3304 m · sig g
+PASS vande: I2 interior layout — vande @1 → mu_chair (expect mu_chair)
+PASS vande: I3 passengers seated — 43/65
+PASS vande: I1 one build, one template — {"coachTemplates":1,"cabTemplates":1,"coachBuilds":1,"cabBuilds":1}
+PASS vande: I4 camera.near inside coach — 0.25
+PASS vande: I2 interior camera is inside the coach, behind the loco — loco-local z -24.3 m
+PASS vande: I6 five inside views are distinct — min separation 0.44 m
+PASS vande: I1 interior cached on re-entry — {"coachTemplates":1,"cabTemplates":1,"coachBuilds":1,"cabBuilds":1}
+PASS vande: I4 interior hidden + near restored in chase — visible false near 0.4
+INFO vande: render ms / 3 ticks {"chase":14.1,"cab":13.8,"interior":26}
+PASS I8 no page errors / interior warnings — 0
+ALL INTERIOR CHECKS PASS
+PASS steam: train selected from save — steam
+PASS steam: I1 coach interior not built in chase view — built false pending true
+PASS steam: I4 cab not built in chase view — cabPending true
+PASS steam: I4 cab layout — cab.steam (expect cab.steam), meshes 11
+PASS steam: I4 camera.near inside cab — 0.25
+PASS steam: I4 camera at the driver eye — cam local (-1.15, 3.19, -1.90) vs eye y 3.2 z -1.90 → 0.01 m
+PASS steam: I6 cab driver / assistant seats differ — 2.28 m
+PASS steam: I5 cab data follows the train — 18 km/h thr 0 brk 0 | 71.9 km/h thr 0.75 brk 0 | 71.9 km/h thr 0 brk 0.6 · next "Adityapur (आदित्यपुर) · JH" 3286 m · sig g
+PASS steam: I2 interior layout — heritage @1 → lhb_ac1 (expect lhb_ac1)
+PASS steam: I3 passengers seated — 9/24
+PASS steam: I1 one build, one template — {"coachTemplates":1,"cabTemplates":1,"coachBuilds":1,"cabBuilds":1}
+PASS steam: I4 camera.near inside coach — 0.25
+PASS steam: I2 interior camera is inside the coach, behind the loco — loco-local z -24.7 m
+PASS steam: I6 five inside views are distinct — min separation 0.34 m
+PASS steam: I1 interior cached on re-entry — {"coachTemplates":1,"cabTemplates":1,"coachBuilds":1,"cabBuilds":1}
+PASS steam: I4 interior hidden + near restored in chase — visible false near 0.4
+INFO steam: render ms / 3 ticks {"chase":14,"cab":12.8,"interior":11.8}
+PASS I8 no page errors / interior warnings — 0
+ALL INTERIOR CHECKS PASS
+PASS wag9: train selected from save — wag9
+PASS wag9: I1 coach interior not built in chase view — built false pending false
+PASS wag9: I4 cab not built in chase view — cabPending true
+PASS wag9: I4 cab layout — cab.modern (expect cab.modern), meshes 19
+PASS wag9: I4 camera.near inside cab — 0.25
+PASS wag9: I4 camera at the driver eye — cam local (-0.64, 3.03, 7.43) vs eye y 3.05 z 7.43 → 0.02 m
+PASS wag9: I6 cab driver / assistant seats differ — 1.24 m
+PASS wag9: I5 cab data follows the train — 18 km/h thr 0 brk 0 | 68.4 km/h thr 0.75 brk 0 | 68.3 km/h thr 0 brk 0.6 · next "Adityapur (आदित्यपुर) · JH" 3400 m · sig g
+PASS wag9: I2 freight has no passenger interior — idx -1 built false
+PASS wag9: I2 freight cycleCamera skips Window / Interior — 6 → 9
+PASS wag9: I4 camera.near restored outside — 0.4
+INFO wag9: render ms / 3 ticks {"chase":16.1,"cab":14.9,"interior":null}
+PASS I8 no page errors / interior warnings — 0
+ALL INTERIOR CHECKS PASS

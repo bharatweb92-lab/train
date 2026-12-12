@@ -11,6 +11,10 @@
 <link rel="stylesheet" href="./css/main.css">
 <link rel="stylesheet" href="./css/shell.css">
 <link rel="stylesheet" href="./css/mobile-ui.css">
+<link rel="stylesheet" href="./css/mobile-hud.css">
+<link rel="stylesheet" href="./css/coupling.css">
+<link rel="stylesheet" href="./css/duty.css">
+<link rel="stylesheet" href="./css/hud-lite.css">
 </head>
 <body class="inMenu">
 
@@ -87,6 +91,8 @@
       <button class="mtool" id="btnAnnounceNow" title="Station PA Announcement">📢<span>PA Announce</span></button>
     </div>
   </div>
+  <!-- UPDATE-03 I13: train systems, grouped by category; only controls the current train supports (gameplay/CabControls.js) -->
+  <div id="cabSysSecs"></div>
   <div class="sh-sec">
     <div class="sh-t">Cab switches</div>
 <div id="cabDesk">
@@ -283,6 +289,11 @@ Tgt coast · Cur 0 km/h</div>
           </div>
         </div>
         <button class="mm-play" id="btnFreeDrive"><span class="mm-play-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="mm-play-t"><b>DRIVE</b><small>Free drive on this route</small></span></button>
+        <!-- UPDATE-03 I17: saved journey (core/JourneyCheckpointManager.js) -->
+        <div class="mm-resume" id="resumeCard" role="region" aria-label="Saved journey" style="display:none">
+          <div class="mm-resume-t"><b>⏯ Resume journey</b><span id="resumeInfo"></span></div>
+          <div class="mm-resume-b"><button class="mm-resume-go" id="btnResumeJourney">Resume</button><button class="mm-resume-x" id="btnDiscardJourney">Discard</button></div>
+        </div>
       </section>
       <section class="mm-tiles">
         <button class="mm-tile t-gold" id="btnMissions"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></i><b>Campaign</b><small>16 levels · 5 chapters</small></button>
@@ -560,10 +571,9 @@ Tgt coast · Cur 0 km/h</div>
 
 
 
-<!-- Native Android bridge (no-op in browsers); loaded before the preserved game -->
-<script src="./core/native-android.js"></script>
 <!-- Preserved foundation: vendor + game (classic scripts, same order as the original single file) -->
 <script src="./core/preboot.js"></script>
+<script src="./core/native-android.js"></script>
 <script src="./core/vendor/three.r128.min.js"></script>
 <script src="./core/PerformanceProfiler.js"></script>
 <!-- UPDATE-02 modules (classic scripts, read by game.js at boot) -->
@@ -587,6 +597,14 @@ Tgt coast · Cur 0 km/h</div>
 <script src="./core/SaveValidator.js"></script>
 <script src="./core/CheckpointValidator.js"></script>
 <script src="./core/SaveStore.js"></script>
+<script src="./core/JourneyCheckpointManager.js"></script>
+<script src="./gameplay/PassengerDemand.js"></script>
+<script src="./gameplay/PassengerManager.js"></script>
+<script src="./gameplay/PassengerVisuals.js"></script>
+<script src="./gameplay/CabControls.js"></script>
+<script src="./gameplay/JourneyEventManager.js"></script>
+<script src="./gameplay/JourneyAssistant.js"></script>
+<script src="./gameplay/Coupling.js"></script>
 <script src="./core/legacy/game.js"></script>
 <!-- Modular shell (ES modules; deferred by nature) -->
 <script type="module" src="./core/boot.js"></script>

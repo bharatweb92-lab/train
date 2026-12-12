@@ -1,0 +1,2 @@
+STREAM [{"s":50,"chunks":3,"heap":125,"calls":603},{"s":22888,"chunks":3,"heap":125,"calls":615},{"s":45775,"chunks":0,"heap":125,"calls":377},{"s":68663,"chunks":0,"heap":125,"calls":416},{"s":91550,"chunks":0,"heap":125,"calls":523},{"s":113294,"chunks":0,"heap":125,"calls":616}]
+PASS streaming: chunks 0-3, heap 125-125MB, 0 errors

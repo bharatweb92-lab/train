@@ -20,6 +20,9 @@
     .native-android, .native-android body { overscroll-behavior: none; }
     .native-android body { -webkit-tap-highlight-color: transparent; }
     .native-android body:not(.inMenu) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .native-android .glass, .native-android #ntesModal, .native-android #hudInfo {
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
     #androidNativeNotice { position: fixed; z-index: 10000; left: 50%; bottom: calc(var(--sa-b, 0px) + 18px);
       transform: translateX(-50%); max-width: min(90vw, 440px); padding: 10px 16px; border-radius: 12px;
       background: rgba(15, 23, 42, .96); border: 1px solid rgba(251, 191, 36, .55); color: #f8fafc;
@@ -75,6 +78,13 @@
   let lastExitRequest = 0;
   function handleBackButton() {
     // Close transient UI before changing the underlying screen.
+    if (document.body.classList.contains('hud-peek') && clickIfVisible('hudInfo')) return;
+    if (visible(byId('cplPanel'))) {
+      const close = byId('cplPanel').querySelector('[data-act="close"]');
+      if (close) { close.click(); return; }
+    }
+    if (visible(byId('paxPanel')) && clickIfVisible('hudPass')) return;
+
     const closers = [
       ['saveImportConfirm', 'btnSaveImportCancel'],
       ['chartModal', 'scClose'],

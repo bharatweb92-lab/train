@@ -1,0 +1,16 @@
+{ "from": "tatanagar", "to": "katihar", "save": { "selTrain": "wap4", "vibration": 0 },
+  "shots": [
+  { "name": "menu-trains", "menu": true, "pre": "document.getElementById('btnTrains').click()", "post": "document.querySelectorAll('.back,.btn-back,[data-back]').forEach(b=>{}); " },
+  { "name": "env-industrial-jamshedpur", "s": 3400, "cam": 0, "shot": { "s": 3400, "off": 160, "back": 260, "h": 70, "ls": 3600, "loff": -120, "ly": 0 } },
+  { "name": "env-forest", "s": 28400, "cam": 0, "shot": { "s": 28400, "off": 120, "back": 220, "h": 55, "ls": 28700, "loff": -60, "ly": 0 } },
+  { "name": "env-plateau-jharkhand", "s": 50000, "cam": 0, "shot": { "s": 50000, "off": 140, "back": 240, "h": 60, "ls": 50300, "loff": -60, "ly": 0 } },
+  { "name": "env-urban-patna", "s": 116500, "cam": 0, "shot": { "s": 116500, "off": 150, "back": 250, "h": 65, "ls": 116800, "loff": -80, "ly": 0 } },
+  { "name": "env-rural-bihar", "s": 150000, "cam": 0, "shot": { "s": 150000, "off": 150, "back": 250, "h": 55, "ls": 150300, "loff": -80, "ly": 0 } },
+  { "name": "env-agri-bihar", "s": 162000, "cam": 0, "shot": { "s": 162000, "off": -150, "back": 250, "h": 45, "ls": 162300, "loff": 80, "ly": 0 } },
+  { "name": "view-chase", "s": 3000, "cam": 0 },
+  { "name": "view-cab", "s": 3000, "cam": 1 },
+  { "name": "view-window", "s": 3000, "cam": 7 },
+  { "name": "view-interior", "s": 3000, "cam": 8 },
+  { "name": "view-free", "s": 3000, "cam": 11 },
+  { "name": "hud-start", "s": 450, "cam": 0 }
+  ] }

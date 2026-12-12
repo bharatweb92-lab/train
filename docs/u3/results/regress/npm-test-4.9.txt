@@ -1,0 +1,182 @@
+
+> bharat-rail-3d@4.9.0 test
+> node tests/data-validate.js && node tests/u5/coupling-unit.js && node tests/u3/chunks-unit.js && node tests/boot.test.js && node tests/android-bridge.test.js && node tests/save-compat.test.js && node tests/offline.test.js && node tests/world-streaming.test.js && node tests/u7/mobile-lite.js
+
+PASS 139 stations — got 139
+PASS unique station ids
+PASS 151 edges — got 151
+PASS edges reference valid ids
+PASS legacy corridor has 24 stations — got 24
+PASS stationIndexById entries are [id, index] pairs
+PASS Jharkhand 54 stations — got 54
+PASS Bihar 85 stations — got 85
+PASS state split sums to 139
+PASS 15 train rakes — wap4,vande,rajdhani,shatabdi,duronto,tejas,garibrath,humsafar,wag9,emu,wdm3a,steam,amrit,uday,maharaja
+PASS every train has consist + physics
+PASS freight flag consistent
+PASS 15 themes — got 15
+PASS themes have clock anchor + perf label
+PASS one default showcase theme exists
+PASS 10 chapters — got 10
+PASS 50 missions — got 50
+PASS mission worlds reference valid ids — 30 world stations
+PASS 30 achievements — got 30
+PASS achievement ids unique
+PASS 5 graphics presets
+PASS preset names ordered UltraLow→Ultra
+PASS save schema v4 (versioned: defaults + field rules + checkpoint rules)
+PASS schema carries economy+stats
+PASS environment data valid (profiles/regions/terrain/landmarks/assets) — 11 profiles, 10 regions, 14 landmark themes, 28 assets, 14 rivers
+PASS core/u2/data.js bundle mirrors data/*.json — run python3 tools/u2/bundle_data.py after editing env data
+PASS env data + modules precached for offline
+PASS rolling-stock catalogue valid — 7 locos, 16 coaches, 6 wagons, 30 liveries
+PASS stock validator rejects duplicate ids + hotlinked assets
+PASS rolling-stock bundled in core/u2/data.js
+PASS predefined WAP-4 consist validates (length matches v4.4 304 m) — [object Object]
+PASS stock modules + data precached
+PASS AI services / timetable rules valid (every AI service has an entry) — 8 services, 6 classes
+PASS services validator rejects corrupted data
+PASS ai-services bundled in core/u2/data.js
+PASS station chart modules + services data precached
+PASS service-worker cache version matches boot — [object Object]
+
+ALL DATA CHECKS PASS
+PASS U1 grades: ≤ 5 km/h smooth, ≤ 10 firm, ≤ 20 hard, above = collision (still couples, never a game over) — ["smooth","smooth","firm","firm","firm","hard","hard","crash","crash"]
+PASS U2 penalties grow with the grade; a smooth coupling earns points
+PASS U3 physical order is front → back; 4 gaps; all cuts on the rear side — {"P":[0,1,2,3,4],"G":[["rear",4],["rear",3],["rear",2],["rear",1]]}
+PASS U4 cutting at gap 2 keeps loco + 2 coaches, leaves 2; indices remap densely — {"keep":[0,1,2],"cut":[3,4],"remap":[0,1,2,-1,-1],"side":"rear"}
+PASS U5 uncouple-loco cut = gap 0 (everything but the loco leaves)
+PASS U6 cars ahead (after a run-round / front coupling): gaps are on the front side and cut the far cars away — [["front",[2]],["front",[2,1]]]
+PASS U7 cars on both sides → no single uncouple-loco cut
+PASS U8 extents from centres + lengths — {"lo":66.75,"hi":110}
+PASS U9 masses: loco 112 t, LHB/ICF coach 62 t, freight wagon 24 t + load
+PASS U10 inelastic coupling conserves momentum
+PASS U11 power: a light engine pulls harder, a long rake slower (clamped 0.72–2.0)
+PASS U12 brake pipe not connected: only the braked mass brakes (floor 0.3)
+PASS U13 hand-brake drag grows with vehicles, capped
+PASS U14 run-round track: nearest free parallel track; none when all busy
+PASS U15 a terminus offers run-round, slip and pick-up jobs; fixed-formation sets get none; done jobs are not re-offered — ["rr0","sl0","pk0_10"]
+PASS U16 job evaluation: nothing until the train leaves; run-round needs reversed direction with the loco leading
+PASS U17 slip / pick-up jobs pass with enough vehicles left / collected, fail otherwise
+PASS U18 shunt checkpoint section: valid state passes; duplicates, bad tokens, NaN positions, wrong order are rejected — {"vg":{"ok":true,"errors":[]},"res":{"dup":false,"locoNotFirst":false,"centreLen":false,"nanPos":false,"badTok":false,"badDir":false,"ver":false,"notObj":false}}
+PASS U19 panel HTML escapes every dynamic string
+PASS U20 passengers: detaching coaches takes their seats and riders with them; re-attaching restores both (invariants hold); refused mid-exchange — {"c0":264,"n0":86,"mid":{"cap":162,"n":41,"inv":[],"caps":[0,90,72]},"end":{"cap":264,"n":86,"inv":[],"vis":"1,2,3,4"},"busyRefused":true}
+ALL U5-COUPLING-UNIT CHECKS PASS
+PASS Q1 most urgent runnable task is picked (waiting task with prio 0 skipped)
+PASS Q2 duplicate key rejected; FIFO tie-break
+PASS Q3 removeWhere returns removed tasks
+PASS Q4 urgent pick includes the highest-priority waiting task so it can fall back to the main thread
+PASS B1 queued → building → done; one unit per step; result returned — building,building,building,done
+PASS B2 unit timing: busy 2.75 ms, max 2 ms (u1) — {"busy":2.75,"max":2,"kind":"u1"}
+PASS B3 cancel() stops the generator (finally runs, no further units) — 0,1,finally
+PASS B4 waiting builder is not runnable; urgent step abandons the job and resumes — {"parked":true,"resumed":{"ok":false,"ab":true}}
+PASS B5 exception → failed state with error, never thrown to the caller
+PASS S1 budget checked before each unit: 3 ms budget → 3 units of 1 ms, most urgent chunk (B) first — {"ms":3,"units":3,"done":0,"waitingGrace":false}
+PASS S2 B finishes (attach unit), A continues next — {"done":["B"],"r2":{"ms":3,"units":4,"done":1,"waitingGrace":false}}
+PASS S3 chunk leaving the window is cancelled and cleaned
+PASS S4 revision bump cancels every in-flight build
+PASS S5a unpredicted unit kind: overshoot ≤ one unit (1+1+2.5 ms under a 3 ms budget → 3 units, 4.5 ms) — {"ms":4.5,"units":3,"done":0,"waitingGrace":false}
+PASS S5b learned unit cost: 2.5 ms "rows" units are not started when they would overrun the 3 ms budget (frames ≤ budget after the first rows unit) — {"f1":{"ms":3.5,"units":2,"done":0,"waitingGrace":false},"f2":{"ms":2.5,"units":1,"done":0,"waitingGrace":false},"f3":{"ms":2.5,"units":1,"done":0,"waitingGrace":false},"predictedStops":2}
+PASS S5c progress guarantee: units longer than the budget run one per frame (no starvation); chunk completes — [{"ms":5,"units":1,"done":0,"waitingGrace":false},{"ms":5,"units":1,"done":0,"waitingGrace":false},{"ms":5,"units":1,"done":0,"waitingGrace":false},{"ms":0,"units":1,"done":1,"waitingGrace":false}]
+PASS S6 failed build: immediate main-thread-only retry, then 5 s backoff (no retry storm) — {"fails":[1,2],"retryMainOnly":true}
+PASS S7 after the backoff the chunk is queued again
+PASS S8 chunk waiting for a worker never blocks: other chunks run, idle tick returns immediately — {"r4":{"ms":0.7999999999992724,"units":4,"done":1,"waitingGrace":false},"r5":{"ms":0,"units":0,"done":0,"waitingGrace":false}}
+PASS S9 worker result arrives → waiting chunk completes
+PASS S10 urgent scheduler gives a worker two idle grace ticks, then abandons a late wait and completes its main-thread fallback — {"parkedUrgent":true,"waitedWithoutWork":true,"abandoned":true,"fallbackRan":true}
+PASS S11 urgent tick finishes same-priority urgent chunks but leaves background work for a later frame — {"urgentStop":{"ms":2,"units":4,"done":2,"waitingGrace":false},"keptBackground":true,"urgentDone":["URGENT_A","URGENT_B","BACKGROUND"]}
+PASS R1 release disposes per-chunk objects, never a protected shared one (skip counted) — {"disposed":["cb","ch","im","ownGeo"],"skips":1}
+PASS R2 LRU cache bounded by entries (3): least recently used (b) evicted
+PASS R3 cache bounded by bytes (100) — {"entries":1,"bytes":90,"maxEntries":3,"maxBytes":100,"hits":3,"misses":1,"evictions":4}
+PASS R4 entry larger than the whole budget is not cached
+PASS W1 terrain worker noise fields are bit-identical to game.js fbm2 (4000 vertices × 5 fields) — {"mismatches":0}
+PASS W2 scenery worker normals are byte-identical to three r128 computeVertexNormals (8880 vertices) — {"differingBytes":0}
+PASS W3 unavailable worker → jobs complete immediately with ok:false (main-thread fallback)
+PASS W4 results routed by id; cancel sends {cancel}; late result dropped
+PASS W5 timeouts fail the job; 2 timeouts → worker marked dead and terminated — {"name":"x","available":false,"deadReason":"timeouts","pending":0,"jobs":4,"ok":1,"failed":2,"cancelled":1,"abandoned":0,"timeouts":2,"workerMs":3,"bytesOut":0}
+PASS W6 worker error → pending jobs fail (caller computes on main thread), later jobs fail fast
+ALL 32 CHUNK UNIT CHECKS PASS
+PASS legacy game boots into regional journey — {"dbg":true,"run":true,"st":18,"br3d":true,"dataFiles":17,"dataKeys":["network","stationsJh","stationsBr","landscapes","trains","themes","missions","achievements","presets","saveSchema","regions","envProfiles","terrainRef","landmarks","sceneryAssets","rollingStock","aiServices"],"sw":true,"saveTools":true,"loadDone":true}
+PASS modular facade registered
+PASS all 10 v4.4 data files + 7 U2 files (environment + rolling stock + AI services) loaded (non-empty, by key) — {"count":17,"missing":[]}
+PASS service worker supported+registered — true
+PASS save tools injected into settings
+PASS loading screen completes
+PASS 15 theme cards render
+PASS 10 mode cards render (4.8.0: + Full Duty)
+PASS profile renders 30 achievement chips
+PASS graph worker: 0 unreachable pairs — {"pairs":19182,"unreachable":0,"components":1,"maxEccentricity":40,"badEdges":0,"ms":21,"source":"worker"}
+PASS worker source used (not fallback) — "worker"
+PASS zero page errors
+
+ALL BOOT CHECKS PASS
+PASS native boot, bundled-cache bypass, splash, immersive driving, and fine-pointer Lite fallback
+PASS native GPU caps at 3x DPR (pixel ratio 1, 1024px PCF shadows), zero HUD backdrop blur passes
+PASS 240 native driving ticks: no minimap redraws, preset/shadow reallocations, or system-bar churn (551 draw calls, 2 chunks)
+PASS Back folds the Lite journey-details HUD before pausing
+PASS Back pauses/resumes gameplay and toggles system bars
+PASS submenu Back and main-menu double-Back exit guard
+PASS Blob JSON backups and data-URL PNGs use native save/share
+PASS zero native-bridge page errors
+
+ALL ANDROID BRIDGE CHECKS PASS
+PASS v2 save upgraded to v4 (4.6.0) additively — {"v":4,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS v2 stars preserved (16 starred missions) — 16
+PASS v2 gfx/theme preserved (same tier names) — {"v":4,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS economy granted to upgraded save — 450
+PASS no errors during upgrade
+PASS export returns valid JSON with v4
+PASS corrupt save quarantined + backup kept — {"booted":true,"backup":true,"fresh":4}
+PASS game recovers with fresh defaults — {"booted":true,"backup":true,"fresh":4}
+PASS no errors during recovery
+PASS valid import accepted — {"ok":true,"status":"accepted","repairs":[]}
+PASS import survives reload (additive merge intact) — {"booted":true,"starsKept":3,"coins":1284}
+PASS invalid import rejected with reasons — {"ok":false,"status":"rejected","problems":["this file does not look like a Bharat Rail 3D save (no version or progress fields)"]}
+
+ALL SAVE CHECKS PASS
+PASS service worker activates — {"active":true}
+PASS offline reload boots the game — {"dbg":true,"br3d":true,"run":false,"st":24,"fatalShown":false}
+PASS offline journey world generated — 24
+PASS no fatal overlay offline
+
+ALL OFFLINE CHECKS PASS
+STREAM {"pass":1,"s":0,"key":"adityapur~tatanagar","currentReady":true,"ticksToReady":1,"chunks":4,"pending":0,"heap":155.7,"hasGc":true,"geometries":589,"textures":67,"calls":806,"triangles":1009980,"failures":0,"protectedSkips":0,"cache":{"entries":4,"bytes":5496720,"maxEntries":12,"maxBytes":8388608,"hits":0,"misses":4,"evictions":0},"terrainPool":{"bytes":5537792,"maxBytes":33554432,"arrays":8,"tempBytes":5537792,"hits":0,"misses":30,"recycled":8,"evictions":0,"geometryEntries":0,"geometryBytes":0,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":0,"geometryMisses":4,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":null,"unitP99":4.7,"chunkFrameMax":2}
+STREAM {"pass":1,"s":45775,"key":"barkakana~muri","currentReady":true,"ticksToReady":9,"chunks":6,"pending":0,"heap":184.3,"hasGc":true,"geometries":772,"textures":100,"calls":673,"triangles":2408860,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":0,"misses":10,"evictions":0},"terrainPool":{"bytes":20103816,"maxBytes":33554432,"arrays":18,"tempBytes":12288000,"hits":2,"misses":76,"recycled":20,"evictions":0,"geometryEntries":4,"geometryBytes":7815816,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":0,"geometryMisses":10,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":10.4,"unitP99":6.8,"chunkFrameMax":10.4}
+STREAM {"pass":1,"s":8011,"key":"adityapur~gamharia","currentReady":true,"ticksToReady":2,"chunks":6,"pending":0,"heap":179.5,"hasGc":true,"geometries":1016,"textures":111,"calls":656,"triangles":1021984,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":0,"misses":11,"evictions":0},"terrainPool":{"bytes":22364160,"maxBytes":33554432,"arrays":20,"tempBytes":13172736,"hits":6,"misses":84,"recycled":22,"evictions":0,"geometryEntries":5,"geometryBytes":9191424,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":4,"geometryMisses":11,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":10.4,"unitP99":6.6,"chunkFrameMax":10.4}
+STREAM {"pass":1,"s":57219,"key":"patratu~ramgarh","currentReady":true,"ticksToReady":6,"chunks":6,"pending":0,"heap":182.6,"hasGc":true,"geometries":994,"textures":134,"calls":421,"triangles":1306860,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":0,"misses":13,"evictions":0},"terrainPool":{"bytes":27050632,"maxBytes":33554432,"arrays":22,"tempBytes":14630912,"hits":12,"misses":98,"recycled":26,"evictions":0,"geometryEntries":7,"geometryBytes":12419720,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":8,"geometryMisses":13,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":6.6,"chunkFrameMax":14.5}
+STREAM {"pass":1,"s":100705,"key":"gaya~jehanabad","currentReady":true,"ticksToReady":9,"chunks":6,"pending":0,"heap":194.1,"hasGc":true,"geometries":1057,"textures":140,"calls":411,"triangles":883302,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":0,"misses":17,"evictions":0},"terrainPool":{"bytes":33227400,"maxBytes":33554432,"arrays":19,"tempBytes":12664832,"hits":17,"misses":125,"recycled":34,"evictions":6,"geometryEntries":11,"geometryBytes":20562568,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":8,"geometryMisses":17,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":7.4,"chunkFrameMax":17}
+STREAM {"pass":1,"s":17166,"key":"asanboni~gamharia","currentReady":true,"ticksToReady":2,"chunks":6,"pending":0,"heap":189.7,"hasGc":true,"geometries":1391,"textures":174,"calls":704,"triangles":976152,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":2,"misses":18,"evictions":0},"terrainPool":{"bytes":27402888,"maxBytes":33554432,"arrays":14,"tempBytes":6849160,"hits":35,"misses":134,"recycled":60,"evictions":26,"geometryEntries":10,"geometryBytes":20553728,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":11,"geometryMisses":20,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":7.1,"chunkFrameMax":17}
+STREAM {"pass":1,"s":80107,"key":"hazaribagh_town~koderma","currentReady":true,"ticksToReady":5,"chunks":6,"pending":0,"heap":183.6,"hasGc":true,"geometries":1450,"textures":188,"calls":428,"triangles":783166,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":2,"misses":20,"evictions":0},"terrainPool":{"bytes":25157632,"maxBytes":33554432,"arrays":14,"tempBytes":9052160,"hits":49,"misses":140,"recycled":79,"evictions":38,"geometryEntries":9,"geometryBytes":16105472,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":15,"geometryMisses":22,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":7.1,"chunkFrameMax":17}
+STREAM {"pass":1,"s":113294,"key":"patna~punpun","currentReady":true,"ticksToReady":2,"chunks":4,"pending":0,"heap":175.9,"hasGc":true,"geometries":1687,"textures":196,"calls":669,"triangles":1004818,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":2,"misses":20,"evictions":0},"terrainPool":{"bytes":30711808,"maxBytes":33554432,"arrays":14,"tempBytes":9052160,"hits":51,"misses":140,"recycled":79,"evictions":38,"geometryEntries":11,"geometryBytes":21659648,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":17,"geometryMisses":22,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":6.3,"chunkFrameMax":17}
+STREAM {"pass":2,"s":0,"key":"adityapur~tatanagar","currentReady":true,"ticksToReady":4,"chunks":4,"pending":0,"heap":180.7,"hasGc":true,"geometries":1842,"textures":196,"calls":803,"triangles":1009942,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":3,"misses":20,"evictions":0},"terrainPool":{"bytes":28663808,"maxBytes":33554432,"arrays":16,"tempBytes":8208384,"hits":59,"misses":143,"recycled":91,"evictions":45,"geometryEntries":10,"geometryBytes":20455424,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":20,"geometryMisses":23,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":4.9,"chunkFrameMax":17}
+STREAM {"pass":2,"s":45775,"key":"barkakana~muri","currentReady":true,"ticksToReady":8,"chunks":6,"pending":0,"heap":187.2,"hasGc":true,"geometries":1762,"textures":196,"calls":673,"triangles":2408860,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":4,"misses":23,"evictions":0},"terrainPool":{"bytes":28827648,"maxBytes":33554432,"arrays":16,"tempBytes":8585216,"hits":72,"misses":164,"recycled":109,"evictions":54,"geometryEntries":10,"geometryBytes":20242432,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":22,"geometryMisses":27,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":6.5,"chunkFrameMax":17}
+STREAM {"pass":2,"s":8011,"key":"adityapur~gamharia","currentReady":true,"ticksToReady":2,"chunks":6,"pending":0,"heap":186.3,"hasGc":true,"geometries":1893,"textures":196,"calls":656,"triangles":1021984,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":4,"misses":24,"evictions":0},"terrainPool":{"bytes":26746880,"maxBytes":33554432,"arrays":19,"tempBytes":9560064,"hits":81,"misses":167,"recycled":121,"evictions":60,"geometryEntries":9,"geometryBytes":17186816,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":26,"geometryMisses":28,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":6.4,"chunkFrameMax":17}
+STREAM {"pass":2,"s":57219,"key":"patratu~ramgarh","currentReady":true,"ticksToReady":5,"chunks":6,"pending":0,"heap":186.2,"hasGc":true,"geometries":1709,"textures":196,"calls":421,"triangles":1306860,"failures":0,"protectedSkips":0,"cache":{"entries":5,"bytes":6458720,"maxEntries":12,"maxBytes":8388608,"hits":4,"misses":26,"evictions":0},"terrainPool":{"bytes":26476544,"maxBytes":33554432,"arrays":19,"tempBytes":10690560,"hits":95,"misses":173,"recycled":135,"evictions":66,"geometryEntries":9,"geometryBytes":15785984,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":30,"geometryMisses":30,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":6.6,"chunkFrameMax":17}
+STREAM {"pass":2,"s":100705,"key":"gaya~jehanabad","currentReady":true,"ticksToReady":7,"chunks":6,"pending":0,"heap":191.2,"hasGc":true,"geometries":1722,"textures":196,"calls":411,"triangles":883302,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":4,"misses":29,"evictions":0},"terrainPool":{"bytes":28360704,"maxBytes":33554432,"arrays":11,"tempBytes":7782400,"hits":114,"misses":179,"recycled":146,"evictions":68,"geometryEntries":11,"geometryBytes":20578304,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":31,"geometryMisses":33,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":4.7,"chunkFrameMax":17}
+STREAM {"pass":2,"s":17166,"key":"asanboni~gamharia","currentReady":true,"ticksToReady":2,"chunks":6,"pending":0,"heap":188.9,"hasGc":true,"geometries":1724,"textures":196,"calls":704,"triangles":976152,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":6,"misses":30,"evictions":0},"terrainPool":{"bytes":26664960,"maxBytes":33554432,"arrays":12,"tempBytes":6111232,"hits":134,"misses":186,"recycled":172,"evictions":80,"geometryEntries":10,"geometryBytes":20553728,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":34,"geometryMisses":36,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":4.5,"chunkFrameMax":17}
+STREAM {"pass":2,"s":80107,"key":"hazaribagh_town~koderma","currentReady":true,"ticksToReady":5,"chunks":6,"pending":0,"heap":186.8,"hasGc":true,"geometries":1670,"textures":196,"calls":428,"triangles":783166,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":6,"misses":32,"evictions":0},"terrainPool":{"bytes":25157632,"maxBytes":33554432,"arrays":14,"tempBytes":9052160,"hits":148,"misses":192,"recycled":191,"evictions":90,"geometryEntries":9,"geometryBytes":16105472,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":38,"geometryMisses":38,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":4.3,"chunkFrameMax":17}
+STREAM {"pass":2,"s":113294,"key":"patna~punpun","currentReady":true,"ticksToReady":2,"chunks":4,"pending":0,"heap":177.7,"hasGc":true,"geometries":1687,"textures":196,"calls":669,"triangles":1004818,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":6,"misses":32,"evictions":0},"terrainPool":{"bytes":30711808,"maxBytes":33554432,"arrays":14,"tempBytes":9052160,"hits":150,"misses":192,"recycled":191,"evictions":90,"geometryEntries":11,"geometryBytes":21659648,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":40,"geometryMisses":38,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":4,"chunkFrameMax":17}
+STREAM {"pass":3,"s":0,"key":"adityapur~tatanagar","currentReady":true,"ticksToReady":4,"chunks":4,"pending":0,"heap":182.4,"hasGc":true,"geometries":1842,"textures":196,"calls":803,"triangles":1009942,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":7,"misses":32,"evictions":0},"terrainPool":{"bytes":28663808,"maxBytes":33554432,"arrays":16,"tempBytes":8208384,"hits":158,"misses":195,"recycled":203,"evictions":97,"geometryEntries":10,"geometryBytes":20455424,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":43,"geometryMisses":39,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":4,"chunkFrameMax":17}
+STREAM {"pass":3,"s":45775,"key":"barkakana~muri","currentReady":true,"ticksToReady":5,"chunks":6,"pending":0,"heap":189.1,"hasGc":true,"geometries":1762,"textures":196,"calls":673,"triangles":2408860,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":8,"misses":35,"evictions":0},"terrainPool":{"bytes":28827648,"maxBytes":33554432,"arrays":16,"tempBytes":8585216,"hits":171,"misses":216,"recycled":221,"evictions":106,"geometryEntries":10,"geometryBytes":20242432,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":45,"geometryMisses":43,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":14.5,"unitP99":4.4,"chunkFrameMax":17}
+STREAM {"pass":3,"s":8011,"key":"adityapur~gamharia","currentReady":true,"ticksToReady":2,"chunks":6,"pending":0,"heap":188.1,"hasGc":true,"geometries":1893,"textures":196,"calls":656,"triangles":1021984,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":8,"misses":36,"evictions":0},"terrainPool":{"bytes":26746880,"maxBytes":33554432,"arrays":19,"tempBytes":9560064,"hits":180,"misses":219,"recycled":233,"evictions":112,"geometryEntries":9,"geometryBytes":17186816,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":49,"geometryMisses":44,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":4.1,"chunkFrameMax":17}
+STREAM {"pass":3,"s":57219,"key":"patratu~ramgarh","currentReady":true,"ticksToReady":7,"chunks":6,"pending":0,"heap":185.4,"hasGc":true,"geometries":1709,"textures":196,"calls":421,"triangles":1306860,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":8,"misses":38,"evictions":0},"terrainPool":{"bytes":26476544,"maxBytes":33554432,"arrays":19,"tempBytes":10690560,"hits":194,"misses":225,"recycled":247,"evictions":118,"geometryEntries":9,"geometryBytes":15785984,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":53,"geometryMisses":46,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":5.6,"chunkFrameMax":17}
+STREAM {"pass":3,"s":100705,"key":"gaya~jehanabad","currentReady":true,"ticksToReady":8,"chunks":6,"pending":0,"heap":187.5,"hasGc":true,"geometries":1722,"textures":196,"calls":411,"triangles":883302,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":9,"misses":40,"evictions":0},"terrainPool":{"bytes":28360704,"maxBytes":33554432,"arrays":11,"tempBytes":7782400,"hits":213,"misses":231,"recycled":258,"evictions":120,"geometryEntries":11,"geometryBytes":20578304,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":54,"geometryMisses":49,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":5,"chunkFrameMax":17}
+STREAM {"pass":3,"s":17166,"key":"asanboni~gamharia","currentReady":true,"ticksToReady":2,"chunks":6,"pending":0,"heap":188.1,"hasGc":true,"geometries":1724,"textures":196,"calls":704,"triangles":976152,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":11,"misses":41,"evictions":0},"terrainPool":{"bytes":26664960,"maxBytes":33554432,"arrays":12,"tempBytes":6111232,"hits":233,"misses":238,"recycled":284,"evictions":132,"geometryEntries":10,"geometryBytes":20553728,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":57,"geometryMisses":52,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.8,"unitP99":5.7,"chunkFrameMax":17}
+STREAM {"pass":3,"s":80107,"key":"hazaribagh_town~koderma","currentReady":true,"ticksToReady":6,"chunks":6,"pending":0,"heap":185.6,"hasGc":true,"geometries":1670,"textures":196,"calls":428,"triangles":783166,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":11,"misses":43,"evictions":0},"terrainPool":{"bytes":25157632,"maxBytes":33554432,"arrays":14,"tempBytes":9052160,"hits":247,"misses":244,"recycled":303,"evictions":142,"geometryEntries":9,"geometryBytes":16105472,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":61,"geometryMisses":54,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.7,"unitP99":4.4,"chunkFrameMax":17}
+STREAM {"pass":3,"s":113294,"key":"patna~punpun","currentReady":true,"ticksToReady":2,"chunks":4,"pending":0,"heap":178.1,"hasGc":true,"geometries":1687,"textures":196,"calls":669,"triangles":1004818,"failures":0,"protectedSkips":0,"cache":{"entries":6,"bytes":8086720,"maxEntries":12,"maxBytes":8388608,"hits":11,"misses":43,"evictions":0},"terrainPool":{"bytes":30711808,"maxBytes":33554432,"arrays":14,"tempBytes":9052160,"hits":249,"misses":244,"recycled":303,"evictions":142,"geometryEntries":11,"geometryBytes":21659648,"geometryMaxBytes":25165824,"geometryMaxEntries":12,"geometryHits":63,"geometryMisses":54,"revisionPurges":0},"orphans":{"pending":0,"treeChunks":0,"distCull":0,"smoke":0},"urgentP95":13.7,"unitP99":4.4,"chunkFrameMax":17}
+STREAM_REPEAT_GPU [{"key":"adityapur~tatanagar","geometries":0,"textures":0},{"key":"barkakana~muri","geometries":0,"textures":0},{"key":"adityapur~gamharia","geometries":0,"textures":0},{"key":"patratu~ramgarh","geometries":0,"textures":0},{"key":"gaya~jehanabad","geometries":0,"textures":0},{"key":"asanboni~gamharia","geometries":0,"textures":0},{"key":"hazaribagh_town~koderma","geometries":0,"textures":0},{"key":"patna~punpun","geometries":0,"textures":0}]
+STREAM_REPEAT_HEAP [{"key":"adityapur~tatanagar","mb":1.7},{"key":"barkakana~muri","mb":1.9},{"key":"adityapur~gamharia","mb":1.8},{"key":"patratu~ramgarh","mb":-0.8},{"key":"gaya~jehanabad","mb":-3.7},{"key":"asanboni~gamharia","mb":-0.8},{"key":"hazaribagh_town~koderma","mb":-1.2},{"key":"patna~punpun","mb":0.4}]
+PASS streaming: 24/24 current chunks ready (max 9 frames), resident 4–6, urgent p95 13.7 ms, repeat GPU deltas 0, warm-visit heap deltas ≤32 MB, 0 errors
+PASS L1 clean HUD on a touch phone: speed, levers, signal, (i), buttons on screen; station bar / clock / mission / stop card / minimap / drive line / camera + train labels folded; no button or lever captions — {"on":true,"shown":{"speedo":true,"spdVal":true,"drvCluster":true,"sigBox":true,"hudInfo":true,"sysBtns":true,"tHorn":true,"tCam":true},"hidden":{"topbar":false,"clockBox":false,"missionBox":false,"stopPanel":false,"minimap":false,"drvLine":false,"camLbl":false,"trainLbl":false},"captionsVisible":0}
+PASS L1b Lite/touch HUD uses no backdrop-filter GPU passes on moving glass panels, the (i) button, or NTES overlay — {"speedo":"none","hudInfo":"none","clockBox":"none","missionBox":"none","ntesModal":"none"}
+PASS L2 (i) reveals station bar + clock + mission (beside the button), a second tap folds them; Cab Tools → Map opens the drawn route map and closes the sheet — {"peek":{"topbar":true,"clockBox":true,"missionBox":true},"noOverlap":true,"folded":{"topbar":false,"clockBox":false,"missionBox":false},"mapBtn":true,"mapOpen":{"open":true,"drawer":false,"litPx":8206}}
+PASS L3 mobile presets: Ultra pixel ratio ≤ 1.3 (v4.8: 2.5) with a ≤ 2048 map, Ultra Low ≥ 0.72 (v4.8: 0.55), no soft-PCF, every preset ≤ 1.3 — [{"n":"Medium","pr":1,"smap":1024,"soft":false},{"n":"High","pr":1,"smap":1024,"soft":false},{"n":"Ultra","pr":1,"smap":2048,"soft":false},{"n":"Ultra Low","pr":0.8,"smap":512,"soft":false},{"n":"Low","pr":0.95,"smap":1024,"soft":false}]
+PASS L4 vsync-locked pacing: 90 Hz + 60 target → 60 fps (old gate 45), 60+30 → 30, 120+60 → 60, 144+90 → 90, 90+45 → 45 — {"pace":{"h90t60":60,"h60t30":30,"h120t60":60,"h144t90":90,"h90t45":45},"oldGate90_60":45}
+INFO L4 auto FPS target on this (60 Hz) display 60
+PASS L5 AI far LOD is the baked near model for all 8 services: identical livery textures + lamps per vehicle, size within 0.3 m, fewer draw calls than near (v4.8: textured boxes → "turns into a coal train") — [{"label":"Patna–Tatanagar Superfast","near":true,"same":true,"maxSizeDiff":0,"farDraws":37,"nearDraws":127,"far":true},{"label":"Bokaro Coal Freight","near":true,"same":true,"maxSizeDiff":0,"farDraws":61,"nearDraws":156,"far":true},{"label":"Katihar–Ranchi Vande Bharat","near":true,"same":true,"maxSizeDiff":0,"farDraws":32,"nearDraws":100,"far":true},{"label":"22349 Ranchi–Patna Vande Bharat","near":true,"same":true,"maxSizeDiff":0,"farDraws":32,"nearDraws":100,"far":true},{"label":"12309 Rajdhani Express","near":true,"same":true,"maxSizeDiff":0,"farDraws":37,"nearDraws":131,"far":true},{"label":"Gaya–Ranchi Passenger","near":true,"same":true,"maxSizeDiff":0,"farDraws":35,"nearDraws":110,"far":true},{"label":"Grand Chord Boxn Rack","near":true,"same":true,"maxSizeDiff":0,"farDraws":49,"nearDraws":134,"far":true},{"label":"Danapur MEMU Local","near":true,"same":true,"maxSizeDiff":0,"farDraws":38,"nearDraws":118,"far":true}]
+INFO L5 draw calls per rake far / near ["Patna–Tatanagar Superfast: 37/127","Bokaro Coal Freight: 61/156","Katihar–Ranchi Vande Bharat: 32/100","22349 Ranchi–Patna Vande Bharat: 32/100","12309 Rajdhani Express: 37/131","Gaya–Ranchi Passenger: 35/110","Grand Chord Boxn Rack: 49/134","Danapur MEMU Local: 38/118"]
+PASS L6 adaptive ladder under a forced 60 ms/frame load shows no performance toasts; mobile toasts start without an emoji — {"toasts":["Left Tatanagar Jn before the exchange finished — 153 left behind"]}
+INFO phone page errors []
+INFO L7 software-GL frame time mobile / desktop Ultra (ms; noisy, informational) [16.1,14]
+PASS L7 mobile Ultra renders ≤ 35% of the pixels of desktop Ultra with ≤ ¼ the shadow-map area (pixel-ratio cap 1.3 vs 2.5 on a 2.75× screen) — {"mobile":{"ms":16.1,"pr":1.3,"smap":2048,"soft":false,"px":520200,"preset":"Ultra"},"desktop":{"ms":14,"pr":2.5,"smap":4096,"soft":true,"px":1926684,"preset":"Ultra"},"speedup":0.87}
+PASS L8 desktop keeps the full HUD (station bar, minimap, drive line), glass visuals, and Map in Cab Tools; 0 page errors in every session — {"lite":false,"dv":{"topbar":true,"minimap":true,"speedo":true,"drvLine":true},"dMap":true,"desktopBlur":"blur(12px)","errsAll":0}
+ALL MOBILE-LITE CHECKS PASS

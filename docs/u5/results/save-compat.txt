@@ -1,0 +1,14 @@
+PASS v2 save upgraded to v4 (4.6.0) additively — {"v":4,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS v2 stars preserved (16 starred missions) — 16
+PASS v2 gfx/theme preserved (same tier names) — {"v":4,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS economy granted to upgraded save — 450
+PASS no errors during upgrade
+PASS export returns valid JSON with v4
+PASS corrupt save quarantined + backup kept — {"booted":true,"backup":true,"fresh":4}
+PASS game recovers with fresh defaults — {"booted":true,"backup":true,"fresh":4}
+PASS no errors during recovery
+PASS valid import accepted — {"ok":true,"status":"accepted","repairs":[]}
+PASS import survives reload (additive merge intact) — {"booted":true,"starsKept":3,"coins":1284}
+PASS invalid import rejected with reasons — {"ok":false,"status":"rejected","problems":["this file does not look like a Bharat Rail 3D save (no version or progress fields)"]}
+
+ALL SAVE CHECKS PASS

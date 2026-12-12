@@ -1,0 +1,38 @@
+{
+ "from": "tatanagar",
+ "to": "katihar",
+ "save": {
+  "selTrain": "wag9",
+  "vibration": 0
+ },
+ "shots": [
+  {
+   "name": "wag9-ext-front",
+   "s": 3000,
+   "cam": 0,
+   "shot": {
+    "s": 3014,
+    "off": 7.5,
+    "back": 0,
+    "h": 3.2,
+    "ls": 2994,
+    "loff": 0,
+    "ly": 2.2
+   }
+  },
+  {
+   "name": "wag9-ext-side",
+   "s": 3000,
+   "cam": 0,
+   "shot": {
+    "s": 2970,
+    "off": 11,
+    "back": 0,
+    "h": 2.4,
+    "ls": 2970,
+    "loff": 0,
+    "ly": 2.0
+   }
+  }
+ ]
+}

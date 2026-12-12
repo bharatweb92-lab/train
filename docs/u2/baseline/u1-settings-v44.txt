@@ -1,0 +1,13 @@
+PASS four U1 settings buttons present: ["Standard","Standard","Assisted","10%"]
+PASS defaults shown: Standard / Standard / Assisted / 10%
+PASS Difficulty cycles ["Advanced","Casual","Standard"]
+PASS Timetable cycles ["Strict","Relaxed","Standard"]
+PASS Driving mode toggles ["Manual","Assisted"]
+PASS Vibration cycles ["25%","50%","75%","100%","0%","10%"]
+PASS persisted across reload: ["Advanced","Strict","Manual","25%"] → ["Advanced","Strict","Manual","25%"] (save {"difficulty":"advanced","ttMode":"strict","driveMode":"manual","vibration":25})
+PASS reduced motion shows vibration "OFF (reduced motion)"
+PASS 844x390: mobile-ui.css loaded, drvLine pre-line, stop panel / drive line / clock inside the viewport {"stop":{"disp":"block","ws":"normal","w":178,"h":53,"x":8,"y":178},"drv":{"disp":"block","ws":"pre-line","w":92,"h":34,"x":18,"y":285},"clock":{"disp":"block","ws":"normal","w":150,"h":53,"x":686,"y":98}}
+PASS 390x844: mobile-ui.css loaded, drvLine pre-line, stop panel / drive line / clock inside the viewport {"stop":{"disp":"block","ws":"normal","w":178,"h":53,"x":8,"y":204},"drv":{"disp":"block","ws":"pre-line","w":106,"h":23,"x":19,"y":742},"clock":{"disp":"block","ws":"normal","w":150,"h":53,"x":232,"y":98}}
+PASS 1440x900: mobile-ui.css loaded, drvLine pre-line, stop panel / drive line / clock inside the viewport {"stop":{"disp":"block","ws":"normal","w":178,"h":53,"x":8,"y":178},"drv":{"disp":"block","ws":"pre-line","w":106,"h":23,"x":19,"y":798},"clock":{"disp":"block","ws":"normal","w":150,"h":53,"x":1282,"y":98}}
+PASS page errors: 0
+ALL PASS

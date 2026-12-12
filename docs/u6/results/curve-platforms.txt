@@ -1,0 +1,8 @@
+PASS K1 every station bent onto the curve {"stats":33,"nSt":33}
+PASS K2 the route has curved stations ["barkakana:16.64m","muri:13.5m","patna:10.89m","muzaffarpur:6.02m","hajipur:5.86m","salgajhari:5.16m"]
+PASS K3 no track centre under a platform []
+PASS K4 platform faces 1.50–1.75 m from every track along the whole length "33 stations, 5971 samples, worst 1.59 m, probe 163 ms"
+tatanagar:3.68m→1.59  adityapur:3.5m→1.59  gamharia:2.32m→1.59  asanboni:1.06m→1.59  govindpur:1.38m→1.59  salgajhari:5.16m→1.59  chandil:3.85m→1.59  muri:13.5m→1.59  barkakana:16.64m→1.59  patratu:2.2m→1.59  ramgarh:1.67m→1.59  hazaribagh_town:1.78m→1.59  koderma:1.21m→1.59  paharpur:0.48m→1.6  gaya:0.82m→1.61  jehanabad:1.82m→1.59  punpun:3.34m→1.59  patna:10.89m→1.59  rajendra_nagar:0.85m→1.61  patliputra:4.54m→1.59  sonpur:3.48m→1.59  hajipur:5.86m→1.59  muzaffarpur:6.02m→1.59  dholi:3.88m→1.59  samastipur:3.65m→1.59  dalsinghsarai:0.23m→1.61  barauni:1.53m→1.59  begusarai:4.61m→1.59  lakhminia:3.13m→1.59  mansi:3.11m→1.59  khagaria:0.5m→1.61  naugachia:2.75m→1.59  katihar:3.72m→1.59
+PASS K5 no [u6] warnings (bend + dressing) []
+PASS Z no page errors []
+curve 6/6

@@ -1,0 +1,345 @@
+{
+ "suite": "u3-chunks-unit",
+ "when": "2026-12-12T17:56:47.302Z",
+ "pass": 32,
+ "fail": 0,
+ "results": [
+  {
+   "id": "Q1",
+   "name": "most urgent runnable task is picked (waiting task with prio 0 skipped)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "Q2",
+   "name": "duplicate key rejected; FIFO tie-break",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "Q3",
+   "name": "removeWhere returns removed tasks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "Q4",
+   "name": "urgent pick includes the highest-priority waiting task so it can fall back to the main thread",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "B1",
+   "name": "queued → building → done; one unit per step; result returned",
+   "ok": true,
+   "detail": "building,building,building,done"
+  },
+  {
+   "id": "B2",
+   "name": "unit timing: busy 2.75 ms, max 2 ms (u1)",
+   "ok": true,
+   "detail": {
+    "busy": 2.75,
+    "max": 2,
+    "kind": "u1"
+   }
+  },
+  {
+   "id": "B3",
+   "name": "cancel() stops the generator (finally runs, no further units)",
+   "ok": true,
+   "detail": "0,1,finally"
+  },
+  {
+   "id": "B4",
+   "name": "waiting builder is not runnable; urgent step abandons the job and resumes",
+   "ok": true,
+   "detail": {
+    "parked": true,
+    "resumed": {
+     "ok": false,
+     "ab": true
+    }
+   }
+  },
+  {
+   "id": "B5",
+   "name": "exception → failed state with error, never thrown to the caller",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "S1",
+   "name": "budget checked before each unit: 3 ms budget → 3 units of 1 ms, most urgent chunk (B) first",
+   "ok": true,
+   "detail": {
+    "ms": 3,
+    "units": 3,
+    "done": 0,
+    "waitingGrace": false
+   }
+  },
+  {
+   "id": "S2",
+   "name": "B finishes (attach unit), A continues next",
+   "ok": true,
+   "detail": {
+    "done": [
+     "B"
+    ],
+    "r2": {
+     "ms": 3,
+     "units": 4,
+     "done": 1,
+     "waitingGrace": false
+    }
+   }
+  },
+  {
+   "id": "S3",
+   "name": "chunk leaving the window is cancelled and cleaned",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "S4",
+   "name": "revision bump cancels every in-flight build",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "S5a",
+   "name": "unpredicted unit kind: overshoot ≤ one unit (1+1+2.5 ms under a 3 ms budget → 3 units, 4.5 ms)",
+   "ok": true,
+   "detail": {
+    "ms": 4.5,
+    "units": 3,
+    "done": 0,
+    "waitingGrace": false
+   }
+  },
+  {
+   "id": "S5b",
+   "name": "learned unit cost: 2.5 ms \"rows\" units are not started when they would overrun the 3 ms budget (frames ≤ budget after the first rows unit)",
+   "ok": true,
+   "detail": {
+    "f1": {
+     "ms": 3.5,
+     "units": 2,
+     "done": 0,
+     "waitingGrace": false
+    },
+    "f2": {
+     "ms": 2.5,
+     "units": 1,
+     "done": 0,
+     "waitingGrace": false
+    },
+    "f3": {
+     "ms": 2.5,
+     "units": 1,
+     "done": 0,
+     "waitingGrace": false
+    },
+    "predictedStops": 2
+   }
+  },
+  {
+   "id": "S5c",
+   "name": "progress guarantee: units longer than the budget run one per frame (no starvation); chunk completes",
+   "ok": true,
+   "detail": [
+    {
+     "ms": 5,
+     "units": 1,
+     "done": 0,
+     "waitingGrace": false
+    },
+    {
+     "ms": 5,
+     "units": 1,
+     "done": 0,
+     "waitingGrace": false
+    },
+    {
+     "ms": 5,
+     "units": 1,
+     "done": 0,
+     "waitingGrace": false
+    },
+    {
+     "ms": 0,
+     "units": 1,
+     "done": 1,
+     "waitingGrace": false
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "name": "failed build: immediate main-thread-only retry, then 5 s backoff (no retry storm)",
+   "ok": true,
+   "detail": {
+    "fails": [
+     1,
+     2
+    ],
+    "retryMainOnly": true
+   }
+  },
+  {
+   "id": "S7",
+   "name": "after the backoff the chunk is queued again",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "S8",
+   "name": "chunk waiting for a worker never blocks: other chunks run, idle tick returns immediately",
+   "ok": true,
+   "detail": {
+    "r4": {
+     "ms": 0.7999999999992724,
+     "units": 4,
+     "done": 1,
+     "waitingGrace": false
+    },
+    "r5": {
+     "ms": 0,
+     "units": 0,
+     "done": 0,
+     "waitingGrace": false
+    }
+   }
+  },
+  {
+   "id": "S9",
+   "name": "worker result arrives → waiting chunk completes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "S10",
+   "name": "urgent scheduler gives a worker two idle grace ticks, then abandons a late wait and completes its main-thread fallback",
+   "ok": true,
+   "detail": {
+    "parkedUrgent": true,
+    "waitedWithoutWork": true,
+    "abandoned": true,
+    "fallbackRan": true
+   }
+  },
+  {
+   "id": "S11",
+   "name": "urgent tick finishes same-priority urgent chunks but leaves background work for a later frame",
+   "ok": true,
+   "detail": {
+    "urgentStop": {
+     "ms": 2,
+     "units": 4,
+     "done": 2,
+     "waitingGrace": false
+    },
+    "keptBackground": true,
+    "urgentDone": [
+     "URGENT_A",
+     "URGENT_B",
+     "BACKGROUND"
+    ]
+   }
+  },
+  {
+   "id": "R1",
+   "name": "release disposes per-chunk objects, never a protected shared one (skip counted)",
+   "ok": true,
+   "detail": {
+    "disposed": [
+     "cb",
+     "ch",
+     "im",
+     "ownGeo"
+    ],
+    "skips": 1
+   }
+  },
+  {
+   "id": "R2",
+   "name": "LRU cache bounded by entries (3): least recently used (b) evicted",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "R3",
+   "name": "cache bounded by bytes (100)",
+   "ok": true,
+   "detail": {
+    "entries": 1,
+    "bytes": 90,
+    "maxEntries": 3,
+    "maxBytes": 100,
+    "hits": 3,
+    "misses": 1,
+    "evictions": 4
+   }
+  },
+  {
+   "id": "R4",
+   "name": "entry larger than the whole budget is not cached",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "W1",
+   "name": "terrain worker noise fields are bit-identical to game.js fbm2 (4000 vertices × 5 fields)",
+   "ok": true,
+   "detail": {
+    "mismatches": 0
+   }
+  },
+  {
+   "id": "W2",
+   "name": "scenery worker normals are byte-identical to three r128 computeVertexNormals (8880 vertices)",
+   "ok": true,
+   "detail": {
+    "differingBytes": 0
+   }
+  },
+  {
+   "id": "W3",
+   "name": "unavailable worker → jobs complete immediately with ok:false (main-thread fallback)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "W4",
+   "name": "results routed by id; cancel sends {cancel}; late result dropped",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "W5",
+   "name": "timeouts fail the job; 2 timeouts → worker marked dead and terminated",
+   "ok": true,
+   "detail": {
+    "name": "x",
+    "available": false,
+    "deadReason": "timeouts",
+    "pending": 0,
+    "jobs": 4,
+    "ok": 1,
+    "failed": 2,
+    "cancelled": 1,
+    "abandoned": 0,
+    "timeouts": 2,
+    "workerMs": 3,
+    "bytesOut": 0
+   }
+  },
+  {
+   "id": "W6",
+   "name": "worker error → pending jobs fail (caller computes on main thread), later jobs fail fast",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

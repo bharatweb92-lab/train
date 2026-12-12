@@ -15,12 +15,14 @@ import { SaveManager } from './SaveManager.js';
 import { LegacyAdapter } from './LegacyAdapter.js';
 import { validateNetwork } from './NetworkValidator.js';
 
-const SW_VERSION = 'br3d-v57';   // UPDATE-03 (4.6.0) + Android native bridge
+const SW_VERSION = 'br3d-v64';   // 4.9.0 + Android 1.1.0 final streaming/cache revision
 
 async function registerServiceWorker() {
-  // Capacitor bundles every asset inside the APK. Avoid a second WebView cache
-  // that could hold stale assets after an app update; keep the SW for web/PWA.
-  if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+  // Native Android loads the complete game from APK assets. Registering a WebView
+  // service worker would add a second cache that can outlive an app update.
+  const cap = window.Capacitor;
+  if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() &&
+      (typeof cap.getPlatform !== 'function' || cap.getPlatform() === 'android')) {
     return { supported: false, reason: 'native-bundle' };
   }
   if (!('serviceWorker' in navigator)) return { supported: false };
@@ -60,12 +62,7 @@ function injectSaveTools(save) {
   const status = (t) => { const el = document.getElementById('saveToolsStatus'); if (el) el.textContent = t; };
   document.getElementById('btnSaveExport').addEventListener('click', () => {
     const raw = save.export();
-    const isNative = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform();
-    status(raw
-      ? (isNative
-        ? `Backup ready (${raw.length} bytes) — choose Save to Files, Downloads, or a sharing app`
-        : `Exported ${raw.length} bytes (also copied to clipboard)`)
-      : 'No save found to export');
+    status(raw ? `Exported ${raw.length} bytes (also copied to clipboard)` : 'No save found to export');
   });
   let pending = null;
   const confirmRow = document.getElementById('saveImportConfirm');

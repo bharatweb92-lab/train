@@ -1,0 +1,8 @@
+PASS S1 every route station dressed []
+PASS S2 IR codes match the data, unique on the route "TATA ADTP GMH ASBN GVPH SLGJ CNI MURI BRKA PTRU RMGC HZBN KQR PHRP GAYA JHD PNPN PNBE RJPB PPTA SEE HJP MFP DOL SPJ DSS BJU BGS LKN MNE KGG NNA KIR"
+PASS S3 building class follows the network class (T/J/S), route ends are termini "TSSSSSJJJSJJJSTJSTTTJJTSJSJSSJJST"
+PASS S4 landmark stations carry landmarks ["gaya:mahabodhi","patna:mandir+golghar","sonpur:mandir","hajipur:mandir","barauni:refinery"]
+PASS S5 HUD next station shows the IR code "Tatanagar Jn (टाटानगर जं.) · TATA"
+PASS S6 every station dressed without errors (no [u6] warnings) []
+PASS Z no page errors []
+look 7/7

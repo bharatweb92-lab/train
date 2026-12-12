@@ -405,7 +405,8 @@
    ],
    "role": "chair",
    "family": "lhb",
-   "cabLayout": "cab.mu"
+   "cabLayout": "cab.mu",
+   "seats": 78
   },
   {
    "id": "memu",
@@ -420,7 +421,8 @@
    ],
    "role": "general",
    "family": "lhb",
-   "cabLayout": "cab.mu"
+   "cabLayout": "cab.mu",
+   "seats": 100
   }
  ],
  "coaches": [

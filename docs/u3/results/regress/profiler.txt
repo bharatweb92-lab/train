@@ -1,0 +1,26 @@
+PASS P1 constant frame durations: 16.667 → 60, 33.333 → 30, 100 → 10, 200 → 5, 500 → 2 FPS (avg, median, 1% low) — [{"ms":16.6667,"fps":60,"avg":60,"med":60,"low":60,"p95":16.6667,"max":16.6667},{"ms":33.3333,"fps":30,"avg":30,"med":30,"low":30,"p95":33.3333,"max":33.3333},{"ms":100,"fps":10,"avg":10,"med":10,"low":10,"p95":100,"max":100},{"ms":200,"fps":5,"avg":5,"med":5,"low":5,"p95":200,"max":200},{"ms":500,"fps":2,"avg":2,"med":2,"low":2,"p95":500,"max":500}]
+PASS P2 a single 500 ms frame is recorded as 500 ms (v4.5 clamp recorded it as 100 ms) — {"v46max":500,"v46long100":1,"v45recorded":100}
+PASS P3 mixed sample: average = frames / total elapsed time (40.0 FPS), not the mean of instantaneous FPS — {"fpsAvg":40,"elapsedMs":2500,"wrongMeanOfInstFps":55}
+PASS P4 mixed sample: median 60, 1% low 10, p95 = p99 = max = 100 ms, long frames >33: 10, >50: 10, >100: 0 — {"median":59.99999999999999,"low1":10,"p95":100,"p99":100,"long":[10,10,0]}
+PASS P5 p99 is nearest-rank: 2 slow frames (250 ms) in 200 → p99 16.7 ms (99 % are fast), 3 slow → p99 250 ms, p95 16.7 ms, max 250 ms — {"two":{"p99":16.666666666666668,"max":250},"three":{"p95":16.666666666666668,"p99":250}}
+PASS P6 the interval after a gap / debug frame / inactive frame is never recorded — {"frames":3,"max":16.7,"total":{"frames":3,"timeMs":50.099999999999994,"long33":0,"long50":0,"long100":0,"maxMs":16.7,"gaps":1,"dbgFrames":1,"inactiveFrames":1}}
+PASS P7 profiling overhead is low: pushFrame < 2 µs, snapshot of a full 1200-frame window < 2 ms (overlay: 2×/s) — {"pushFrameUs":0.042,"snapshotMs":0.221}
+PASS B2 50 debug-stepped frames are counted as debug frames, not rendered frames — {"frames":0,"dbg":50}
+PASS B1 a real 500 ms main-thread stall is recorded as ≥ 500 ms; the simulation delta of that frame stays clamped at 100 ms — {"maxFrameMs":1966.6,"rawOfStall":1499.9,"simDtOfStall":100,"long100":3,"frames":3}
+INFO B1 measured average FPS in this headless SwiftShader session (software GL, not Android) 0.58
+PASS B3 hidden period (with a 4 s stall while hidden) is excluded: no recorded frame ≥ 4 s, gap recorded, game running again — {"before":1,"after":3,"max":1483.2999999999993,"gaps":1,"inactive":3,"running":true}
+PASS B6 frames rendered while paused are inactive frames, not active-session statistics — {"recorded":0,"inactive":2,"running":false,"btn":"btnPause"}
+PASS B4 the overlay shows measured data: FPS/1% low/p95/p99/max, draw calls, real drawing-buffer size, preset, GPU n/a when no timer query — {"buf":{"x":759,"y":351},"gpuSupported":false,"sample":["FPS 0.8 · avg 0.7 · med 1 · 1% low 1","frame 1466.6 ms · p95 1700.0 · p99 1700.0 · max 1700 ms","long frames >33 5 · >50 5 · >100 5 (of 5) · raw 1316.6 ms","CPU sim 2.66 · vis 2.62 · submit 10.88 ms (CPU, not GPU)"]}
+INFO B4 overlay text FPS 0.8 · avg 0.7 · med 1 · 1% low 1
+frame 1466.6 ms · p95 1700.0 · p99 1700.0 · max 1700 ms
+long frames >33 5 · >50 5 · >100 5 (of 5) · raw 1316.6 ms
+CPU sim 2.66 · vis 2.62 · submit 10.88 ms (CPU, not GPU)
+GPU frame n/a (no timer query)
+draw 630 · tris 1388k · geo 885 · tex 85
+chunks 4/32 · AI visible 0/8
+res 759×351 · preset High · scale 0.90 · degrade L2
+chunk tasks 0 queued · unit avg 0.78 max 12.1 ms · block/frame max 35.7 ms · terrain:on scenery:on
+JS heap 228 MB (not device memory)
+PASS B0 no page errors (v4.6) — []
+PASS B5 physics unchanged per fixed step: every (position, speed) state of a 600-tick V4.6 coasting run is bit-identical to a V4.5 state, same order — {"states46":600,"missing":0,"sampleMissing":[],"endIndexIn45":600,"v46end":{"s":64451.33672074545,"v":19.461847826746187}}
+ALL PROFILER CHECKS PASS

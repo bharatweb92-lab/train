@@ -408,6 +408,7 @@
         '<button id="fcClose" title="Leave the free camera (E)" aria-label="Leave the free camera">✕</button>' +
       '</div>' +
       '<div id="fcHint"></div>' +
+      '<div id="fcZone" aria-hidden="true"></div>' +   // UPDATE-04: floating-joystick area (left thumb)
       '<div id="fcPad" aria-label="Move joystick"><div id="fcStick"></div></div>' +
       '<div id="fcAlt"><button id="fcUp" aria-label="Up">▲</button><button id="fcDn" aria-label="Down">▼</button></div>';
     document.body.appendChild(root);
@@ -447,6 +448,22 @@
     ui.pad.addEventListener('pointermove', (e) => { if (e.pointerId === jid) setStick(e); });
     const jend = (e) => { if (e.pointerId !== jid) return; jid = null; ST.joy.x = ST.joy.y = 0; ui.stick.style.transform = ''; };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => ui.pad.addEventListener(ev, jend));
+    // UPDATE-04: a touch anywhere in the lower-left zone moves the joystick under the thumb (phones in landscape)
+    const zone = $('fcZone');
+    if (zone) {
+      ui.zone = zone;
+      const unfloat = () => { ui.pad.classList.remove('fc-float'); ui.pad.style.left = ui.pad.style.top = ui.pad.style.bottom = ''; };
+      zone.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); if (jid !== null) return;
+        const R = ui.pad.offsetWidth / 2 || 60;
+        const x = Math.max(R + 4, Math.min(window.innerWidth - R - 4, e.clientX)), y = Math.max(R + 4, Math.min(window.innerHeight - R - 4, e.clientY));
+        ui.pad.classList.add('fc-float'); ui.pad.style.left = (x - R) + 'px'; ui.pad.style.top = (y - R) + 'px'; ui.pad.style.bottom = 'auto';
+        jid = e.pointerId; try { zone.setPointerCapture(jid); } catch (_) { /* ignore */ }
+        setStick(e);
+      });
+      zone.addEventListener('pointermove', (e) => { if (e.pointerId === jid) setStick(e); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => zone.addEventListener(ev, (e) => { if (e.pointerId !== jid) return; jend(e); unfloat(); }));
+    }
     const hold = (id, v) => {
       const b = $(id);
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); ST.alt = v; try { b.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } });
@@ -470,15 +487,26 @@
     $('fcFly').classList.toggle('on', ST.mode === 'fly');
     $('fcWalk').classList.toggle('on', ST.mode === 'walk');
     ui.root.classList.toggle('fc-walking', ST.mode === 'walk');
+    // UPDATE-04: body classes drive the phone HUD layout (css/mobile-hud.css)
+    const B = document.body;
+    if (B) {
+      B.classList.toggle('fcOn', !!ST.active);
+      B.classList.toggle('fcMove', !!ST.active && (ST.mode === 'walk' || ST.mode === 'fly'));
+      B.classList.toggle('fcWalk', !!ST.active && ST.mode === 'walk');
+      B.classList.toggle('fcFly', !!ST.active && ST.mode === 'fly');
+      B.classList.toggle('fcOrbit', !!ST.active && ST.mode === 'orbit');
+      // the floating-joystick zone is for thumbs only; mouse users keep drag-to-look everywhere
+      B.classList.toggle('fcTouch', !!((window.matchMedia && matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0));
+    }
     if (ui.walkBtn) ui.walkBtn.innerHTML = ST.active && ST.mode === 'walk' ? '🚆<small>BOARD</small>' : '🚶<small>WALK</small>';
     $('fcTgt').textContent = ST.tgtLabel || 'Your train';
     $('fcSpd').textContent = ST.mode === 'walk' ? `${WSPEED_LBL[ST.wSpeedIdx]} ${ST.wSpeedIdx + 1}` : `${SPEED_LBL[ST.speedIdx]} ${ST.speedIdx + 1}`;
     if (ST.active) fillStations();
     const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     ui.hint.textContent = ST.mode === 'walk'
-      ? (touch ? 'Joystick: walk · drag: look around · pinch: zoom · ▲ ▼: raise / lower view · 🚆 BOARD: back in the cab' : 'W A S D / arrows: walk · Shift: run · drag: look · wheel: zoom · R / F: raise / lower view · + −: pace · 🚆 BOARD: back in the cab')
+      ? (touch ? 'Left thumb: walk (touch anywhere bottom-left) · right thumb: drag to look · pinch: zoom · ▲ ▼: eye height · 🚆 BOARD: back in the cab' : 'W A S D / arrows: walk · Shift: run · drag: look · wheel: zoom · R / F: raise / lower view · + −: pace · 🚆 BOARD: back in the cab')
       : ST.mode === 'fly'
-      ? (touch ? 'Joystick: move · ▲ ▼: height · drag: look · pinch: forward / back' : 'W A S D / arrows: move · R / F: height · Shift: fast · + −: speed · drag: look · wheel: forward / back · E: leave')
+      ? (touch ? 'Left thumb: move (touch anywhere bottom-left) · right thumb: drag to look · ▲ ▼: height · pinch: forward / back' : 'W A S D / arrows: move · R / F: height · Shift: fast · + −: speed · drag: look · wheel: forward / back · E: leave')
       : (touch ? 'Drag: rotate · pinch: zoom · ◀ ▶: other trains' : 'Drag: rotate · wheel: zoom · ◀ ▶: other trains · ✈️ Fly to move freely · E: leave');
     ui.hint.classList.toggle('fc-fade', ST.hintT <= 0);
   }

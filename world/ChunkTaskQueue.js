@@ -25,11 +25,13 @@
     remove(key) { const t = this.tasks.get(key); this.tasks.delete(key); return t || null; }
     values() { return Array.from(this.tasks.values()); }
     keys() { return Array.from(this.tasks.keys()); }
-    // most urgent task that can make progress right now (a task waiting on a worker result is skipped)
-    pick() {
+    // Most urgent task that can make progress right now. Normal ticks skip tasks
+    // waiting on workers; an urgent tick may pick one so step(true) can abandon
+    // the wait and build the chunk under the train on the main thread.
+    pick(urgent = false) {
       let best = null;
       for (const t of this.tasks.values()) {
-        if (!t.runnable()) continue;
+        if (!urgent && !t.runnable()) continue;
         if (!best || t.priority < best.priority || (t.priority === best.priority && t.seq < best.seq)) best = t;
       }
       return best;

@@ -1,0 +1,79 @@
+
+> bharat-rail-3d@4.4.0 test
+> node tests/data-validate.js && node tests/boot.test.js && node tests/save-compat.test.js && node tests/offline.test.js && node tests/world-streaming.test.js
+
+PASS 139 stations — got 139
+PASS unique station ids
+PASS 151 edges — got 151
+PASS edges reference valid ids
+PASS legacy corridor has 24 stations — got 24
+PASS stationIndexById entries are [id, index] pairs
+PASS Jharkhand 54 stations — got 54
+PASS Bihar 85 stations — got 85
+PASS state split sums to 139
+PASS 15 train rakes — wap4,vande,rajdhani,shatabdi,duronto,tejas,garibrath,humsafar,wag9,emu,wdm3a,steam,amrit,uday,maharaja
+PASS every train has consist + physics
+PASS freight flag consistent
+PASS 15 themes — got 15
+PASS themes have clock anchor + perf label
+PASS one default showcase theme exists
+PASS 10 chapters — got 10
+PASS 50 missions — got 50
+PASS mission worlds reference valid ids — 30 world stations
+PASS 30 achievements — got 30
+PASS achievement ids unique
+PASS 5 graphics presets
+PASS preset names ordered UltraLow→Ultra
+PASS save schema v3
+PASS schema carries economy+stats
+PASS environment data valid (profiles/regions/terrain/landmarks/assets) — 11 profiles, 10 regions, 14 landmark themes, 28 assets, 14 rivers
+PASS core/u2/data.js bundle mirrors data/*.json — run python3 tools/u2/bundle_data.py after editing env data
+PASS env data + modules precached for offline
+PASS rolling-stock catalogue valid — 7 locos, 16 coaches, 6 wagons, 30 liveries
+PASS stock validator rejects duplicate ids + hotlinked assets
+PASS rolling-stock bundled in core/u2/data.js
+PASS predefined WAP-4 consist validates (length matches v4.4 304 m) — [object Object]
+PASS stock modules + data precached
+PASS AI services / timetable rules valid (every AI service has an entry) — 8 services, 6 classes
+PASS services validator rejects corrupted data
+PASS ai-services bundled in core/u2/data.js
+PASS station chart modules + services data precached
+PASS service-worker cache version matches boot — [object Object]
+
+ALL DATA CHECKS PASS
+PASS legacy game boots into regional journey — {"dbg":true,"run":true,"st":18,"br3d":true,"dataFiles":17,"dataKeys":["network","stationsJh","stationsBr","landscapes","trains","themes","missions","achievements","presets","saveSchema","regions","envProfiles","terrainRef","landmarks","sceneryAssets","rollingStock","aiServices"],"sw":true,"saveTools":true,"loadDone":true}
+PASS modular facade registered
+PASS all 10 v4.4 data files + 7 U2 files (environment + rolling stock + AI services) loaded (non-empty, by key) — {"count":17,"missing":[]}
+PASS service worker supported+registered — true
+PASS save tools injected into settings
+PASS loading screen completes
+PASS 15 theme cards render
+PASS 9 mode cards render
+PASS profile renders 30 achievement chips
+PASS graph worker: 0 unreachable pairs — {"pairs":19182,"unreachable":0,"components":1,"maxEccentricity":40,"badEdges":0,"ms":23,"source":"worker"}
+PASS worker source used (not fallback) — "worker"
+PASS zero page errors
+
+ALL BOOT CHECKS PASS
+PASS v2 save upgraded to v3 additively — {"v":3,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS v2 stars preserved (16 starred missions) — 16
+PASS v2 gfx/theme preserved (same tier names) — {"v":3,"coins":450,"xp":10,"hasStats":true,"hasAch":true,"hasVol":true,"starsKept":16,"theme":0,"gfx":2}
+PASS economy granted to upgraded save — 450
+PASS no errors during upgrade
+PASS export returns valid JSON with v3
+PASS corrupt save quarantined + backup kept — {"booted":true,"backup":true,"fresh":3}
+PASS game recovers with fresh defaults — {"booted":true,"backup":true,"fresh":3}
+PASS no errors during recovery
+PASS valid import accepted — {"ok":true}
+PASS import survives reload (additive merge intact) — {"booted":true,"starsKept":3,"coins":1284}
+PASS invalid import rejected with reasons — {"ok":false,"problems":["theme out of range"]}
+
+ALL SAVE CHECKS PASS
+PASS service worker activates — {"active":true}
+PASS offline reload boots the game — {"dbg":true,"br3d":true,"run":false,"st":24,"fatalShown":false}
+PASS offline journey world generated — 24
+PASS no fatal overlay offline
+
+ALL OFFLINE CHECKS PASS
+STREAM [{"s":50,"chunks":4,"heap":117,"calls":612},{"s":22888,"chunks":7,"heap":117,"calls":755},{"s":45775,"chunks":5,"heap":117,"calls":519},{"s":68663,"chunks":7,"heap":117,"calls":446},{"s":91550,"chunks":7,"heap":117,"calls":602},{"s":113294,"chunks":4,"heap":117,"calls":649}]
+PASS streaming: chunks 4-7, heap 117-117MB, 0 errors

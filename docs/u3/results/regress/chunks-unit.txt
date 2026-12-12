@@ -1,0 +1,30 @@
+PASS Q1 most urgent runnable task is picked (waiting task with prio 0 skipped)
+PASS Q2 duplicate key rejected; FIFO tie-break
+PASS Q3 removeWhere returns removed tasks
+PASS B1 queued → building → done; one unit per step; result returned — building,building,building,done
+PASS B2 unit timing: busy 2.75 ms, max 2 ms (u1) — {"busy":2.75,"max":2,"kind":"u1"}
+PASS B3 cancel() stops the generator (finally runs, no further units) — 0,1,finally
+PASS B4 waiting builder is not runnable; urgent step abandons the job and resumes — {"parked":true,"resumed":{"ok":false,"ab":true}}
+PASS B5 exception → failed state with error, never thrown to the caller
+PASS S1 budget checked before each unit: 3 ms budget → 3 units of 1 ms, most urgent chunk (B) first — {"ms":3,"units":3,"done":0}
+PASS S2 B finishes (attach unit), A continues next — {"done":["B"],"r2":{"ms":3,"units":4,"done":1}}
+PASS S3 chunk leaving the window is cancelled and cleaned
+PASS S4 revision bump cancels every in-flight build
+PASS S5a unpredicted unit kind: overshoot ≤ one unit (1+1+2.5 ms under a 3 ms budget → 3 units, 4.5 ms) — {"ms":4.5,"units":3,"done":0}
+PASS S5b learned unit cost: 2.5 ms "rows" units are not started when they would overrun the 3 ms budget (frames ≤ budget after the first rows unit) — {"f1":{"ms":3.5,"units":2,"done":0},"f2":{"ms":2.5,"units":1,"done":0},"f3":{"ms":2.5,"units":1,"done":0},"predictedStops":2}
+PASS S5c progress guarantee: units longer than the budget run one per frame (no starvation); chunk completes — [{"ms":5,"units":1,"done":0},{"ms":5,"units":1,"done":0},{"ms":5,"units":1,"done":0},{"ms":0,"units":1,"done":1}]
+PASS S6 failed build: immediate main-thread-only retry, then 5 s backoff (no retry storm) — {"fails":[1,2],"retryMainOnly":true}
+PASS S7 after the backoff the chunk is queued again
+PASS S8 chunk waiting for a worker never blocks: other chunks run, idle tick returns immediately — {"r4":{"ms":0.7999999999992724,"units":4,"done":1},"r5":{"ms":0,"units":0,"done":0}}
+PASS S9 worker result arrives → waiting chunk completes
+PASS R1 release disposes per-chunk objects, never a protected shared one (skip counted) — {"disposed":["cb","ch","im","ownGeo"],"skips":1}
+PASS R2 LRU cache bounded by entries (3): least recently used (b) evicted
+PASS R3 cache bounded by bytes (100) — {"entries":1,"bytes":90,"maxEntries":3,"maxBytes":100,"hits":3,"misses":1,"evictions":4}
+PASS R4 entry larger than the whole budget is not cached
+PASS W1 terrain worker noise fields are bit-identical to game.js fbm2 (4000 vertices × 5 fields) — {"mismatches":0}
+PASS W2 scenery worker normals are byte-identical to three r128 computeVertexNormals (8880 vertices) — {"differingBytes":0}
+PASS W3 unavailable worker → jobs complete immediately with ok:false (main-thread fallback)
+PASS W4 results routed by id; cancel sends {cancel}; late result dropped
+PASS W5 timeouts fail the job; 2 timeouts → worker marked dead and terminated — {"name":"x","available":false,"deadReason":"timeouts","pending":0,"jobs":4,"ok":1,"failed":2,"cancelled":1,"abandoned":0,"timeouts":2,"workerMs":3,"bytesOut":0}
+PASS W6 worker error → pending jobs fail (caller computes on main thread), later jobs fail fast
+ALL 29 CHUNK UNIT CHECKS PASS

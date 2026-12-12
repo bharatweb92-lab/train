@@ -1,0 +1,1 @@
+{"save":{"selTrain":"wap4","difficulty":"casual"},"shots":[{"name":"interior_station","cam":8,"settle":90},{"name":"x","thr":0.8,"drive":1500,"cam":8,"settle":60},{"name":"interior_run","cam":8,"settle":30},{"name":"wheel_run","cam":9,"settle":30}]}

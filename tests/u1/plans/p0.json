@@ -1,0 +1,1 @@
+{"shots":[{"eval":"JSON.stringify(__dbg.yards().slice(0,3).map(y=>[y.id,y.s,y.n,y.offs,y.E,y.Emax,y.P]))"}]}

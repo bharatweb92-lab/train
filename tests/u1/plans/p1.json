@@ -1,0 +1,10 @@
+{"shots":[
+ {"name":"i01_tata_top","s":300,"cam":0,"shot":{"s":700,"off":-3,"h":230,"back":60,"ls":760,"loff":-3,"ly":0}},
+ {"name":"i01_tata_oblique","s":300,"cam":0,"shot":{"s":1080,"off":26,"h":38,"ls":640,"loff":-6,"ly":0}},
+ {"name":"i01_tata_low","s":300,"cam":0,"shot":{"s":980,"off":-14,"h":9,"ls":700,"loff":-2,"ly":1}},
+ {"name":"i01_chase","s":640,"cam":0},
+ {"name":"i01_front","s":640,"cam":2},
+ {"name":"i01_topcam","s":640,"cam":4},
+ {"name":"i02_platform_side","s":470,"cam":0,"shot":{"s":440,"off":-44,"h":7,"ls":440,"loff":0,"ly":1.5}},
+ {"name":"i02_platform_level","s":470,"cam":0,"shot":{"s":380,"off":-9.5,"h":2.6,"ls":470,"loff":-6,"ly":2}}
+]}

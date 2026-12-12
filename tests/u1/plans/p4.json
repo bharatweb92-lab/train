@@ -1,0 +1,5 @@
+{"shots":[
+ {"eval":"JSON.stringify({si:__dbg.stopInfo(), tt:__dbg.tt(), s:__dbg.sPos, hud:__dbg.hudProbe()})"},
+ {"name":"x","settle":240},
+ {"eval":"JSON.stringify({si:__dbg.stopInfo(), tt:__dbg.tt().punct, hud:__dbg.hudProbe(), bd:__dbg.boardedHere, st:__dbg.stopTimer})"}
+]}

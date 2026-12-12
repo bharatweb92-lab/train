@@ -1,0 +1,5 @@
+{"shots":[
+ {"name":"i01_top_hi","s":300,"cam":0,"shot":{"s":700,"off":-30,"h":420,"ls":1000,"loff":-30,"ly":0}},
+ {"name":"i01_branch_close","s":300,"cam":0,"shot":{"s":1500,"off":-50,"h":30,"ls":1100,"loff":-60,"ly":0}},
+ {"name":"i01_rejoin","s":300,"cam":0,"shot":{"s":3500,"off":-25,"h":22,"ls":3150,"loff":-6,"ly":0}}
+]}

@@ -1,0 +1,25 @@
+fps 30 {"dNow":1.9997,"dSky":1.9997,"dist":2022,"kmh":71,"punct":{"code":"ok","text":"🟢 ON TIME","eta":454.8572019968526,"late":-1.1755154212992238},"hud":["Adityapur (आदित्यपुर) · JH","4006 m","🕐 07:32","🟢 ON TIME","📋 Adityapur · Sch 07:36 · Est 07:34","🚉 Tatanagar Jn · PF 4 · Track 6","Overshot by 60 m","Reverse into the stop zone to board","glass sp-bad hidden"]}
+PASS 30 fps: 120 s simulated → timetable +1.9997 min (expect 2.00)
+PASS 30 fps: sky ×1 → +1.9997 min
+fps 60 {"dNow":2,"dSky":2,"dist":2022,"kmh":71,"punct":{"code":"ok","text":"🟢 ON TIME","eta":454.85792276223367,"late":-1.1747946559181628},"hud":["Adityapur (आदित्यपुर) · JH","4006 m","🕐 07:32","🟢 ON TIME","📋 Adityapur · Sch 07:36 · Est 07:34","🚉 Tatanagar Jn · PF 4 · Track 6","Overshot by 60 m","Reverse into the stop zone to board","glass sp-bad hidden"]}
+PASS 60 fps: 120 s simulated → timetable +2 min (expect 2.00)
+PASS 60 fps: sky ×1 → +2 min
+fps 90 {"dNow":1.9997,"dSky":1.9997,"dist":2022,"kmh":71,"punct":{"code":"ok","text":"🟢 ON TIME","eta":454.8572019968526,"late":-1.1755154212992238},"hud":["Adityapur (आदित्यपुर) · JH","4006 m","🕐 07:32","🟢 ON TIME","📋 Adityapur · Sch 07:36 · Est 07:34","🚉 Tatanagar Jn · PF 4 · Track 6","Overshot by 60 m","Reverse into the stop zone to board","glass sp-bad hidden"]}
+PASS 90 fps: 120 s simulated → timetable +1.9997 min (expect 2.00)
+PASS 90 fps: sky ×1 → +1.9997 min
+PASS distance after 120 s identical at 30/60/90 fps: 2022/2022/2022 m
+start {"start":450,"rows":[{"idx":0,"arr":null,"dep":1},{"idx":1,"arr":6,"dep":6.7,"run":259},{"idx":2,"arr":11.5,"dep":12.1,"run":243},{"idx":3,"arr":17.4,"dep":18.1,"run":273},{"idx":4,"arr":24.5,"dep":25.2,"run":335}],"startPunct":{"code":"arr","text":"🟦 ARRIVED","eta":null,"late":0},"startHud":["Tatanagar Jn (टाटानगर जं.) · JH","0 m","🕐 07:30","🟦 ARRIVED","📋 Tatanagar Jn","🚉 Tatanagar Jn · PF 4 · Track 6","✅ Correctly positioned","Passenger boarding available","glass sp-ok"],"at20":{"code":"ready","text":"🟢 READY · dep 07:31","eta":null,"late":0},"pauseDelta":0,"skyPauseDelta":0,"resumeJump":0.017}
+PASS journey starts not late: "🟦 ARRIVED"
+PASS timetable increasing: 0/1 6/6.7 11.5/12.1 17.4/18.1 24.5/25.2
+PASS 5 min paused: timetable +0, sky +0
+PASS resume advances the clock by one frame only (0.017 s)
+frozen {"dSky":0,"dTT":1.5}
+PASS frozen sky: sky +0, timetable +1.5 min
+midnight {"start":1437,"rows":[{"idx":0,"arr":null,"dep":1},{"idx":1,"arr":6,"dep":6.7,"run":259},{"idx":2,"arr":11.5,"dep":12.1,"run":243}],"clk0":null,"hud":["Adityapur (आदित्यपुर) · JH","1318 m","🕐 00:02 +1","🟢 ON TIME","📋 Adityapur · Sch 00:03 +1 · Est 00:03 +1","🚉 Tatanagar Jn · PF 4 · Track 6","Overshot by 60 m","Reverse into the stop zone to board","glass sp-bad hidden"],"now":1442.0033333333342,"punct":{"code":"ok","text":"🟢 ON TIME","eta":1443.347934083747,"late":0.3152166655952442}}
+PASS custom start 23:57 → after 5 min clock "🕐 00:02 +1", status "🟢 ON TIME"
+PASS scheduled arrival rolls over midnight: "📋 Adityapur · Sch 00:03 +1 · Est 00:03 +1"
+modes {"relaxed":7.2,"standard":6,"strict":5.5}
+PASS first-leg schedule relaxed 7.2 > standard 6 > strict 5.5 min
+PASS delay allowance starts at 0 and is tracked (credit applied for occupied-platform / Kavach holds — exercised in the journey test)
+errors 0 []
+ALL PASS

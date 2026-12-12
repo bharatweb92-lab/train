@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "note": "UPDATE-03 I13 cab / train-systems controls. Every control has a real, testable effect in game.js (tools/u3/p3_50_cab_events.py). Only controls the current train supports are shown. Values are fictional gameplay tuning.",
+  "defaults": { "extLights": "off", "cabLight": false, "paxLights": "auto", "dashLight": 2, "wipers": "auto", "fan": 2, "comfort": "normal", "announcements": true, "assistant": true, "speedAssist": false, "radio": true, "infoDisplay": "off" },
+  "groups": [
+    { "id": "lighting", "label": "Lighting" },
+    { "id": "climate", "label": "Climate & comfort" },
+    { "id": "passenger", "label": "Passenger services" },
+    { "id": "driving", "label": "Driving aids" },
+    { "id": "comms", "label": "Radio & displays" }
+  ],
+  "controls": [
+    { "id": "extLights", "group": "lighting", "ico": "💡", "label": "Headlights", "opts": ["off", "dim", "bright"], "optLabels": ["Off", "Dim", "Bright"], "needs": [], "domId": "btnLight", "key": "L",
+      "effect": "head-light intensity 0 / 1.1 / 2.2, nose glow lamps, long beam only on Bright" },
+    { "id": "cabLight", "group": "lighting", "ico": "🔆", "label": "Cab light", "opts": [false, true], "optLabels": ["Off", "On"], "needs": ["cab"],
+      "effect": "warm emissive light on the cab interior (visible in the cab view at dusk / night)" },
+    { "id": "dashLight", "group": "lighting", "ico": "🎛", "label": "Dashboard", "opts": [0, 1, 2, 3], "optLabels": ["Off", "Dim", "Normal", "Bright"], "needs": ["dmi"],
+      "effect": "DMI screen + gauge brightness 8 / 45 / 75 / 100 %" },
+    { "id": "paxLights", "group": "lighting", "ico": "🪟", "label": "Coach lights", "opts": ["auto", "on", "off"], "optLabels": ["Auto", "On", "Off"], "needs": ["pax"],
+      "effect": "window glow + saloon lights; Off after dusk lowers passenger satisfaction" },
+    { "id": "wipers", "group": "climate", "ico": "🧹", "label": "Wipers", "opts": ["auto", "off", "slow", "fast"], "optLabels": ["Auto", "Off", "Slow", "Fast"], "needs": ["wipers"], "domId": "tagWiper", "key": "K",
+      "effect": "wiper sweep in the cab view; Auto follows the rain intensity" },
+    { "id": "fan", "group": "climate", "ico": "🌀", "label": "Coach fans", "opts": [0, 1, 2, 3], "optLabels": ["Off", "Low", "Medium", "High"], "needs": ["fans"],
+      "effect": "fan blades in non-AC coaches spin at the set speed; cools non-AC coaches (climate model)" },
+    { "id": "comfort", "group": "climate", "ico": "❄️", "label": "AC mode", "opts": ["eco", "normal", "cool"], "optLabels": ["Eco 27°", "Normal 24°", "Cool 21°"], "needs": ["ac"],
+      "effect": "AC set-point for AC coaches (climate model) + hotel load on the energy meter" },
+    { "id": "announcements", "group": "passenger", "ico": "📢", "label": "Auto PA", "opts": [true, false], "optLabels": ["On", "Off"], "needs": ["pax"],
+      "effect": "automatic approach / arrival announcements; informed passengers +1 satisfaction per station" },
+    { "id": "speedAssist", "group": "driving", "ico": "🚦", "label": "Speed assist", "opts": [false, true], "optLabels": ["Off", "On"], "needs": ["dmi"],
+      "effect": "warns 2 km/h over the permitted speed and cuts traction until back under it" },
+    { "id": "assistant", "group": "driving", "ico": "🧭", "label": "Journey assistant", "opts": [true, false], "optLabels": ["On", "Off"], "needs": [],
+      "effect": "optional journey events and objectives (gameplay/JourneyEventManager.js)" },
+    { "id": "radio", "group": "comms", "ico": "📻", "label": "Control radio", "opts": [true, false], "optLabels": ["On", "Off"], "needs": [],
+      "effect": "section controller calls about real AI trains ahead / oncoming and weather changes" },
+    { "id": "infoDisplay", "group": "comms", "ico": "🖥", "label": "Info display", "opts": ["off", "next", "route", "train"], "optLabels": ["Off", "Next stop", "Route", "Train"], "needs": [],
+      "effect": "on-screen train information display: next stop / next three stops / train status" }
+  ],
+  "climate": {
+    "themeAmbientC": { "Golden Sunrise": 24, "Purple Twilight": 27, "Extreme Monsoon": 28, "Moonlight Express": 22, "Clear Blue Sky": 29, "Dense Winter Fog": 11, "Thunderstorm": 27, "Indian Summer": 39, "Diwali Special": 23, "Spring Blossom": 26, "Forest Mist": 18, "Industrial Night": 24 },
+    "defaultAmbientC": 27,
+    "diurnalC": 4,
+    "acSetpointC": { "eco": 27, "normal": 24, "cool": 21 },
+    "fanCoolingC": [0, 2.5, 4.5, 6],
+    "idealC": 24, "tolerantC": 3, "fanIdealC": 26, "fanTolerantC": 6, "fanPenaltyPerC": 0.5, "bodyHeatC": 4,
+    "bonusMax": 5, "penaltyPerC": 0.8, "penaltyMax": 6,
+    "hotelKwhPerCoachSec": { "ac": { "eco": 0.0025, "normal": 0.004, "cool": 0.006 }, "fanPerStep": 0.0005 },
+    "darkLightsPenalty": 3, "announceBonus": 1
+  },
+  "speedAssist": { "warnOverKmh": 2, "cutOverKmh": 2, "resumeUnderKmh": 0 },
+  "radio": { "aiCallRangeM": 3000, "aiRecallS": 240, "squelch": true }
+}

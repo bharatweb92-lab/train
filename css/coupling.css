@@ -1,0 +1,169 @@
+/* UPDATE-05 (4.7.0): coupling / shunting UI — desk button, shunting panel, Walk-mode coupler prompt, run-round fade.
+   Built by the game glue (tools/u5/coupling_glue.js → cplBuildDom). Phone landscape (≈ 785×393) is the primary target. */
+
+/* ---------------- desk button (beside the speedometer, above the Horn / View row) ---------------- */
+#cplBtn {
+  position: fixed; z-index: 15;
+  left: calc(var(--edge, 8px) + var(--sa-l, 0px) + 128px + 8px);
+  bottom: calc(max(var(--edge, 8px), var(--sa-b, 0px)) + 64px);
+  min-width: 66px; height: 50px; padding: 2px 9px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  border-radius: 14px; border: 1px solid rgba(148, 197, 255, 0.4);
+  background: rgba(9, 22, 44, 0.9); color: #fff; font: inherit; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background .2s, border-color .2s, opacity .25s, transform .08s;
+}
+#cplBtn.hidden { display: none; }
+#cplBtn:active { transform: scale(0.94); }
+#cplBtn i { font-style: normal; font-size: 14px; line-height: 1; }
+#cplBtn b { font-size: 10.5px; font-weight: 900; letter-spacing: .5px; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#cplBtn small { font-size: 8.5px; font-weight: 700; color: #cbd5e1; line-height: 1.1; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+#cplBtn small:empty { display: none; }
+#cplBtn.cpl-ok   { background: rgba(21, 94, 52, 0.92); border-color: #4ade80; }
+#cplBtn.cpl-warn { background: rgba(120, 82, 6, 0.94); border-color: #facc15; }
+#cplBtn.cpl-bad  { background: rgba(127, 29, 29, 0.94); border-color: #f87171; }
+#cplBtn.cpl-rr   { background: rgba(76, 29, 149, 0.92); border-color: #c4b5fd; }
+#cplBtn.cpl-move { background: rgba(30, 41, 59, 0.9); border-color: rgba(255, 255, 255, 0.25); }
+#cplBtn.pulse { animation: cplPulse 0.9s ease-in-out infinite alternate; }
+@keyframes cplPulse { from { box-shadow: 0 0 0 0 rgba(255, 217, 77, 0.0), 0 6px 18px rgba(0,0,0,.45); } to { box-shadow: 0 0 0 4px rgba(255, 217, 77, 0.55), 0 6px 18px rgba(0,0,0,.45); } }
+body.cplOpen #cplBtn { border-color: #ffd94d; }
+body.inMenu #cplBtn, body.photoMode #cplBtn, body.cineMode #cplBtn, body.fcMove #cplBtn,
+body.inMenu #cplPanel, body.photoMode #cplPanel, body.cineMode #cplPanel { display: none !important; }
+
+/* ---------------- shunting panel ---------------- */
+#cplPanel {
+  position: fixed; z-index: 62;
+  top: 86px; left: 50%; transform: translateX(-50%);
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 250px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 12px 12px; border-radius: 16px; color: #e5edf8; font-size: 12px; line-height: 1.35;
+  background: rgba(8, 18, 38, 0.95); border: 1px solid rgba(148, 197, 255, 0.35);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6); -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+#cplPanel.hidden { display: none; }
+#cplPanel button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#cplPanel button:disabled { opacity: .42; cursor: default; }
+.cpl-head { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.cpl-head b { font-size: 14px; color: #ffd94d; white-space: nowrap; }
+.cpl-sub { flex: 1; min-width: 0; font-size: 11px; color: #93c5fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-x { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); font-size: 15px; }
+.cpl-status { font-size: 11px; color: #cbd5e1; margin-bottom: 6px; }
+.cpl-note, .cpl-dim { font-size: 11px; color: #94a3b8; }
+.cpl-note { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); }
+
+/* train strip: front (the way the cab faces) on the left, scrolls sideways on long rakes */
+.cpl-strip {
+  display: flex; align-items: center; gap: 0; padding: 6px 4px; margin: 2px 0 4px; overflow-x: auto; overscroll-behavior: contain;
+  flex-direction: row; justify-content: flex-start; border-radius: 10px; background: rgba(255,255,255,.04); scrollbar-width: thin;
+}
+.cpl-dir { flex: 0 0 auto; margin-right: 6px; font-size: 9px; font-weight: 900; letter-spacing: .8px; color: #ffd94d; white-space: nowrap; }
+.cpl-veh {
+  flex: 0 0 auto; min-width: 38px; height: 28px; padding: 0 5px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 900; color: #fff; background: #1d4ed8; border: 1px solid rgba(255,255,255,.25); position: relative;
+}
+.cpl-veh.k-loco { background: #c2410c; min-width: 46px; border-radius: 12px 6px 6px 12px; }
+.cpl-veh.k-wagon { background: #7c4a1e; }
+.cpl-veh.k-spare, .cpl-veh.spare { background: #0f766e; }
+.cpl-veh.hb::after { content: '✋'; position: absolute; top: -8px; right: -4px; font-size: 10px; }
+.cpl-gap {
+  flex: 0 0 auto; width: 30px; height: 36px; margin: 0 -2px; border: 0; background: transparent; position: relative; z-index: 1;
+  font-size: 16px; font-weight: 900; color: #94a3b8; border-radius: 8px;
+}
+.cpl-gap:hover { color: #fff; }
+.cpl-gap.sel { color: #111827; background: #ffd94d; }
+.cpl-seltxt { font-size: 11px; color: #e2e8f0; min-height: 15px; }
+.cpl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.cpl-b {
+  height: 38px; padding: 0 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.09); font-weight: 800; font-size: 12px; white-space: nowrap;
+}
+.cpl-b:not(:disabled):active { transform: scale(.95); }
+.cpl-b.warn { background: rgba(180, 83, 9, .85); border-color: #fbbf24; }
+.cpl-b.go { background: rgba(21, 128, 61, .88); border-color: #4ade80; }
+.cpl-b.mini { height: 30px; padding: 0 9px; font-size: 11px; margin-left: auto; }
+.cpl-why { margin-top: 4px; font-size: 10.5px; color: #fbbf24; }
+.cpl-sec { margin-top: 9px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.08); }
+.cpl-st { font-size: 9.5px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #93c5fd; }
+.cpl-seg { height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); font-weight: 800; font-size: 11.5px; }
+.cpl-seg.on { background: #2563eb; border-color: #93c5fd; }
+.cpl-chip { font-size: 10.5px; font-weight: 800; padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.cpl-chip.ok { background: rgba(34,197,94,.18); color: #4ade80; }
+.cpl-chip.bad { background: rgba(239,68,68,.2); color: #fca5a5; }
+.cpl-rake { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding: 5px 8px; border-radius: 10px; background: rgba(255,255,255,.05); }
+.cpl-rake span { font-weight: 800; font-size: 11.5px; }
+.cpl-rake small { flex: 1; min-width: 0; font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpl-mini { height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.cpl-mini.on { background: rgba(185, 28, 28, .8); border-color: #fca5a5; }
+.cpl-job { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 5px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid transparent; }
+.cpl-job.act { border-color: #ffd94d; background: rgba(255, 217, 77, .08); }
+.cpl-job b { font-size: 12px; flex: 1 1 60%; }
+.cpl-job small { flex: 1 1 100%; font-size: 10.5px; color: #cbd5e1; order: 3; }
+.cpl-job .cpl-b.mini { order: 2; }
+.cpl-job small.cpl-prog { color: #ffd94d; font-weight: 800; order: 4; }
+.cpl-tips { margin-top: 9px; font-size: 11px; color: #cbd5e1; }
+.cpl-tips summary { cursor: pointer; font-weight: 800; color: #93c5fd; padding: 4px 0; }
+.cpl-tips ul { margin: 4px 0 0; padding-left: 18px; }
+.cpl-tips li { margin: 3px 0; }
+
+/* ---------------- Walk mode: coupler prompt ---------------- */
+#cplWalk {
+  position: fixed; z-index: 60; left: 50%; transform: translateX(-50%);
+  bottom: calc(max(var(--edge, 8px), var(--sa-b, 0px)) + 86px);
+  min-width: 190px; max-width: min(320px, 70vw); min-height: 52px; padding: 6px 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border-radius: 16px; border: 2px solid #ffd94d; background: rgba(9, 22, 44, 0.92); color: #fff; font: inherit;
+  box-shadow: 0 8px 26px rgba(0,0,0,.55); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+#cplWalk.hidden { display: none; }
+#cplWalk i { font-style: normal; font-size: 15px; line-height: 1; }
+#cplWalk b { font-size: 13px; font-weight: 900; }
+#cplWalk small { font-size: 10px; color: #cbd5e1; text-align: center; }
+#cplWalk:not(:disabled):active { transform: translateX(-50%) scale(.96); }
+#cplWalk.far { border-color: rgba(255, 217, 77, .45); background: rgba(9, 22, 44, .72); pointer-events: none; }
+#cplWalk:disabled:not(.far) { border-color: rgba(255,255,255,.3); }
+body.inMenu #cplWalk, body.photoMode #cplWalk { display: none !important; }
+
+/* ---------------- run-round fade ---------------- */
+#cplFade { position: fixed; inset: 0; z-index: 70; background: #02060f; opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* ===================== phone landscape (≈ 640–915 × 360–430) ===================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  #cplBtn {
+    left: calc(var(--hL) + 120px + 6px); bottom: calc(var(--hB) + 50px);
+    min-width: 60px; height: 44px; padding: 1px 6px; border-radius: 12px;
+  }
+  #cplBtn i { font-size: 12px; }
+  #cplBtn b { font-size: 10px; }
+  #cplBtn small { font-size: 8px; max-width: 74px; }
+  /* the panel takes the left / centre; the brake + throttle levers and the signal stay usable on the right */
+  #cplPanel {
+    top: calc(var(--hT) + var(--rowH) + 32px); bottom: var(--hB); left: var(--hL); transform: none;   /* below the alert pills */
+    width: min(430px, calc(100vw - var(--hL) - var(--hR) - 3 * var(--lev-w) - 34px));
+    max-height: none; padding: 8px 10px 10px; border-radius: 14px; font-size: 11.5px;
+  }
+  /* the track picker sits underneath — hide it while the panel is open (it comes back on close) */
+  body.cplOpen #routePanel, body.cplOpen #missionBox, body.cplOpen #stopPanel, body.cplOpen #assistCard { visibility: hidden !important; }
+  .cpl-head b { font-size: 13px; }
+  .cpl-x { width: 34px; height: 34px; flex-basis: 34px; }
+  .cpl-b { height: 36px; padding: 0 9px; font-size: 11.5px; }
+  .cpl-veh { min-width: 34px; height: 26px; font-size: 9.5px; }
+  .cpl-gap { width: 28px; height: 34px; }
+  .cpl-sec { margin-top: 7px; padding-top: 6px; }
+  /* bottom centre: between the joystick and BOARD, below the centre toasts */
+  #cplWalk { bottom: var(--hB); min-height: 48px; max-width: min(300px, 42vw); }
+  @media (max-width: 760px) {
+    #cplBtn { left: calc(var(--hL) + 112px + 6px); }
+    .cpl-b { padding: 0 7px; font-size: 11px; }
+  }
+}
+@media (orientation: landscape) and (max-height: 370px) {
+  #cplBtn { left: calc(var(--hL) + 112px + 6px); }
+}
+
+/* ===================== phone portrait ===================== */
+@media (max-width: 560px) and (orientation: portrait) {
+  #cplBtn { left: auto; right: calc(var(--edge, 8px) + var(--sa-r, 0px)); bottom: calc(max(8px, var(--sa-b, 0px)) + 240px); }
+  #cplPanel { top: auto; bottom: calc(max(8px, var(--sa-b, 0px)) + 8px); left: 8px; right: 8px; transform: none; width: auto; max-height: 62vh; }
+  body.cplOpen #routePanel { visibility: hidden !important; }
+}
+
+@media (prefers-reduced-motion: reduce) { #cplBtn.pulse { animation: none; box-shadow: 0 0 0 3px rgba(255, 217, 77, .55); } }

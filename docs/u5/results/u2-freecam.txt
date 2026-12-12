@@ -1,0 +1,24 @@
+PASS H0 free camera module attached, toolbar hidden outside view 12 — {"mod":true,"ui":true,"hidden":true,"cam":0,"st":{"active":false,"mode":"orbit","enters":0,"tgt":0,"tgtLabel":"","pos":null,"yaw":0,"pitch":-0.2,"orbit":{"th":2.3,"ph":0.34,"r":40},"speedIdx":1,"speed":15,"agl":0,"routeD":0,"focusS":null,"clampG":0,"clampR":0,"feet":0,"climb":0,"fovW":60,"wSpeed":1.4,"rayHits":0,"stationJumps":0,"tgtPos":null,"tgtDist":null,"nTrains":9,"keys":[],"joy":{"x":0,"y":0},"alt":0,"limits":{"MAX_AGL":1200,"MIN_AGL":1.5,"MAX_ROUTE_D":3000,"FOCUS_FAR":1200,"SPEEDS":[5,15,40,110]}}}
+PASS H1 view 12 via E: toolbar shown, Orbit around your train — {"cam":11,"lbl":"📷 Free","vis":true,"orbitOn":true,"tgt":"You · WAP-4 Express","tgtDist":43.83,"agl":22.74}
+PASS H2 Orbit: drag rotates, wheel zooms out, W still reaches the driving keys — {"th":[2.3,2.9600000839233402],"ph":[0.34,0.5050000000000001],"r":[40,65.6],"wReached":1}
+PASS H3 ▶ orbits an AI service and follows it; its meshes are shown even far from your train — {"label":"12176 Patna–Tatanagar Superfast","trains":9,"aiMoved":1566,"dist":[70.4,70.4],"r":65.6,"vis":true,"lod":0,"gapToYou":32026,"focus":32620.01421199851}
+PASS H4 Fly: W ≈ speed × 2 s, Shift ×3, R climbs; W/S/R/F captured (do not reach the driving keys) while flying — {"speed":15,"dW":30,"dShiftW":90,"climb":17.9,"wReachedDriving":0}
+PASS H5 Fly look: drag right turns right (yaw −), drag up looks up — {"yaw":[1.7524,1.2024],"pitch":[-0.5936,-0.2636]}
+PASS H6 touch joystick moves forward, ▲ climbs — {"joy":{"x":0,"y":0.8400000295331401},"moved":18.9,"climb":8.8}
+PASS H7 safety: ≥ 1.5 m above ground, ≤ 1200 m above it, ≤ 3 km from the line — {"aglLow":1.5,"aglHigh":1200,"routeD":3000,"clampG":153,"clampR":1}
+PASS H8 fly to Katihar Jn: world chunks stream around the camera (AI layer re-centres too, see H3) — {"station":"Katihar Jn","f":213626,"key":"katihar~naugachia","loaded":true,"chunks":7,"chunksBefore":5,"nearestVisibleAiFromCamera":null}
+INFO H8 nearest visible AI to the camera (m) none visible
+PASS H8b ⌂ returns to your train: focus cleared, the far chunks are released — {"chunks":5,"before":5}
+INFO H11 rendered frame time (SwiftShader software GL, 844x390; relative only) {"chase":{"fps":0.8,"ms":1184,"agl":null,"chunks":5},"flyHigh":{"fps":0.9,"ms":1079.3,"agl":163.41,"chunks":5}}
+PASS H10 player teleport brings the free camera back to the train — {"tgtDist":41.39}
+PASS H10b photo mode hides the free-camera toolbar — {"photo":true,"op":"0"}
+PASS W1 WALK button steps out of the cab: view 12 Walk, eye 1.65 m above the surface, beside the loco, BOARD shown — {"cam":11,"btn":"🚆BOARD","walkOn":true,"pad":"flex","feet":1.04,"terrainAgl":2.75,"distToLoco":39.36}
+PASS W2 joystick walks at walking pace (1.4 m/s × 3 s), feet stay on the surface — {"walked":4.06,"feet":1.08,"msPerFrameNoRender":0.56}
+INFO W2 per-frame cost while walking (no render, incl. ground ray) 0.56 ms
+PASS W5 drag to look while walking: mouse drag right/up turns right and looks up; touch drag turns back — {"mouse":{"yaw":-0.66,"pitch":0.264},"touch":{"yaw":0.66,"pitch":-0.198},"errors":[]}
+PASS W3 steps up a 0.8 m block and drops off its far edge; a 2 m wall blocks — {"step08":{"feet0":4.08,"onTop":0.8,"after":0},"wall20":{"feet0":2.95,"onTop":0,"after":0}}
+PASS W4 wheel / pinch zooms in, ▲ raises the view, BOARD returns to the cab view — {"fov":[60,45.6],"climb":4,"cam":1,"btn":"🚶WALK","hidden":true}
+PASS H9 ✕ leaves to Chase, toolbar hidden, W drives again — {"cam":0,"hidden":true,"n0":1,"notchAfterW":2}
+PASS H0b no page errors — []
+PASS H12 desktop + phone layout: toolbar items not clipped, no page errors — {"barW":655,"clipped":0}
+ALL FREE CAMERA CHECKS PASS

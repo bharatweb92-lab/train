@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'www');
 const rootFiles = ['index.html', 'manifest.json', 'service-worker.js'];
-const runtimeDirs = ['assets', 'core', 'css', 'data', 'icons', 'workers', 'world'];
+const runtimeDirs = ['assets', 'core', 'css', 'data', 'gameplay', 'icons', 'workers', 'world'];
 
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });

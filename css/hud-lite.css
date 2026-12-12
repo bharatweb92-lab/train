@@ -1,0 +1,119 @@
+/* UPDATE-07 (4.9.0) — clean HUD for touch devices (body.hud-lite).
+   On screen while driving: the view, the speed (with the limit roundel), the levers, the signal, three icon buttons.
+   Station / journey / clock / mission / stop details: behind the (i) button (body.hud-peek). Map: Cab Tools → Map. */
+
+/* ---------- folded away until the (i) button is tapped ---------- */
+body.hud-lite:not(.hud-peek) #topbar,
+body.hud-lite:not(.hud-peek) #clockBox,
+body.hud-lite:not(.hud-peek) #missionBox,
+body.hud-lite:not(.hud-peek) #stopPanel,
+body.hud-lite:not(.hud-peek) #assistCard,
+body.hud-lite:not(.hud-peek) #dutyCard,
+body.hud-lite:not(.hud-peek) #alertStrip .al-pill:not(.danger) { display: none !important; }
+body.hud-lite #minimap { display: none !important; }
+
+/* Backdrop blur samples the animated WebGL canvas behind every glass layer.
+   Opaque/translucent fills preserve the clean HUD without extra GPU render passes. */
+body.hud-lite .glass,
+body.hud-lite #ntesModal,
+#hudInfo {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* while open, the button is a plain round (i) — the distance is in the stop card */
+body.hud-lite.hud-peek #hudInfo { width: 38px; padding: 0; justify-content: center; }
+body.hud-lite.hud-peek #hudInfoDist { display: none; }
+body.hud-lite.hud-peek #toast { top: auto !important; bottom: 64px !important; }
+/* revealed cards sit right of the (i) button */
+body.hud-lite.hud-peek #topbar,
+body.hud-lite.hud-peek #missionBox,
+body.hud-lite.hud-peek #stopPanel,
+body.hud-lite.hud-peek #dutyCard,
+body.hud-lite.hud-peek #alertStrip { margin-left: 46px; }
+
+/* action-needed alerts (slip, VCD, loop hold) still appear, centred under the top edge */
+body.hud-lite:not(.hud-peek) #alertStrip {
+  left: 50% !important; right: auto !important; top: 10px !important; transform: translateX(-50%);
+  justify-content: center; pointer-events: auto;
+}
+
+/* ---------- the (i) button ---------- */
+#hudInfo {
+  position: fixed; z-index: 46; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left));
+  height: 38px; min-width: 38px; padding: 0 10px 0 9px; border-radius: 19px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(8, 12, 20, .72); color: #e8edf3; border: 1px solid rgba(255, 255, 255, .14);
+  font: 600 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .2px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer;
+}
+#hudInfo:not(.has-dist) { padding: 0; justify-content: center; width: 38px; }
+#hudInfo svg { flex: none; opacity: .92; }
+#hudInfo #hudInfoDist:empty { display: none; }
+#hudInfo.has-dist { color: #fff; border-color: rgba(250, 204, 21, .55); }
+#hudInfo.has-dist #hudInfoDist { font-variant-numeric: tabular-nums; }
+#hudInfo[aria-expanded="true"] { background: rgba(250, 250, 250, .9); color: #0b1220; border-color: transparent; }
+#hudInfo.fresh::after {
+  content: ""; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%;
+  background: #f59e0b; box-shadow: 0 0 0 2px rgba(8, 12, 20, .7);
+}
+body:not(.hud-lite) #hudInfo,
+body.inMenu #hudInfo, body.photoMode #hudInfo, body.cineMode #hudInfo, body.fcOn #hudInfo { display: none !important; }
+
+/* ---------- speed: number, unit, limit roundel ---------- */
+body.hud-lite #camLbl,
+body.hud-lite #trainLbl,
+body.hud-lite #drvLine { display: none !important; }
+body.hud-lite .spd-sub { min-height: 0; margin: 0; }
+body.hud-lite #speedo {
+  width: auto !important; min-width: 96px; padding: 6px 12px 7px 11px !important; border-radius: 14px;
+  background: rgba(8, 12, 20, .5); border: 1px solid rgba(255, 255, 255, .1); box-shadow: none;
+}
+body.hud-lite #spdVal { font-size: 28px !important; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+body.hud-lite .spd-unit { font-size: 10px; opacity: .65; letter-spacing: .4px; }
+body.hud-lite #speedo .spd-bar { height: 3px !important; margin: 4px 0 0 !important; opacity: .85; }
+#psrDisc { display: none; }
+body.hud-lite #psrDisc:not(:empty) {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; top: -12px; right: -12px; width: 28px; height: 28px; border-radius: 50%;
+  background: #fff; color: #111; border: 3px solid #d62828; box-sizing: border-box;
+  font: 800 10.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+
+/* ---------- icon-only buttons ---------- */
+body.hud-lite .t-left .tbtn small,
+body.hud-lite #cplBtn b,
+body.hud-lite #cplBtn small { display: none !important; }
+body.hud-lite .t-left .tbtn,
+body.hud-lite #cplBtn {
+  min-width: 44px !important; width: 44px; height: 44px !important; padding: 0 !important; border-radius: 22px !important;
+  background: rgba(8, 12, 20, .5) !important; border: 1px solid rgba(255, 255, 255, .12) !important; box-shadow: none !important;
+  font-size: 17px !important;
+}
+body.hud-lite .t-left .tbtn, body.hud-lite #cplBtn { color: #e8edf3 !important; display: inline-flex !important; align-items: center; justify-content: center; }
+body.hud-lite .lite-ico-wrap, body.hud-lite #cplBtn i { display: inline-flex; font-style: normal; line-height: 0; }
+body.hud-lite .t-left { gap: 8px !important; }
+
+/* ---------- levers + signal: no captions, colour tells them apart ---------- */
+body.hud-lite .lever .lv-lbl,
+body.hud-lite .sigbox .lv-lbl { display: none !important; }
+body.hud-lite .lever, body.hud-lite .sigbox { background: rgba(8, 12, 20, .45) !important; border-color: rgba(255, 255, 255, .1) !important; box-shadow: none !important; }
+body.hud-lite .lever-brk .lv-fill { background: linear-gradient(180deg, #f97316, #dc2626) !important; }
+body.hud-lite .lever-brk .lv-handle { border-color: #f97316 !important; }
+body.hud-lite .lv-val { font-size: 11px !important; opacity: .8; font-variant-numeric: tabular-nums; }
+body.hud-lite .emg-btn { font-size: 11px !important; letter-spacing: .6px; }
+
+/* ---------- toasts: one slim line at the top, never over the track ---------- */
+body.hud-lite #toast {
+  top: max(10px, env(safe-area-inset-top)) !important; bottom: auto !important;
+  max-width: min(46vw, 420px) !important; padding: 6px 14px !important; border-radius: 999px !important;
+  font: 500 12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  background: rgba(8, 12, 20, .72) !important; border: 0 !important; box-shadow: none !important;
+  white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
+}
+body.hud-lite:has(#alertStrip .al-pill.danger:not(.hidden)) #toast { top: 48px !important; }
+
+/* ---------- map (opened from Cab Tools) ---------- */
+body.hud-lite #bigMap { z-index: 60; }
+.mtool svg { display: block; margin: 0 auto 2px; }

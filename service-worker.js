@@ -8,7 +8,7 @@
 // MUST match SW_VERSION in core/boot.js — tests/data-validate.js asserts this.
 // Bumping this string is what forces every client to download the new build;
 // a stale value here means users keep playing the old cached game forever.
-const VERSION = 'br3d-v57';   // UPDATE-03 (4.6.0) + Android native bridge
+const VERSION = 'br3d-v64';   // 4.9.0 + Android 1.1.0 final streaming/cache revision
 const PRECACHE = [
   './',
   './index.html',
@@ -16,6 +16,10 @@ const PRECACHE = [
   './css/main.css',
   './css/shell.css',
   './css/mobile-ui.css',
+  './css/mobile-hud.css',
+  './css/coupling.css',
+  './css/duty.css',
+  './css/hud-lite.css',
   './assets/audio/manifest.json',
   './assets/audio/horn_wap7.mp3',
   './assets/audio/horn_wap7_loop.mp3',
@@ -69,6 +73,17 @@ const PRECACHE = [
   './core/SaveValidator.js',
   './core/CheckpointValidator.js',
   './core/SaveStore.js',
+  './core/JourneyCheckpointManager.js',
+  './gameplay/PassengerDemand.js',
+  './gameplay/PassengerManager.js',
+  './gameplay/PassengerVisuals.js',
+  './gameplay/CabControls.js',
+  './gameplay/JourneyEventManager.js',
+  './gameplay/JourneyAssistant.js',
+  './gameplay/Coupling.js',
+  './data/cab-controls.json',
+  './data/journey-events.json',
+  './data/passenger-demand.json',
   './data/rolling-stock.json',
   './data/ai-services.json',
   './data/trains.json',

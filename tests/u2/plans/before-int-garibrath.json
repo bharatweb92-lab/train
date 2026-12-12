@@ -1,0 +1,25 @@
+{
+ "from": "tatanagar",
+ "to": "katihar",
+ "save": {
+  "selTrain": "garibrath",
+  "vibration": 0
+ },
+ "shots": [
+  {
+   "name": "garibrath-interior",
+   "s": 3000,
+   "cam": 8
+  },
+  {
+   "name": "garibrath-window",
+   "s": 3000,
+   "cam": 7
+  },
+  {
+   "name": "garibrath-cab",
+   "s": 3000,
+   "cam": 1
+  }
+ ]
+}

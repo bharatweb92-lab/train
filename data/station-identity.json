@@ -1,0 +1,274 @@
+{
+ "version": 1,
+ "note": "UPDATE-06 station identity. code = Indian Railways station code (codesApprox lists halts whose code the game derives because the real one is uncertain). style = station-building look; landmarks = signature buildings placed near the station (stylised, not to scale).",
+ "styleByRegion": {
+  "city": "modern",
+  "steel": "modern",
+  "coal": "brick",
+  "plateau": "stone",
+  "forest": "stone",
+  "dry": "stone",
+  "south": "brick",
+  "farm": "brick",
+  "east": "brick",
+  "mithila": "mithila",
+  "santhal": "tribal"
+ },
+ "smallStyle": "cream",
+ "codes": {
+  "tatanagar": "TATA",
+  "adityapur": "ADTP",
+  "gamharia": "GMH",
+  "chandil": "CNI",
+  "salgajhari": "SLGJ",
+  "govindpur": "GVPH",
+  "asanboni": "ASBN",
+  "rakha_mines": "RKMN",
+  "ghatsila": "GTS",
+  "sini": "SINI",
+  "rajkharsawan": "RKSN",
+  "chakradharpur": "CKP",
+  "goilkera": "GOL",
+  "manoharpur": "MOU",
+  "chaibasa": "CBSA",
+  "dangoaposi": "DPS",
+  "noamundi": "NOMD",
+  "barajamda": "BJMD",
+  "muri": "MURI",
+  "tatisilwai": "TIS",
+  "namkom": "NKM",
+  "ranchi": "RNC",
+  "hatia": "HTE",
+  "barkakana": "BRKA",
+  "ramgarh": "RMGC",
+  "patratu": "PTRU",
+  "hazaribagh_town": "HZBN",
+  "koderma": "KQR",
+  "bokaro": "BKSC",
+  "chandrapura": "CRP",
+  "gomoh": "GMO",
+  "dhanbad": "DHN",
+  "sindri": "SNDT",
+  "bokaro_thermal": "BKRO",
+  "parasnath": "PNME",
+  "hazaribagh_road": "HZD",
+  "ray": "RAY",
+  "khalari": "KLRI",
+  "tori": "TORI",
+  "latehar": "LTHR",
+  "barwadih": "BRWD",
+  "daltonganj": "DTO",
+  "garhwa_road": "GHD",
+  "garhwa_town": "GHWT",
+  "jamtara": "JMT",
+  "madhupur": "MDP",
+  "jasidih": "JSME",
+  "deoghar": "DGHR",
+  "dumka": "DUMK",
+  "hansdiha": "HNSD",
+  "godda": "GODA",
+  "pakur": "PKR",
+  "barharwa": "BHW",
+  "sahibganj": "SBG",
+  "patna": "PNBE",
+  "phulwari": "PWS",
+  "danapur": "DNR",
+  "bihta": "BTA",
+  "rajendra_nagar": "RJPB",
+  "patna_saheb": "PNC",
+  "fatuha": "FUT",
+  "bakhtiyarpur": "BKP",
+  "patliputra": "PPTA",
+  "paharpur": "PHRP",
+  "gaya": "GAYA",
+  "jehanabad": "JHD",
+  "punpun": "PNPN",
+  "guraru": "GRRU",
+  "rafiganj": "RFJ",
+  "dehri": "DOS",
+  "sasaram": "SSM",
+  "bikramganj": "BKMG",
+  "ara": "ARA",
+  "bihiya": "BEA",
+  "dumraon": "DURE",
+  "buxar": "BXR",
+  "harnaut": "HRNT",
+  "bihar_sharif": "BEHS",
+  "rajgir": "RGD",
+  "tilaiya": "TIA",
+  "nawada": "NWD",
+  "warisaliganj": "WRS",
+  "barh": "BARH",
+  "mokama": "MKA",
+  "barhiya": "BRHY",
+  "lakhisarai": "LKR",
+  "kiul": "KIUL",
+  "jamui": "JMU",
+  "gidhaur": "GDHR",
+  "jhajha": "JAJ",
+  "jamalpur": "JMP",
+  "munger": "MGR",
+  "sultanganj": "SGG",
+  "bhagalpur": "BGP",
+  "kahalgaon": "CLG",
+  "barahat": "BRHT",
+  "banka": "BANKA",
+  "mandar_hill": "MDLE",
+  "sonpur": "SEE",
+  "hajipur": "HJP",
+  "dighwara": "DGA",
+  "chhapra": "CPR",
+  "ekma": "EKMA",
+  "siwan": "SV",
+  "shahpur": "SPP",
+  "muzaffarpur": "MFP",
+  "dholi": "DOL",
+  "samastipur": "SPJ",
+  "dalsinghsarai": "DSS",
+  "motipur": "MTR",
+  "barauni": "BJU",
+  "begusarai": "BGS",
+  "lakhminia": "LKN",
+  "khagaria": "KGG",
+  "mansi": "MNE",
+  "bapudham_motihari": "BMKI",
+  "sagauli": "SGL",
+  "bettiah": "BTH",
+  "narkatiaganj": "NKE",
+  "raxaul": "RXL",
+  "sitamarhi": "SMI",
+  "janakpur_road": "JNR",
+  "darbhanga": "DBG",
+  "sakri": "SKI",
+  "madhubani": "MBI",
+  "jaynagar": "JYG",
+  "jhanjharpur": "JJP",
+  "supaul": "SOU",
+  "saharsha": "SHC",
+  "madhepura": "DMH",
+  "banmankhi": "BNKI",
+  "purnea": "PRNA",
+  "katihar": "KIR",
+  "naugachia": "NNA",
+  "kursela": "KUE",
+  "araria": "ARQ",
+  "forbesganj": "FBG",
+  "jogbani": "JBN",
+  "kishanganj": "KNE"
+ },
+ "codesApprox": [
+  "salgajhari",
+  "govindpur",
+  "asanboni",
+  "rakha_mines",
+  "ramgarh",
+  "sindri",
+  "khalari",
+  "garhwa_town",
+  "hansdiha",
+  "paharpur",
+  "punpun",
+  "bikramganj",
+  "harnaut",
+  "barhiya",
+  "gidhaur",
+  "barahat"
+ ],
+ "style": {
+  "patna": "heritage",
+  "gaya": "heritage",
+  "muzaffarpur": "heritage",
+  "bhagalpur": "heritage",
+  "chhapra": "brick",
+  "darbhanga": "palace",
+  "ranchi": "modern",
+  "tatanagar": "modern",
+  "dhanbad": "modern",
+  "bokaro": "modern",
+  "rajendra_nagar": "modern",
+  "patliputra": "modern",
+  "hatia": "modern",
+  "katihar": "heritage",
+  "sahibganj": "brick",
+  "jaynagar": "mithila",
+  "raxaul": "brick",
+  "jogbani": "brick",
+  "madhubani": "mithila",
+  "sitamarhi": "mithila"
+ },
+ "landmarks": {
+  "patna": [
+   "mandir",
+   "golghar"
+  ],
+  "gaya": [
+   "mahabodhi"
+  ],
+  "rajgir": [
+   "stupa"
+  ],
+  "bihar_sharif": [
+   "ruins"
+  ],
+  "patna_saheb": [
+   "gurdwara"
+  ],
+  "deoghar": [
+   "mandir"
+  ],
+  "jasidih": [
+   "mandir"
+  ],
+  "ranchi": [
+   "hilltemple"
+  ],
+  "dhanbad": [
+   "headframe"
+  ],
+  "gomoh": [
+   "headframe"
+  ],
+  "bokaro_thermal": [
+   "cooling"
+  ],
+  "kahalgaon": [
+   "cooling"
+  ],
+  "barauni": [
+   "refinery"
+  ],
+  "munger": [
+   "fortgate"
+  ],
+  "sasaram": [
+   "tomb"
+  ],
+  "phulwari": [
+   "dargah"
+  ],
+  "parasnath": [
+   "hilltemple"
+  ],
+  "mandar_hill": [
+   "hilltemple"
+  ],
+  "sultanganj": [
+   "mandir"
+  ],
+  "buxar": [
+   "fortgate"
+  ],
+  "hajipur": [
+   "mandir"
+  ],
+  "sonpur": [
+   "mandir"
+  ],
+  "sitamarhi": [
+   "mandir"
+  ],
+  "janakpur_road": [
+   "mandir"
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+session A: 480 min @ dt 0.1 in 8 s
+PASS T1 no two trains overlap on one track (28800 one-second samples, 480 min) — 0 (lane-change proximity samples 3)
+PASS T2 no AI outside a station on a loop offset — recoveries 0, stale targets held 266
+PASS T3 no deadlock (longest unplanned standstill < 15 min; any standstill < 15 min + longest planned turnaround) — unplanned worst 200 s (Grand Chord Boxn Rack @ mansi#2); incl. planned dwell 1307 s (12309 Rajdhani Express @ tatanagar#4), limit 2100 s
+INFO T4 throughput: 615 AI platform occupancies completed in 480 min (77/h); v4.4 probe: 55 in 60 min
+PASS T5 reproducible traffic (two identical 120 min sessions) — same final state (AI clock at hold 0 / 0)
+PASS T6 same guarantees at dt 1/30 s (60 min) — overlaps 0, recoveries 0, worst standstill 148 s
+PASS T0 no page errors — 0
+ALL TRAFFIC CHECKS PASS

@@ -1,0 +1,25 @@
+/* Bharat Rail 3D — UPDATE-06 (4.8.0) Full Duty card. Touch first: big buttons, sits where the stop-assist card is. */
+#dutyCard { position: fixed; z-index: 12; top: calc(max(8px, var(--sa-t, 0px)) + 170px); left: calc(var(--edge, 10px) + var(--sa-l, 0px));
+  width: 260px; padding: 7px 10px 8px; background: rgba(12, 20, 38, 0.86); border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 12px; color: #e8f1ff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); pointer-events: auto; }
+#dutyCard.hidden { display: none; }
+#dcHead { font-size: 10.5px; font-weight: 800; color: #fde68a; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#dcObj { font-size: 11.5px; line-height: 1.3; margin-top: 2px; }
+#dcProg { font-size: 12.5px; font-weight: 800; color: #86efac; margin-top: 3px; }
+#dcBtns { display: flex; gap: 6px; margin-top: 6px; }
+.dc-btn { flex: 1 1 auto; min-height: 36px; padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #f59e0b; color: #111827; font-weight: 800; font-size: 13px; touch-action: manipulation; }
+.dc-btn.dc-skip { flex: 0 0 auto; background: rgba(255, 255, 255, 0.12); color: #e5e7eb; font-weight: 700; font-size: 12px; }
+.dc-btn.hidden { display: none; }
+body.dutyYard #stopPanel { visibility: hidden !important; }
+body.inMenu #dutyCard, body.cplOpen #dutyCard, body.fcMove #dutyCard, body.cineMode #dutyCard { display: none; }
+#dutyFade { position: fixed; inset: 0; z-index: 60; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.35s; }
+#dutyFade.on { opacity: 1; }
+@media (orientation: landscape) and (max-height: 540px) {
+  #dutyCard { top: calc(var(--hT) + var(--rowH) + 68px); left: var(--hL); width: calc(var(--colW) + 34px); padding: 4px 8px 6px; }
+  #dcHead { font-size: 9.5px; }
+  #dcObj { font-size: 10px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #dcProg { font-size: 11px; margin-top: 1px; }
+  #dcBtns { margin-top: 4px; }
+  .dc-btn { min-height: 34px; font-size: 12px; padding: 2px 8px; }
+}

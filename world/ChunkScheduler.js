@@ -155,27 +155,46 @@
     }
     /* one frame of streaming work. budgetMs is checked BEFORE every unit. urgent=true never waits for workers. */
     tick(budgetMs, urgent) {
-      const budget = budgetMs != null ? budgetMs : this.budgetMs;
+      const requested = budgetMs != null ? budgetMs : this.budgetMs;
       this.channels.forEach(c => c.poll());
       const t0 = this._clock(); let units = 0, done = 0; const m0 = this.m;
+      const firstUrgent = urgent ? this.queue.pick(true) : null;
+      const urgentPrio = firstUrgent ? firstUrgent.priority : null;
+      // A running worker is usually close to done by the time scenery reaches its
+      // terrain stage. Give it two frames while background work uses the normal
+      // driving budget, rather than immediately duplicating the job and discarding MB
+      // of typed-array transfers. On the third late frame, abandon it deterministically.
+      const urgentWaiting = !!(firstUrgent && !firstUrgent.runnable());
+      if (firstUrgent) firstUrgent._urgentWaits = urgentWaiting ? (firstUrgent._urgentWaits || 0) + 1 : 0;
+      const waitingGrace = urgentWaiting && firstUrgent._urgentWaits <= 2;
+      const stepUrgent = !!urgent && !waitingGrace;
+      const budget = waitingGrace ? Math.min(requested, this.budgetMs) : requested;
       while (this.queue.size) {
         const el = this._clock() - t0;
         if (el >= budget) break;                           // ← budget check before each unit
-        const task = this.queue.pick();
+        const task = this.queue.pick(stepUrgent);
         if (!task) break;                                  // everything is waiting for workers
         // predicted cost of this task's next unit (consecutive units are usually the same kind: terrain rows,
         // clusters, …); skip it if it would overrun the remaining budget. The first unit of a frame always runs.
         if (units > 0 && task.lastKind) { const c = this.cost[task.lastKind]; if (c != null && el + Math.min(c, budget) > budget) { m0.predictedStops++; break; } }
         if (task.rev !== this.rev) { this.queue.remove(task.key); this._cancel(task, 'revision'); continue; }
-        const st = task.step(urgent);
+        const st = task.step(stepUrgent);
         units++;
-        if (st === 'done') { this.queue.remove(task.key); this._done(task); done++; }
-        else if (st === 'failed') { this.queue.remove(task.key); this._failed(task); }
+        if (st === 'done') {
+          this.queue.remove(task.key); this._done(task); done++;
+          // Do not spend the rest of an urgent frame on background chunks after the
+          // missing highest-priority chunk(s) land: rendering and first GPU upload
+          // need that time. Other tasks at the same urgent priority still finish first.
+          if (stepUrgent && task.priority === urgentPrio) {
+            const next = this.queue.pick(true);
+            if (!next || next.priority !== urgentPrio) break;
+          }
+        } else if (st === 'failed') { this.queue.remove(task.key); this._failed(task); }
       }
       const ms = this._clock() - t0, m = this.m;
       m.frames++; m.lastTickMs = ms;
       if (units) { m.framesWithWork++; m.busyMs += ms; ring(m.frameMs, ms, 600); if (ms > m.maxFrameMs) m.maxFrameMs = ms; if (ms > budget + 2) m.overBudgetFrames++; }
-      return { ms, units, done };
+      return { ms, units, done, waitingGrace };
     }
     // run everything (or the given keys) to completion now — legacy synchronous callers and tests
     flush(keys) {
