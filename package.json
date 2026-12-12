@@ -1,0 +1,17 @@
+{
+  "name": "indian-train",
+  "version": "4.9.0",
+  "private": true,
+  "description": "Indian Train (Bharat Rail 3D) - Android APK build",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "build:apk": "npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
