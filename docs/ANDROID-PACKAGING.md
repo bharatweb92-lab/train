@@ -11,7 +11,7 @@ The game is packaged as a fully offline **Capacitor 8** Android app. All HTML, C
 | Game / Android version | Game `4.9.0` / Android `1.1.0` (`versionCode 2`) |
 | Minimum device | Android 7.0 / API 24 |
 | Target / compile SDK | Android 16 / API 36 |
-| Orientations | Portrait and landscape (existing responsive UI) |
+| Orientation | Landscape from launch; either sideways orientation (`sensorLandscape`) |
 | Wrapper | Capacitor `8.7.1` |
 | Build tools | Node.js 22+, JDK 21, Android SDK 36 |
 | Android permissions | **None** — no Internet, storage, location, camera, or microphone permission |
@@ -80,6 +80,7 @@ npm run android:sync
 `core/native-android.js` is a no-op on the web and enables these features only inside the native Android WebView:
 
 - **Hardware Back:** folds Lite journey details and closes shunting, passenger, map, chart, and tool panels first; returns from submenus, pauses/resumes gameplay, and requires a double Back on the main menu before exiting.
+- **Landscape launch:** the launcher activity and splash open in landscape, and either sideways phone orientation remains available while holding the device. Installed PWA launches also prefer landscape.
 - **Fullscreen driving:** system bars hide while driving and return in menus. Swipe from the edge to reveal them temporarily.
 - **Notches and gesture bars:** `@capacitor-community/safe-area` handles Android 16 edge-to-edge layout and polyfills safe areas on older WebViews.
 - **Screen awake:** the activity keeps the screen on so a run is not interrupted by the device sleep timer.

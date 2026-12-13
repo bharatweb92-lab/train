@@ -86,6 +86,7 @@ for (const match of precache.matchAll(/'(\.\/[^']*)'/g)) {
 }
 
 const manifest = JSON.parse(read('manifest.json', WEB));
+check('installed web app launches in landscape', manifest.orientation === 'landscape');
 for (const icon of manifest.icons) {
   const rel = icon.src.slice(2);
   const png = fs.readFileSync(path.join(WEB, rel));
@@ -98,6 +99,7 @@ for (const rel of ['android/app/src/main/AndroidManifest.xml', 'android/app/src/
 const androidManifest = read('android/app/src/main/AndroidManifest.xml');
 check('APK requests zero Android permissions', !/<uses-permission\b/.test(androidManifest));
 check('hardware acceleration enabled', /android:hardwareAccelerated="true"/.test(androidManifest));
+check('launcher activity starts in sensor landscape', /<activity\b[^>]*android:screenOrientation="sensorLandscape"/s.test(androidManifest));
 check('cleartext network traffic disabled', /android:usesCleartextTraffic="false"/.test(androidManifest));
 
 const variables = read('android/variables.gradle');

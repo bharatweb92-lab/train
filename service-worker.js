@@ -8,7 +8,7 @@
 // MUST match SW_VERSION in core/boot.js — tests/data-validate.js asserts this.
 // Bumping this string is what forces every client to download the new build;
 // a stale value here means users keep playing the old cached game forever.
-const VERSION = 'br3d-v64';   // 4.9.0 + Android 1.1.0 final streaming/cache revision
+const VERSION = 'br3d-v65';   // 4.9.0 + Android 1.1.0 landscape launch
 const PRECACHE = [
   './',
   './index.html',

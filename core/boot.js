@@ -15,7 +15,7 @@ import { SaveManager } from './SaveManager.js';
 import { LegacyAdapter } from './LegacyAdapter.js';
 import { validateNetwork } from './NetworkValidator.js';
 
-const SW_VERSION = 'br3d-v64';   // 4.9.0 + Android 1.1.0 final streaming/cache revision
+const SW_VERSION = 'br3d-v65';   // 4.9.0 + Android 1.1.0 landscape launch
 
 async function registerServiceWorker() {
   // Native Android loads the complete game from APK assets. Registering a WebView
